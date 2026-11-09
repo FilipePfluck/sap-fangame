@@ -85,8 +85,8 @@ export type SummonRequest = SummonOptions & {
 export type BattleAbilityContext = {
   self: PetData;
   selfIndex: number;
-  team: PetData[];
-  enemyTeam: PetData[];
+  team: ApiBoard;
+  enemyTeam: ApiBoard;
   level: number;
   // Summons the ability asked for, placed by whatever fired it.
   summonRequests: SummonRequest[];

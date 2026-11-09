@@ -12,12 +12,13 @@ import { clonePetInstance } from "@/lib/utils/clone";
 import { dealDirectDamage } from "@/lib/utils/combat";
 import { compactApiBoard } from "@/lib/game/merge";
 import { friendSummonedCandidates } from "@/lib/game/friend-summoned";
-import { friendAheadAbility } from "@/lib/game/pet";
+import { friendAheadAbility, PetInstance } from "@/lib/game/pet";
 import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { PET_REGISTRY } from "@/lib/pets";
 import { MAX_ROUNDS } from "@/lib/game/rules";
 import { isOffensivePerk, isTriggerPerk } from "@/lib/game/perk";
+import { Board } from "@/lib/game/board";
 
 const MAX_TEAM_SIZE = 5;
 
@@ -38,8 +39,8 @@ type AbilityEvent = Pick<
 
 // A summon request, plus the teams of the pet that asked for it.
 type QueuedSummon = SummonRequest & {
-  team: PetData[];
-  enemyTeam: PetData[];
+  team: ApiBoard;
+  enemyTeam: ApiBoard;
 };
 
 function compactTeam(team: (PetData | null)[]): PetData[] {
@@ -58,8 +59,8 @@ function fireAbilityOn(
   ability: BattleAbility,
   pet: PetData,
   index: number,
-  team: PetData[],
-  enemyTeam: PetData[],
+  team: ApiBoard,
+  enemyTeam: ApiBoard,
   petRegistry: Record<string, StaticPet>,
   summonRequests: SummonRequest[],
   event: AbilityEvent = {},
@@ -167,8 +168,8 @@ function queueFaintPerkSummon(
 
 function queueSummons(
   requests: SummonRequest[],
-  team: PetData[],
-  enemyTeam: PetData[]
+  team: ApiBoard,
+  enemyTeam: ApiBoard
 ): QueuedSummon[] {
   return requests.map((request) => ({ ...request, team, enemyTeam }));
 }
@@ -399,8 +400,8 @@ function fireStartOfBattlePhase(
 // (highest attack first).
 function fireHurt(
   pet: PetData,
-  team: PetData[],
-  enemyTeam: PetData[],
+  team: ApiBoard,
+  enemyTeam: ApiBoard,
   petRegistry: Record<string, StaticPet>
 ): void {
   fireSingleTrigger(
@@ -413,7 +414,7 @@ function fireHurt(
   );
 
   const listeners = team.flatMap((friend) => {
-    if (friend === pet || friend.health <= 0) return [];
+    if (friend === pet || friend === null || friend.health <= 0) return [];
     const ability = getAbility(petRegistry[friend.type], Trigger.friend_hurt);
     return ability ? [{ friend, ability }] : [];
   });
@@ -439,8 +440,8 @@ function fireSingleTrigger(
     | Trigger.knock_out,
   pet: PetData,
   index: number,
-  team: PetData[],
-  enemyTeam: PetData[],
+  team: ApiBoard,
+  enemyTeam: ApiBoard,
   petRegistry: Record<string, StaticPet>
 ): void {
   const ability = getAbility(petRegistry[pet.type], trigger);
@@ -521,6 +522,11 @@ export function simulateBattle(playerTeam: (PetData | null)[], opponentTeam: (Pe
 }
 
 
+enum Team {
+  PLAYER,
+  ENEMY,
+}
+
 export class Battle {
   private playerTeam: (PetData | null)[];
   private opponentTeam: (PetData | null)[];
@@ -534,9 +540,9 @@ export class Battle {
     opponentTeam: ApiBoard,
     petRegistry?: Record<string, StaticPet>
   ) {
+    this.petRegistry = petRegistry ?? this.petRegistry;
     this.playerTeam = playerTeam;
     this.opponentTeam = opponentTeam;
-    this.petRegistry = petRegistry ?? this.petRegistry;
 
     this.simulate();
   }
@@ -554,6 +560,8 @@ export class Battle {
 
     // Start-of-battle abilities fire across both teams, highest attack first
     fireStartOfBattlePhase(attacker, defender, this.petRegistry, waitingSummons);
+    this.fireForAll(Trigger.start_of_battle);
+
     handleDeathsPhase(attacker, defender, this.petRegistry, waitingSummons);
 
     this.playerTeam = attacker;
@@ -698,6 +706,39 @@ export class Battle {
     }
   }
 
+
+  // TODO - Implement
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private fireAt(trigger: Trigger, index: number, team: Team) {}
+
+  private fireForAll(trigger: Trigger) {
+    const attackerBoard = new Board(this.playerTeam, this.petRegistry);
+    const defenderBoard = new Board(this.opponentTeam, this.petRegistry);
+
+    const petsWithTrigger: { pet: PetInstance, index: number, team: Team }[] = [
+      ...attackerBoard.getTrigger(trigger).map(ref => Object({ pet: ref.pet, index: ref.index, team: Team.PLAYER })),
+      ...defenderBoard.getTrigger(trigger).map(ref => Object({ pet: ref.pet, index: ref.index, team: Team.ENEMY })),
+    ];
+
+    petsWithTrigger.sort((a, b) => sortByAttack(a.pet, b.pet));
+    petsWithTrigger.forEach(ref => {
+      fireAbilityOn(
+        ref.pet.getAbilities().get(trigger) as BattleAbility,
+        ref.pet.getData(),
+        ref.index,
+        ref.team == Team.PLAYER ? this.playerTeam : this.opponentTeam,
+        ref.team == Team.PLAYER ? this.opponentTeam : this.playerTeam,
+        this.petRegistry,
+        // TODO - Remove SummonRequests from AbilityFire - it doesn't do appear to do anything
+        []
+      );
+    });
+
+    // TODO - Make Board the mutatable object directly rather than passing around and converting to / from ApiBoard
+    this.playerTeam = attackerBoard.pets
+    this.opponentTeam = defenderBoard.pets
+  }
+
   private updateResult(attackerTeam?: (PetData | null)[], defenderTeam?: (PetData | null)[]): void {
     attackerTeam = attackerTeam ?? this.result.steps[this.totalRounds].attackerTeam;
     defenderTeam = defenderTeam ?? this.result.steps[this.totalRounds].defenderTeam;
@@ -708,3 +749,6 @@ export class Battle {
     if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
   }
 }
+
+
+function sortByAttack(a: PetInstance, b: PetInstance) { return a.getAttack() - b.getAttack() };

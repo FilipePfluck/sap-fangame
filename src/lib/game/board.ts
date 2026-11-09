@@ -1,7 +1,16 @@
 import { getSellValue } from "@/lib/game/costs";
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/game/rules";
-import { ApiBoard, BuyResponse, PetData, ShopState } from "@/lib/types";
+import {
+  ApiBoard,
+  BuyResponse,
+  PetData,
+  ShopState,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { prisma } from "@/lib/prisma";
+import { PET_REGISTRY } from "@/lib/pets";
+import { PetInstance } from "@/lib/game/pet";
 
 export type ResolvedBoardState = {
   id: string;
@@ -45,15 +54,35 @@ export async function getLastBoardState(
   };
 }
 
-export class Board {
-  pets: ApiBoard;
+export type PetReference = {
+  pet: PetInstance,
+  index: number,
+}
 
-  constructor(pets: (PetData | null)[]) {
+export class Board {
+  // TODO Convert to storing PetInstance and make this private
+  pets: ApiBoard;
+  private petRegistry = PET_REGISTRY
+
+  constructor(pets: (PetData | null)[], petRegistry?: Record<string, StaticPet>) {
     this.pets = pets;
+    this.petRegistry = petRegistry ?? this.petRegistry;
+  }
+  
+  getTrigger(trigger: Trigger): PetReference[] {
+    const output: PetReference[] = [];
+    this.pets.forEach((petData, index) => {
+      if (petData === null) return
+      const pet = new PetInstance(petData, this.petRegistry);
+      if (!pet.hasTrigger(trigger)) return;
+      output.push({ pet, index })
+    });
+
+    return output;
   }
 
   clone(): Board {
-    return new Board(this.pets.map((p) => (p ? { ...p } : null)));
+    return new Board(this.pets.map((p) => (p ? { ...p } : null)), this.petRegistry);
   }
 
   // The `count` back-most living pets, in board order.

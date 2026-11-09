@@ -1,10 +1,11 @@
 import {
   AbilityData,
-  PetTooltip,
-  Trigger,
   type BattleAbilityContext,
+  DamageType,
   type PetData,
-  type StaticPet, DamageType,
+  PetTooltip,
+  type StaticPet,
+  Trigger,
 } from "@/lib/types";
 import { getAbility } from "@/lib/pets/ability";
 import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
@@ -23,8 +24,9 @@ export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
   private triggerStack: Map<Trigger, number> = new Map();
+  private petRegistry
 
-  static fromType(type: string): PetInstance {
+  static fromType(type: string, petRegistry?: Record<string, StaticPet>): PetInstance {
     const staticPet = PET_REGISTRY[type];
     return new PetInstance({
       type,
@@ -44,7 +46,7 @@ export class PetInstance {
     });
   }
 
-  static fromMerge(a: PetInstance, b: PetInstance): PetInstance {
+  static fromMerge(a: PetInstance, b: PetInstance, petRegistry?: Record<string, StaticPet>): PetInstance {
     const [aBaseAttack, aBaseHealth] = a.getBaseStats();
     const [bBaseAttack, bBaseHealth] = b.getBaseStats();
     const mergedAttack = Math.max(aBaseAttack, bBaseAttack) + 1;
@@ -69,7 +71,8 @@ export class PetInstance {
     });
   }
 
-  constructor(data: PetData) {
+  constructor(data: PetData, petRegistry?: Record<string, StaticPet>) {
+    this.petRegistry = petRegistry ?? PET_REGISTRY;
     this.data = {
       tempAttack: 0,
       tempHealth: 0,
@@ -104,6 +107,10 @@ export class PetInstance {
   getPerk = () => this.data.perk;
   // TODO: Implement sell value to update based on level-up
   getSellValue = () => this.data.sellValue ?? this.data.level;
+
+  getStatic = () => this.petRegistry[this.data.type];
+  getAbilities = () => this.getStatic().abilities;
+  hasTrigger = (trigger: Trigger) => this.getStatic().abilities.has(trigger);
 
   logTrigger(trigger: Trigger) {
     const current = this.triggerStack.get(trigger) ?? 0;

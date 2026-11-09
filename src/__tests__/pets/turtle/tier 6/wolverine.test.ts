@@ -10,11 +10,9 @@ describe("Wolverine", () => {
     staticPet("Friend Hurter", {
       trigger: Trigger.start_of_battle,
       fn: (ctx) => {
-        const target = ctx.team.find((friend) => friend.type === "Target");
+        const target = ctx.team[0];
         if (!target) return;
-        for (let i = 0; i < hits; i++) {
-          new BattleActions(ctx).dealAbilityDamage(target, 1);
-        }
+        for (let i = 0; i < hits; i++) new BattleActions(ctx).dealAbilityDamage(target, 1);
       },
     });
 
@@ -55,7 +53,7 @@ describe("Wolverine", () => {
       const { steps } = simulateBattle(
         [
           pet({ type: damageFriend.name, attack: 0, health: 100 }),
-          pet({ type: "Target",  health: 100 }),
+          pet({ health: 100 }),
           pet({ type: "Wolverine", attack: 5, health: 7 }),
         ],
         [pet({ attack: 0, health: 100 })],
@@ -71,9 +69,9 @@ describe("Wolverine", () => {
     const damageSelf = staticPet("Self Hurter", {
       trigger: Trigger.start_of_battle,
       fn: (ctx) => {
-        for (let i = 0; i < 4; i++) {
-          new BattleActions(ctx).dealAbilityDamage(ctx.team[1], 1);
-        }
+        const target = ctx.team[1];
+        if (!target) return;
+        for (let i = 0; i < 4; i++) new BattleActions(ctx).dealAbilityDamage(target, 1);
       },
     });
     const { steps } = simulateBattle(

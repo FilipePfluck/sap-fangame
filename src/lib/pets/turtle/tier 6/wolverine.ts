@@ -26,7 +26,7 @@ export const Wolverine: Readonly<StaticPet> = {
       if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0) return;
 
       for (const enemy of ctx.enemyTeam) {
-        removeHealth(enemy, 3 * ctx.level);
+        if (enemy) removeHealth(enemy, 3 * ctx.level);
       }
     },
   }),
