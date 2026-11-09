@@ -13,7 +13,7 @@ export const Dodo: Readonly<StaticPet> = {
     fn: (ctx) => {
       const friend = ctx.team
         .slice(0, ctx.selfIndex)
-        .filter((candidate) => candidate.health > 0)
+        .filter((candidate) => candidate && candidate.health > 0)
         .pop();
       if (!friend) return;
       friend.attack += Math.floor(ctx.self.attack * 0.5 * ctx.level);
