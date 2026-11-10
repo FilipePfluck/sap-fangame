@@ -13,7 +13,7 @@ export const Camel: Readonly<StaticPet> = {
     fn: (ctx) => {
       const friend = ctx.team
         .slice(ctx.selfIndex + 1)
-        .find((pet) => pet.health > 0);
+        .find((pet) => pet && pet.health > 0);
       if (!friend) return;
       friend.attack += ctx.level;
       friend.health += 2 * ctx.level;

@@ -1,14 +1,14 @@
-import {
-  PetData,
-} from "@/lib/types";
+import { ApiBoard, PetData } from "@/lib/types";
 import {
   DOES_NOT_DECAY,
   isDefensivePerk,
   isOffensivePerk,
 } from "@/lib/game/perk";
 
-export function livingPets(pets: readonly PetData[]): PetData[] {
-  return pets.filter((pet) => pet.health > 0);
+export function livingPets(pets: ApiBoard): PetData[] {
+  return pets
+    .filter(pet => pet !== null)
+    .filter(pet => pet.health > 0);
 }
 
 // The single place damage is ever applied to a pet — a normal front-line

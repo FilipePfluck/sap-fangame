@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { PetData, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -13,9 +13,10 @@ export const Turtle: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      const friends = ctx.team
+      const friends: PetData[] = ctx.team
         .slice(ctx.selfIndex + 1)
-        .filter((pet) => pet.health > 0)
+        .filter(pet => pet !== null)
+        .filter(pet => pet.health > 0)
         .slice(0, ctx.level);
       for (const friend of friends) {
         friend.perk = { ...MelonPerk };

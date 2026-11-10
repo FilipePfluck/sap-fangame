@@ -16,7 +16,7 @@ export const Elephant: Readonly<StaticPet> = {
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.team
           .slice(ctx.selfIndex + 1)
-          .find((friend) => friend.health > 0);
+          .find((friend) => friend && friend.health > 0);
         if (!target) return;
         actions.dealAbilityDamage(target, 1);
       }

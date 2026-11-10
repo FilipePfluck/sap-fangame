@@ -17,7 +17,7 @@ export const Whale: Readonly<StaticPet> = {
         const selfIndex = ctx.team.indexOf(ctx.self);
         const friend = ctx.team
           .slice(0, selfIndex)
-          .findLast((pet) => pet.health > 0);
+          .findLast((pet) => pet && pet.health > 0);
         if (!friend) return;
 
         ctx.team.splice(ctx.team.indexOf(friend), 1);

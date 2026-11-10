@@ -17,10 +17,10 @@ export const Badger: Readonly<StaticPet> = {
       const aheadTarget = [
         ...ctx.team.slice(0, ctx.selfIndex).reverse(),
         ...ctx.enemyTeam,
-      ].find((target) => target.health > 0);
+      ].find((target) => target && target.health > 0);
       const behindTarget = ctx.team
         .slice(ctx.selfIndex + 1)
-        .find((target) => target.health > 0);
+        .find((target) => target && target.health > 0);
       if (aheadTarget) actions.dealAbilityDamage(aheadTarget, damage);
       if (behindTarget) actions.dealAbilityDamage(behindTarget, damage);
     },

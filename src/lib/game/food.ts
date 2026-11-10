@@ -3,7 +3,7 @@ import {
   type FoodType,
   type PetData,
   type StaticPet,
-  ApiBoard,
+  type ApiBoard,
 } from "@/lib/types";
 import { orderByAttack, pickN } from "@/lib/utils/random";
 import { grantExperience } from "@/lib/game/merge";

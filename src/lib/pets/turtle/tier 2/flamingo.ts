@@ -13,6 +13,7 @@ export const Flamingo: Readonly<StaticPet> = {
     fn: (ctx) => {
       const friends = ctx.team
         .slice(ctx.selfIndex + 1)
+        .filter(friend => friend !== null)
         .filter((friend) => friend.health > 0)
         .slice(0, 2);
       for (const friend of friends) {
