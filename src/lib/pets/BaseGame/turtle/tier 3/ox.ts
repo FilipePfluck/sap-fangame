@@ -5,6 +5,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
+  id: 28,
   sprite: "/sap/Ox.png",
   tier: 3,
   baseAttack: 1,

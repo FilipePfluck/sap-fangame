@@ -6,6 +6,7 @@ const REQUIRED = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
+  id: 115,
   sprite: "/sap/Flounder.png",
   tier: 5,
   baseAttack: 2,

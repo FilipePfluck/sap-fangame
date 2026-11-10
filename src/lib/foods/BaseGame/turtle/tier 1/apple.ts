@@ -2,6 +2,7 @@ import type { FoodType } from "@/lib/types";
 
 export const Apple: FoodType = {
   name: "Apple",
+  id: 1,
   sprite: "/sap/apple.png",
   tier: 1,
   foodGroup: "apple",

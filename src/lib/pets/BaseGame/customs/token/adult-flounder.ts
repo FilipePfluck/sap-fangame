@@ -3,6 +3,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const AdultFlounder: Readonly<StaticPet> = {
   name: "Adult Flounder",
+  id: 139,
   sprite: "/sap/Adult_Flounder.png",
   tier: 5,
   baseAttack: 2,

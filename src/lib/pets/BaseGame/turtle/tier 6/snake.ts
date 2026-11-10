@@ -6,6 +6,7 @@ const TRIGGER_LIMIT = 5;
 
 export const Snake: Readonly<StaticPet> = {
   name: "Snake",
+  id: 58,
   sprite: "/sap/Snake.png",
   tier: 6,
   baseAttack: 8,

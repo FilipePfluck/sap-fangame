@@ -2,6 +2,7 @@ import { Tag, type StaticPet } from "@/lib/types";
 
 export const Lionfish: Readonly<StaticPet> = {
   name: "Lionfish",
+  id: 120,
   sprite: "/sap/Lionfish.png",
   tier: 6,
   baseAttack: 10,

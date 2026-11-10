@@ -8,6 +8,7 @@ const APPLE_BY_LEVEL = [Apple, BetterApple, BestApple];
 
 export const Worm: Readonly<StaticPet> = {
   name: "Worm",
+  id: 20,
   sprite: "/sap/Worm.png",
   tier: 2,
   baseAttack: 1,

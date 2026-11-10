@@ -6,6 +6,7 @@ import { Bus } from "@/lib/pets";
 
 export const Deer: Readonly<StaticPet> = {
   name: "Deer",
+  id: 33,
   sprite: "/sap/Deer.png",
   tier: 4,
   baseAttack: 2,

@@ -16,10 +16,11 @@ import { EventHandler } from "@/lib/game/eventHandler";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 
 // Minimal multi-tier pack for tier-unlock tests
-const TIER1_PET: StaticPet = { name: "Sloth", sprite: "", tier: 1, baseAttack: 1, baseHealth: 1, isToken: false, tags: [], superTags: 0, abilities: new Map(), description: "" };
-const TIER2_PET: StaticPet = { name: "Tiger", sprite: "", tier: 2, baseAttack: 4, baseHealth: 3, isToken: false, tags: [], superTags: 0, abilities: new Map(), description: "" };
+const TIER1_PET: StaticPet = { name: "Sloth", id: 0, sprite: "", tier: 1, baseAttack: 1, baseHealth: 1, isToken: false, tags: [], superTags: 0, abilities: new Map(), description: "" };
+const TIER2_PET: StaticPet = { name: "Tiger", id: 0, sprite: "", tier: 2, baseAttack: 4, baseHealth: 3, isToken: false, tags: [], superTags: 0, abilities: new Map(), description: "" };
 const TIER1_FOOD: FoodType = {
   name: "Apple",
+  id: 0,
   sprite: "",
   tier: 1,
   isToken: false,
@@ -33,6 +34,7 @@ const TIER1_FOOD: FoodType = {
 };
 const TIER2_FOOD: FoodType = {
   name: "Salad",
+  id: 0,
   sprite: "",
   tier: 2,
   isToken: false,
@@ -392,6 +394,7 @@ describe("getPetTooltipText", () => {
   it("shows only the pet ability and not any note text", () => {
     const pet = {
       name: "Duck",
+      id: 0,
       sprite: "",
       tier: 1,
       baseAttack: 1,
