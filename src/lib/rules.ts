@@ -24,6 +24,9 @@ export enum LogLevel {
 }
 export const LOGGING: LogLevel = LogLevel.VERBOSE;
 
+// A custom pack past either limit is WILD (Tags spec).
+export const MAX_SAME_TAG_PER_TIER = 2;
+export const MAX_SUPER_TAGS_PER_PACK = 5;
 // Soft pack rules (Pack spec): a custom pack can be saved without them, but
 // can't start a game.
 export const PETS_PER_TIER = 10;
