@@ -24,26 +24,29 @@ export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
   private triggerStack: Map<Trigger, number> = new Map();
-  private petRegistry
+  private readonly petRegistry
 
   static fromType(type: string, petRegistry?: Record<string, StaticPet>): PetInstance {
-    const staticPet = PET_REGISTRY[type];
-    return new PetInstance({
-      type,
+    const staticPet = petRegistry ? petRegistry[type] : PET_REGISTRY[type];
+    return new PetInstance(
+      {
+        type,
 
-      attack: staticPet.baseAttack,
-      health: staticPet.baseHealth,
-      tempAttack: 0,
-      tempHealth: 0,
-      maxAttack: 50,
-      maxHealth: 50,
+        attack: staticPet.baseAttack,
+        health: staticPet.baseHealth,
+        tempAttack: 0,
+        tempHealth: 0,
+        maxAttack: 50,
+        maxHealth: 50,
 
-      // TODO: Move level to be purely derived from XP
-      level: 1,
-      xp: 0,
+        // TODO: Move level to be purely derived from XP
+        level: 1,
+        xp: 0,
 
-      perk: null,
-    });
+        perk: null,
+      },
+      petRegistry
+    );
   }
 
   static fromMerge(a: PetInstance, b: PetInstance, petRegistry?: Record<string, StaticPet>): PetInstance {
@@ -59,16 +62,19 @@ export class PetInstance {
 
     const mergedXp = Math.min(MAX_PET_EXPERIENCE, a.getXp() + b.getXp() + 1);
 
-    return new PetInstance({
-      type: a.getType(),
-      attack: mergedAttack,
-      health: mergedHealth,
-      perk: a.getPerk() ?? b.getPerk(),
-      xp: mergedXp,
-      level: computeLevel(mergedXp),
-      tempAttack: mergedTempAttack,
-      tempHealth: mergedTempHealth,
-    });
+    return new PetInstance(
+      {
+        type: a.getType(),
+        attack: mergedAttack,
+        health: mergedHealth,
+        perk: a.getPerk() ?? b.getPerk(),
+        xp: mergedXp,
+        level: computeLevel(mergedXp),
+        tempAttack: mergedTempAttack,
+        tempHealth: mergedTempHealth,
+      },
+      petRegistry
+    );
   }
 
   constructor(data: PetData, petRegistry?: Record<string, StaticPet>) {
@@ -109,6 +115,11 @@ export class PetInstance {
   getSellValue = () => this.data.sellValue ?? this.data.level;
 
   getStatic = () => this.petRegistry[this.data.type];
+  getAbilityDescription = () => {
+    const desc = this.getStatic().description;
+    if (typeof desc === "function") return desc(this.getLevel());
+    return desc;
+  }
   getAbilities = () => this.getStatic().abilities;
   hasTrigger = (trigger: Trigger) => this.getStatic().abilities.has(trigger);
 
@@ -260,7 +271,7 @@ export class PetInstance {
   }
 
   toString(): string {
-    return `${this.getType()} (${this.getAttack()}/${this.getHealth()})`;
+    return `${this.getType()} (${this.getAttack()}/${this.getHealth()}) [${this.getId()}]`;
   }
 }
 
