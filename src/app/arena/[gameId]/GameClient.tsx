@@ -9,11 +9,12 @@ import { isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
 import { PetInstance } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
+import { TURTLE_PACK } from "@/lib/game/pack";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
 import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
-import PackViewer from "./PackViewer";
+import PackViewer, { usePreloadPackSprites } from "./PackViewer";
 import Tooltip from "./Tooltip";
 
 function frozenFromShop(shop: ShopState) {
@@ -100,6 +101,7 @@ export default function GameClient({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [packViewerOpen, setPackViewerOpen] = useState(false);
+  usePreloadPackSprites(TURTLE_PACK);
 
   const selectedFoodDef =
     selectedItem?.kind === "food" ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type] : undefined;
@@ -509,7 +511,7 @@ export default function GameClient({
               </button>
             </div>
 
-            {packViewerOpen && <PackViewer onClose={() => setPackViewerOpen(false)} />}
+            {packViewerOpen && <PackViewer pack={TURTLE_PACK} onClose={() => setPackViewerOpen(false)} />}
           </>
         ) : (
           battleData && (
