@@ -342,60 +342,6 @@ function handleDeathsPhase(
   }
 }
 
-// Fires "start-of-battle" across BOTH teams as one combined, highest-attack-
-// first phase (ties random) — not one team draining entirely before the
-// other, per the ability-order spec.
-function fireStartOfBattlePhase(
-  attacker: PetData[],
-  defender: PetData[],
-  petRegistry: Record<string, StaticPet>,
-  waitingSummons: QueuedSummon[]
-): void {
-  type Job = {
-    pet: PetData;
-    team: PetData[];
-    enemyTeam: PetData[];
-    ability: BattleAbility;
-  };
-  const jobs: Job[] = [];
-  for (const pet of attacker) {
-    const ability = getAbility(petRegistry[pet.type], Trigger.start_of_battle);
-    if (ability) {
-      jobs.push({ pet, team: attacker, enemyTeam: defender, ability });
-    }
-  }
-  for (const pet of defender) {
-    const ability = getAbility(petRegistry[pet.type], Trigger.start_of_battle);
-    if (ability) {
-      jobs.push({ pet, team: defender, enemyTeam: attacker, ability });
-    }
-  }
-
-  for (const { pet, team, enemyTeam, ability } of byCurrentAttack(
-    jobs,
-    (j) => j.pet.attack
-  )) {
-    const index = team.indexOf(pet);
-    if (index === -1) continue;
-    const summonRequests: SummonRequest[] = [];
-    fireAbilityOn(
-      ability,
-      pet,
-      index,
-      team,
-      enemyTeam,
-      petRegistry,
-      summonRequests
-    );
-    waitingSummons.push(
-      ...placeSummons(
-        queueSummons(summonRequests, team, enemyTeam),
-        petRegistry
-      )
-    );
-  }
-}
-
 // Fires `pet`'s "hurt" ability, then "friend hurt" for its living friends
 // (highest attack first).
 function fireHurt(
@@ -559,7 +505,6 @@ export class Battle {
     });
 
     // Start-of-battle abilities fire across both teams, highest attack first
-    fireStartOfBattlePhase(attacker, defender, this.petRegistry, waitingSummons);
     this.fireForAll(Trigger.start_of_battle);
 
     handleDeathsPhase(attacker, defender, this.petRegistry, waitingSummons);
@@ -720,8 +665,17 @@ export class Battle {
       ...defenderBoard.getTrigger(trigger).map(ref => Object({ pet: ref.pet, index: ref.index, team: Team.ENEMY })),
     ];
 
+    console.log(
+      `Initial player board: ${attackerBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
+    );
+    console.log(
+      `Initial enemy board: ${defenderBoard.pets.map((p) => p ? new PetInstance(p).toString() : "null")}`
+    );
     petsWithTrigger.sort((a, b) => sortByAttack(a.pet, b.pet));
     petsWithTrigger.forEach(ref => {
+      console.log(
+        `${ref.team == Team.PLAYER ? "Player" : "Enemy"} ${ref.pet.toString()} activated ${ref.pet.getAbilityDescription()}`
+      );
       fireAbilityOn(
         ref.pet.getAbilities().get(trigger) as BattleAbility,
         ref.pet.getData(),
@@ -734,9 +688,13 @@ export class Battle {
       );
     });
 
-    // TODO - Make Board the mutatable object directly rather than passing around and converting to / from ApiBoard
-    this.playerTeam = attackerBoard.pets
-    this.opponentTeam = defenderBoard.pets
+
+    console.log(
+      `Updated player board: ${attackerBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
+    );
+    console.log(
+      `Updated enemy board: ${defenderBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
+    );
   }
 
   private updateResult(attackerTeam?: (PetData | null)[], defenderTeam?: (PetData | null)[]): void {
@@ -751,4 +709,4 @@ export class Battle {
 }
 
 
-function sortByAttack(a: PetInstance, b: PetInstance) { return a.getAttack() - b.getAttack() };
+function sortByAttack(a: PetInstance, b: PetInstance) { return b.getAttack() - a.getAttack() };
