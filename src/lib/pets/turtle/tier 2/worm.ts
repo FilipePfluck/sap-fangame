@@ -22,6 +22,11 @@ export const Worm: Readonly<StaticPet> = {
       new ShopActions(ctx).stockShopFood(APPLE_BY_LEVEL[ctx.level - 1], {
         discount: DISCOUNT,
       });
+
+      return {
+        target: [],
+        change: `stocked 2-gold ${APPLE_BY_LEVEL[ctx.level - 1].name}`,
+      };
     },
   }),
   description: (level: number) =>

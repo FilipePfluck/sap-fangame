@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { getMinimumXpFor } from "@/lib/game/board";
@@ -19,11 +19,12 @@ export const Spider: Readonly<StaticPet> = {
       const pool = Object.values(ctx.petRegistry).filter(
         (pet) => pet.tier === SUMMONED_TIER && !pet.isToken
       );
-      if (pool.length === 0) return;
+      if (pool.length === 0) return EMPTY_ABILITY_RESPONSE;
 
+      const summonType = pickRandom(pool).name;
       new BattleActions(ctx).summon(
         {
-          type: pickRandom(pool).name,
+          type: summonType,
           attack: 2 * ctx.level,
           health: 2 * ctx.level,
           perk: null,
@@ -32,6 +33,11 @@ export const Spider: Readonly<StaticPet> = {
         },
         ctx.selfIndex
       );
+
+      return {
+        target: [],
+        change: `summoned a ${ctx.level * 2}/${ctx.level * 2} ${summonType}`,
+      };
     },
   }),
   description: (level: number) =>

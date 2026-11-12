@@ -21,8 +21,16 @@ export const Badger: Readonly<StaticPet> = {
       const behindTarget = ctx.team
         .slice(ctx.selfIndex + 1)
         .find((target) => target && target.health > 0);
-      if (aheadTarget) actions.dealAbilityDamage(aheadTarget, damage);
-      if (behindTarget) actions.dealAbilityDamage(behindTarget, damage);
+
+      const targets = [];
+      if (aheadTarget) targets.push(aheadTarget);
+      if (behindTarget) targets.push(behindTarget);
+      for (const target of targets) actions.dealAbilityDamage(target, damage);
+
+      return {
+        target: targets,
+        change: `dealt +${damage} damage`,
+      };
     },
   }),
   description: (level) =>

@@ -6,13 +6,27 @@ import { Trigger } from "@/lib/types";
 
 describe("Giraffe", () => {
   it.each([
-    { level: 1, expected: 2 },
-    { level: 2, expected: 3 },
-    { level: 3, expected: 4 },
+    { level: 1, expected: [pet(), pet(), pet({ attack: 2, health: 2 })] },
+    {
+      level: 2,
+      expected: [
+        pet(),
+        pet({ attack: 2, health: 2 }),
+        pet({ attack: 2, health: 2 }),
+      ],
+    },
+    {
+      level: 3,
+      expected: [
+        pet({ attack: 2, health: 2 }),
+        pet({ attack: 2, health: 2 }),
+        pet({ attack: 2, health: 2 }),
+      ],
+    },
   ])(
-    "gives the nearest friend ahead +$level/+$level at level $level",
+    "gives the nearest $level friend(s) ahead +1/+1 at level $level",
     ({ level, expected }) => {
-      const board = makeBoard([pet(), pet({ type: "Giraffe", level })]);
+      const board = makeBoard([pet(), pet(), pet(), pet({ type: "Giraffe", level })]);
       const { board: result } = fireBoardShopAbility(
         Trigger.start_of_turn,
         board,
@@ -20,22 +34,11 @@ describe("Giraffe", () => {
         PET_REGISTRY
       );
 
-      expect(result[0]).toMatchObject({ attack: expected, health: expected });
+      expect(result[0]).toMatchObject(expected[0]);
+      expect(result[1]).toMatchObject(expected[1]);
+      expect(result[2]).toMatchObject(expected[2]);
     }
   );
-
-  it("buffs only the nearest friend ahead", () => {
-    const board = makeBoard([pet(), pet(), pet({ type: "Giraffe", level: 3 })]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
-
-    expect(result[1]).toMatchObject({ attack: 4, health: 4 });
-    expect(result[0]).toMatchObject({ attack: 1, health: 1 });
-  });
 
   it("does not buff a friend behind", () => {
     const board = makeBoard([pet({ type: "Giraffe" }), pet()]);

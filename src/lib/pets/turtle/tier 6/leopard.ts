@@ -4,6 +4,8 @@ import { livingPets } from "@/lib/utils/combat";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
+import { LOG_LEVEL, LOGGING } from "@/lib/game/rules";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Leopard: Readonly<StaticPet> = {
   name: "Leopard",
@@ -16,10 +18,16 @@ export const Leopard: Readonly<StaticPet> = {
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
-      const enemies = livingPets(ctx.enemyTeam);
-      if (enemies.length === 0) return;
-      for (const target of pickN(enemies, ctx.level)) {
-        actions.dealAbilityDamage(target, Math.floor(ctx.self.attack * 0.5));
+      const targets = pickN(livingPets(ctx.enemyTeam), ctx.level);
+      const damage = Math.floor(ctx.self.attack * 0.5);
+
+      if (LOGGING === LOG_LEVEL.VERBOSE)
+        console.log(
+          `Leopard deals ${damage} damage to ${targets.map((p) => new PetInstance(p).toString()).join(", ")}`
+        );
+
+      for (const target of pickN(targets, ctx.level)) {
+        actions.dealAbilityDamage(target, damage);
       }
     },
   }),

@@ -1,6 +1,8 @@
 import { PetData, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
+import { LOG_LEVEL, LOGGING } from "@/lib/game/rules";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Fish: Readonly<StaticPet> = {
   name: "Fish",
@@ -22,13 +24,19 @@ export const Fish: Readonly<StaticPet> = {
           friends.push({ pet: p, idx: i });
         }
       }
-      for (const { pet, idx } of pickN(friends, 2)) {
+      const targets = pickN(friends, 2);
+      for (const { pet, idx } of targets) {
         ctx.board[idx] = {
           ...pet,
           attack: pet.attack + ctx.level,
           health: pet.health + ctx.level,
         };
       }
+
+      return {
+        target: targets.map(({ pet }) => pet),
+        change: `gave +${ctx.level}/+${ctx.level}`,
+      };
     },
   }),
   description: (level: number) =>

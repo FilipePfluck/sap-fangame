@@ -13,6 +13,11 @@ export const Boar: Readonly<StaticPet> = {
     fn: (ctx) => {
       ctx.self.attack += 4 * ctx.level;
       ctx.self.health += 2 * ctx.level;
+
+      return {
+        target: [ctx.self],
+        change: `gained +${ctx.level * 4}/${ctx.level * 2}`,
+      }
     },
   }),
   description: (level: number) => `Before attack: Gain +${4 * level} attack and +${2 * level} health.`,

@@ -20,6 +20,11 @@ export const SugarGlider: Readonly<StaticPet> = {
         discount: Cupcake.cost ?? FOOD_COST,
         multiplier: ctx.level,
       });
+
+      return {
+        target: [],
+        change: `stocked one free Cupcake${EFFECT_BY_LEVEL[ctx.level - 1]}`,
+      }
     },
   }),
   description: (level: number) =>

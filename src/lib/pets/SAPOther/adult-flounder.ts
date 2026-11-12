@@ -17,8 +17,12 @@ export const AdultFlounder: Readonly<StaticPet> = {
     trigger: Trigger.transformed,
     fn: (ctx) => {
       const friends = new Board(ctx.friends.filter((pet) => pet !== ctx.self));
-      for (const friend of friends.back(FRIENDS_GIVEN_EXPERIENCE)) {
-        grantExperience(friend, ctx.level);
+      const targets = friends.back(FRIENDS_GIVEN_EXPERIENCE)
+      for (const friend of targets) grantExperience(friend, ctx.level);
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level} experience`,
       }
     },
   }),

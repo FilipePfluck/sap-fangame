@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 import { createPet } from "@/lib/game/pet";
 import { BattleActions } from "@/lib/game/ability-actions";
@@ -22,16 +22,22 @@ export const Fly: Readonly<StaticPet> = {
           Trigger.friend_faints,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
-      }
+      )
+        return EMPTY_ABILITY_RESPONSE;
+
       const zombieFly = createPet(ZombieFly);
       zombieFly.attack *= ctx.level;
       zombieFly.health *= ctx.level;
+
       new BattleActions(ctx).summon(
         zombieFly,
         ctx.faintedIndex ?? ctx.selfIndex
       );
+      
+      return {
+        target: [],
+        change: `summoned ${ctx.level * 4}/${ctx.level * 4} Zombie Fly`,
+      }
     },
   }),
   doesNotActivate: [ZombieFly.name],

@@ -18,9 +18,12 @@ export const Turtle: Readonly<StaticPet> = {
         .filter(pet => pet !== null)
         .filter(pet => pet.health > 0)
         .slice(0, ctx.level);
-      for (const friend of friends) {
-        friend.perk = { ...MelonPerk };
-      }
+      for (const friend of friends) friend.perk = { ...MelonPerk };
+
+      return {
+        target: friends,
+        change: `gave Melon`,
+      };
     },
   }),
   description: (level: number) =>

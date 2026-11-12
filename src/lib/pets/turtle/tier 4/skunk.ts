@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { removePercentageHealth } from "@/lib/utils/combat";
 import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -13,12 +13,18 @@ export const Skunk: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const enemies = livingPets(ctx.enemyTeam);
-      if (enemies.length === 0) return;
-      const target = enemies.reduce((highest, p) =>
-        p.health > highest.health ? p : highest
+      const potentialTargets = livingPets(ctx.enemyTeam)
+      if (potentialTargets.length < 1) return EMPTY_ABILITY_RESPONSE;
+      const target = potentialTargets.reduce((p, healthiest) =>
+        p.health > healthiest.health ? p : healthiest
       );
-      removePercentageHealth(target, 0.33 * ctx.level);
+      if (target === undefined) return EMPTY_ABILITY_RESPONSE;
+      const effect = removePercentageHealth(target, 0.33 * ctx.level);
+
+      return {
+        target: [target],
+        change: `removed ${effect} health`,
+      };
     },
   }),
   description:

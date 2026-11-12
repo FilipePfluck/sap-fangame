@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityResponse, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 
@@ -26,6 +26,11 @@ export const Sheep: Readonly<StaticPet> = {
           ctx.selfIndex
         );
       }
+
+      return {
+        target: [],
+        change: `summoned two ${ctx.level * 2}/${ctx.level * 2} Rams`,
+      } as AbilityResponse;
     },
   }),
   description: (level: number) =>

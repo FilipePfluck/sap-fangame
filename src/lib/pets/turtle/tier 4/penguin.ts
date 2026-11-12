@@ -19,10 +19,16 @@ export const Penguin: Readonly<StaticPet> = {
           friend.health > 0 &&
           friend.level >= 2
       );
-      for (const friend of pickN(eligibleFriends, 2)) {
+      const targets = pickN(eligibleFriends, 2)
+      for (const friend of targets) {
         friend.attack += ctx.level;
         friend.health += ctx.level;
       }
+
+      return {
+        target: targets,
+        change: `gained ${ctx.level}/${ctx.level}`,
+      };
     },
   }),
   description: (level: number) =>

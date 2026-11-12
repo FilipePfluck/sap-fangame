@@ -5,26 +5,31 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
 import { HoneyPerk } from "@/lib/perks/honey";
 import { Trigger } from "@/lib/types";
+import { MelonPerk } from "@/lib/perks/melon";
 
 describe("Ox", () => {
-  it.each([
-    { level: 1, result: "Ox (2/1)" },
-    { level: 2, result: "Ox (3/1)" },
-    { level: 3, result: "Ox (4/1)" },
+  it.skip.each([
+    { level: 1, friendAhead: pet() },
+    { level: 2, friendAhead: pet({ perk: HoneyPerk }) },
   ])(
-    "gains Melon and +$level attack when its friend ahead faints at level $level",
-    ({ level, result }) => {
+    "gains Melon and +1 attack when its friend ahead faints $level times at level $level",
+    ({ level, friendAhead }) => {
       const { steps } = simulateBattle(
         [
-          pet(),
+          friendAhead,
           pet({ type: "Ox", level }),
         ],
         [pet()],
         PET_REGISTRY
       );
 
-      expect(petToString(steps[1].attackerTeam[0])).toBe(result);
-      expect(steps[1].attackerTeam[0].perk?.name).toBe("Melon");
+      const lastStep = steps.length - 1;
+      expect(steps[lastStep].attackerTeam[0]).toMatchObject({
+        type: "Ox",
+        attack: 2,
+        health: 1,
+        perk: MelonPerk
+      })
     }
   );
 

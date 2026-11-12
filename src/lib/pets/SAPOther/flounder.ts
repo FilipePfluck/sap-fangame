@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, incrementTriggerCount } from "@/lib/pets/ability";
 import { TransformPreserve, transformPet } from "@/lib/game/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
@@ -15,15 +15,20 @@ export const Flounder: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_ate_food,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return;
+      if (ctx.self !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
       const eaten = incrementTriggerCount(ctx.self, Trigger.friend_ate_food);
-      if (eaten < FOODS_TO_TRANSFORM) return;
+      if (eaten < FOODS_TO_TRANSFORM) return EMPTY_ABILITY_RESPONSE;
       transformPet(
         ctx.self,
         AdultFlounder,
         ctx.friends,
         new Map([[TransformPreserve.experience, false]])
       );
+
+      return {
+        target: [ctx.self],
+        change: 'transformed into Adult Flounder'
+      }
     },
   }),
   description: (level: number) =>

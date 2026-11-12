@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
@@ -13,20 +13,26 @@ export const Jerboa: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_ate_food,
     fn: (ctx) => {
-      if (ctx.foodGroup !== "apple") return;
+      if (ctx.foodGroup !== "apple") return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(
           ctx.self,
           Trigger.friend_ate_food,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
-      }
+      ) return EMPTY_ABILITY_RESPONSE;
+
+      const targets = [];
       for (const friend of ctx.friends) {
         if (friend === ctx.self) continue;
         friend.attack += ctx.level;
         friend.health += ctx.level;
+        targets.push(friend);
+      }
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level}/${ctx.level}`
       }
     },
   }),

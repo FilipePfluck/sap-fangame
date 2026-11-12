@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import {
   createAbilityMap,
@@ -25,13 +25,18 @@ export const Ox: Readonly<StaticPet> = {
           Trigger.friend_ahead_faints,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
-      }
-      ctx.self.attack += ctx.level;
+      )
+        return EMPTY_ABILITY_RESPONSE;
+
+      ctx.self.attack += 1;
       ctx.self.perk = { ...MelonPerk };
+      
+      return {
+        target: [ctx.self],
+        change: `gained +1 attack and Melon`,
+      }
     },
   }),
   description: (level: number) =>
-    `Friend ahead faints: Gain Melon perk and +${level} attack. Works 1 time per turn.`,
+    `Friend ahead faints: Gain Melon perk and +1 attack. Works ${level} time per turn.`,
 };

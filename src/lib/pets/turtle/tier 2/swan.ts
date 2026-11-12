@@ -13,6 +13,10 @@ export const Swan: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     fn: (ctx) => {
       new ShopActions(ctx).goldGain(ctx.level);
+      return {
+        target: [],
+        change: `gained ${ctx.level} gold`
+      }
     },
   }),
   description: (level: number) => `Start of turn: Gain +${level} gold.`,

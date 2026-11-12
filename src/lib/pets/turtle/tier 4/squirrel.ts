@@ -11,9 +11,13 @@ export const Squirrel: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
     fn: (ctx) => {
-      for (const food of ctx.shop.shopFoods) {
+      for (const food of ctx.shop.shopFoods)
         food.discount = (food.discount ?? 0) + ctx.level;
-      }
+
+      return {
+        target: [],
+        change: `discounted ${ctx.shop.shopFoods.map((f) => f.type).join(", ")} by ${ctx.level}`,
+      };
     },
   }),
   description: (level: number) =>

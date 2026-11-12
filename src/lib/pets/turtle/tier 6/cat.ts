@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
@@ -15,13 +15,18 @@ export const Cat: Readonly<StaticPet> = {
     trigger: Trigger.food_bought,
     fn: (ctx) => {
       const { effect } = ctx.purchase.food;
-      if (!effect.attack && !effect.health) return;
+      if (!effect.attack && !effect.health) return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(ctx.self, Trigger.food_bought, TRIGGER_LIMIT)
-      ) {
-        return;
-      }
+      )
+        return EMPTY_ABILITY_RESPONSE;
+
       ctx.purchase.multiplier += ctx.level;
+
+      return {
+        target: [],
+        change: `added x${ctx.level + 1} multiplier to ${ctx.purchase.food.name}`
+      };
     },
   }),
   description: (level: number) =>

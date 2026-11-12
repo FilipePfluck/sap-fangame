@@ -13,6 +13,11 @@ export const Kangaroo: Readonly<StaticPet> = {
     fn: (ctx) => {
       ctx.self.attack += ctx.level;
       ctx.self.health += ctx.level;
+
+      return {
+        target: [ctx.self],
+        change: `gained +${ctx.level}/${ctx.level}`,
+      }
     },
   }),
   description: (level: number) =>

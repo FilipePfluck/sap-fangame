@@ -1,6 +1,7 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
+import { LOG_LEVEL, LOGGING } from "@/lib/game/rules";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
@@ -13,6 +14,11 @@ export const Pig: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     fn: (ctx) => {
       new ShopActions(ctx).goldGain(ctx.level);
+
+      return {
+        target: [],
+        change: `gave +${ctx.level} gold`,
+      };
     },
   }),
   description: (level: number) => `Sell: Gain +${level} gold.`,

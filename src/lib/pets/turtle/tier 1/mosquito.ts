@@ -16,9 +16,16 @@ export const Mosquito: Readonly<StaticPet> = {
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
-      for (const target of pickN(livingPets(ctx.enemyTeam), ctx.level)) {
+      const targets = pickN(livingPets(ctx.enemyTeam), ctx.level);
+
+      for (const target of targets) {
         actions.dealAbilityDamage(target, 1);
       }
+
+      return {
+        target: targets,
+        change: "dealt 1 damage",
+      };
     },
   }),
   description: (level: number) => `Start of battle: Deal 1 damage to ${numberToText[level]} random enemies.`

@@ -1,6 +1,7 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Armadillo: Readonly<StaticPet> = {
   name: "Armadillo",
@@ -12,9 +13,13 @@ export const Armadillo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      for (const target of livingPets([...ctx.team, ...ctx.enemyTeam])) {
-        target.health += 8 * ctx.level;
-      }
+      const targets = livingPets([...ctx.team, ...ctx.enemyTeam]);
+      for (const target of targets) target.health += 8 * ctx.level;
+
+      return {
+        target: targets,
+        change: `gave ${ctx.level * 8} health`,
+      };
     },
   }),
   description: (level: number) =>

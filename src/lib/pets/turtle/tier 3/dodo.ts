@@ -16,7 +16,13 @@ export const Dodo: Readonly<StaticPet> = {
         .filter((candidate) => candidate && candidate.health > 0)
         .pop();
       if (!friend) return;
-      friend.attack += Math.floor(ctx.self.attack * 0.5 * ctx.level);
+      const change = Math.floor(ctx.self.attack * 0.5 * ctx.level);
+      friend.attack += change;
+
+      return {
+        target: [friend],
+        change: `gave +${change} attack`,
+      };
     },
   }),
   description: (level: number) =>

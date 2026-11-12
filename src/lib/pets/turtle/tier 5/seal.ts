@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -12,12 +12,17 @@ export const Seal: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_ate_food,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return;
+      if (ctx.self !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
+
       const friends = ctx.friends.filter(
         (pet) => pet !== ctx.self && pet.health > 0
       );
-      for (const friend of pickN(friends, 3)) {
-        friend.attack += ctx.level;
+      const targets = pickN(friends, 3);
+      for (const friend of targets) friend.attack += ctx.level;
+      
+      return {
+        target: targets,
+        change: `gave +${ctx.level} attack`,
       }
     },
   }),

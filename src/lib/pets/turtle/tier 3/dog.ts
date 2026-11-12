@@ -19,6 +19,11 @@ export const Dog: Readonly<StaticPet> = {
         ctx.self.tempAttack = (ctx.self.tempAttack ?? 0) + attack;
         ctx.self.tempHealth = (ctx.self.tempHealth ?? 0) + health;
       }
+
+      return {
+        target: [ctx.self],
+        change: `gained +${ctx.level * 2}/${ctx.level} temporary stats`,
+      };
     },
   }),
   description: (level: number) =>

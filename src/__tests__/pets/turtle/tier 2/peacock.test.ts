@@ -24,22 +24,22 @@ describe("Peacock", () => {
 
   it("triggers for ability damage", () => {
     const { steps } = simulateBattle(
-      [pet({ type: "Mosquito", attack: 2, health: 2 })],
-      [pet({ type: "Peacock", attack: 2, health: 5 })],
+      [pet({ type: "Mosquito"})],
+      [pet({ type: "Peacock", health: 2 })],
       PET_REGISTRY
     );
 
-    expect(steps[1].defenderTeam[0].attack).toBe(8);
+    expect(steps[1].defenderTeam[0].attack).toBe(4);
   });
 
   it("does not trigger when damage is fully blocked", () => {
     const { steps } = simulateBattle(
-      [pet({ health: 10 })],
-      [pet({ type: "Peacock", attack: 2, health: 5, perk: MelonPerk })],
+      [pet()],
+      [pet({ type: "Peacock", health: 2, perk: MelonPerk })],
       PET_REGISTRY
     );
 
-    expect(steps[1].defenderTeam[0].attack).toBe(2);
+    expect(steps[1].defenderTeam[0].attack).toBe(1);
   });
 
   it("does not trigger when health is removed", () => {
@@ -52,7 +52,7 @@ describe("Peacock", () => {
       PET_REGISTRY
     );
 
-    expect(steps[1].defenderTeam[1].health).toBe(6);
     expect(steps[1].defenderTeam[1].attack).toBe(2);
+    expect(steps[1].defenderTeam[1].health).toBe(6);
   });
 });

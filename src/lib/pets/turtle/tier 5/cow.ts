@@ -20,6 +20,11 @@ export const Cow: Readonly<StaticPet> = {
     fn: (ctx) => {
       const milk = MILK_BY_LEVEL[ctx.level - 1];
       new ShopActions(ctx).replaceShopFood(Array(MILKS_STOCKED).fill(milk));
+
+      return {
+        target: [],
+        change: `replaced shop with two ${MILK_BY_LEVEL[ctx.level-1].name}`,
+      };
     },
   }),
   description: (level: number) =>

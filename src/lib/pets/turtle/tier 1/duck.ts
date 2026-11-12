@@ -14,6 +14,11 @@ export const Duck: Readonly<StaticPet> = {
       for (const shopPet of ctx.shop.shopPets) {
         shopPet.tempHealthBonus = (shopPet.tempHealthBonus ?? 0) + ctx.level;
       }
+
+      return {
+        target: [],
+        change: `gave +${ctx.level} health to shop pets`,
+      };
     },
   }),
   description: (level: number) => `Sell: Give shop pets +${level} health.`,

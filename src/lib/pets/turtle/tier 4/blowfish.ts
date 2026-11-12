@@ -16,6 +16,12 @@ export const Blowfish: Readonly<StaticPet> = {
     fn: (ctx) => {
       const enemy = pickRandom(livingPets(ctx.enemyTeam));
       if (enemy) new BattleActions(ctx).dealAbilityDamage(enemy, 3 * ctx.level);
+
+      return {
+        target: [enemy],
+        change: `dealt ${ctx.level * 3} damage`,
+      };
+
     },
   }),
   description: (level: number) =>

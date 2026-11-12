@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
   tryIncrementTriggerCount,
@@ -16,20 +16,24 @@ export const Dragon: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_bought,
     fn: (ctx) => {
-      if (ctx.boughtPet?.tier !== 1) return;
+      if (ctx.boughtPet?.tier !== 1) return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(
           ctx.self,
           Trigger.friend_bought,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
+      ) return EMPTY_ABILITY_RESPONSE;
+
+      const targets = ctx.board.slice(ctx.selfIndex).filter((p) => p !== null);
+      for (const target of targets) {
+        target.attack += ctx.level;
+        target.health += ctx.level;
       }
-      for (const friend of ctx.board) {
-        if (!friend || friend === ctx.self || friend.health <= 0) continue;
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level}/${ctx.level}`
       }
     },
   }),

@@ -23,6 +23,12 @@ export const Cricket: Readonly<StaticPet> = {
         },
         ctx.selfIndex
       );
+
+      return {
+        target: [],
+        // TODO - This can lie - need to check if it can summon somehow
+        change: `summoned a ${ctx.level}/${ctx.level} Zombie Cricket`,
+      };
     },
   }),
   description: (level: number) => `Faint: Summon one ${level}/${level} Zombie Cricket.`

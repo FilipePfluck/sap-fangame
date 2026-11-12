@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
@@ -15,7 +15,7 @@ export const Rooster: Readonly<StaticPet> = {
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
       const attack = Math.floor(ctx.self.attack * 0.5);
-      if (attack === 0) return;
+      if (attack === 0) return EMPTY_ABILITY_RESPONSE;
       for (let i = 0; i < ctx.level; i++) {
         actions.summon(
           {
@@ -29,6 +29,11 @@ export const Rooster: Readonly<StaticPet> = {
           ctx.selfIndex
         );
       }
+
+      return {
+        target: [],
+        change: `summoned ${ctx.level} Chick(s)`,
+      };
     },
   }),
   description: (level: number) =>

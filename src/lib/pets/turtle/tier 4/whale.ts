@@ -1,7 +1,8 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { getMinimumXpFor } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
@@ -18,7 +19,7 @@ export const Whale: Readonly<StaticPet> = {
         const friend = ctx.team
           .slice(0, selfIndex)
           .findLast((pet) => pet && pet.health > 0);
-        if (!friend) return;
+        if (!friend) return EMPTY_ABILITY_RESPONSE;
 
         ctx.team.splice(ctx.team.indexOf(friend), 1);
         // Stored at the level Whale has now: that is the level the friend
@@ -34,16 +35,26 @@ export const Whale: Readonly<StaticPet> = {
             level: ctx.level,
           },
         ];
+
+        return {
+          target: ctx.self.swallowedPets,
+          change: `swallowed ${ctx.self.swallowedPets.map(p => new PetInstance(p).toString()).join(", ")}`,
+        };
       },
     },
     {
       trigger: Trigger.faint,
       fn: (ctx) => {
         const [released, ...remaining] = ctx.self.swallowedPets ?? [];
-        if (!released) return;
+        if (!released) return EMPTY_ABILITY_RESPONSE;
 
         ctx.self.swallowedPets = remaining;
         new BattleActions(ctx).summon(released, ctx.selfIndex);
+
+        return {
+          target: [],
+          change: `released ${new PetInstance(released).toString()}`,
+        };
       },
     }
   ),

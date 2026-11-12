@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 import { grantExperience } from "@/lib/game/merge";
 
@@ -15,18 +15,24 @@ export const Alpaca: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return;
+      if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
       const summoned = ctx.team[ctx.summonedIndex];
-      if (!summoned || summoned.health <= 0) return;
+      if (summoned == null) return EMPTY_ABILITY_RESPONSE
+      if (summoned.health <= 0) return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(ctx.self, Trigger.friend_summoned, ctx.level)
-      ) {
-        return;
-      }
+      )
+        return EMPTY_ABILITY_RESPONSE;
+
       grantExperience(
         summoned,
         ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE
       );
+
+      return {
+        target: [summoned],
+        change: `gave +${ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE} experience`
+      }
     },
   }),
   description: (level: number) =>

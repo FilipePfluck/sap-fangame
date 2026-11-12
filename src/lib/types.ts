@@ -161,45 +161,93 @@ export enum Trigger {
   transformed,
 }
 
+// TODO - We shouldn't have a unique context for everything - adds unnecessary complexity
 export type Ability =
-  | { trigger: Trigger.sell; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.buy; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.faint; fn: (ctx: BattleAbilityContext) => void }
+  | { trigger: Trigger.sell; fn: (ctx: ShopAbilityContext) => AbilityResponse }
+  | { trigger: Trigger.buy; fn: (ctx: ShopAbilityContext) => AbilityResponse }
+  | {
+      trigger: Trigger.faint;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
   | {
       trigger: Trigger.start_of_battle;
-      fn: (ctx: BattleAbilityContext) => void;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
     }
-  | { trigger: Trigger.level_up; fn: (ctx: ShopAbilityContext) => void }
+  | {
+      trigger: Trigger.level_up;
+      fn: (ctx: ShopAbilityContext) => AbilityResponse;
+    }
   | {
       trigger: Trigger.friend_summoned;
-      fn: (ctx: BattleAbilityContext) => void;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
     }
-  | { trigger: Trigger.start_of_turn; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.end_turn; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.before_attack; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.after_attack; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.hurt; fn: (ctx: BattleAbilityContext) => void }
+  | {
+      trigger: Trigger.start_of_turn;
+      fn: (ctx: ShopAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.end_turn;
+      fn: (ctx: ShopAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.before_attack;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.after_attack;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.hurt;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
   | {
       trigger: Trigger.friend_ahead_attacks;
-      fn: (ctx: BattleAbilityContext) => void;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
     }
   | {
       trigger: Trigger.friend_ahead_faints;
-      fn: (ctx: BattleAbilityContext) => void;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
     }
-  | { trigger: Trigger.friend_ate_food; fn: (ctx: FoodAbilityContext) => void }
-  | { trigger: Trigger.friend_bought; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.knock_out; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.friend_hurt; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.friend_faints; fn: (ctx: BattleAbilityContext) => void }
+  | {
+      trigger: Trigger.friend_ate_food;
+      fn: (ctx: FoodAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.friend_bought;
+      fn: (ctx: ShopAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.knock_out;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.friend_hurt;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
+  | {
+      trigger: Trigger.friend_faints;
+      fn: (ctx: BattleAbilityContext) => AbilityResponse;
+    }
   | {
       trigger: Trigger.food_bought;
-      fn: (ctx: FoodBoughtAbilityContext) => void;
+      fn: (ctx: FoodBoughtAbilityContext) => AbilityResponse;
     }
   | {
       trigger: Trigger.transformed;
-      fn: (ctx: TransformedAbilityContext) => void;
+      fn: (ctx: TransformedAbilityContext) => AbilityResponse;
     };
+
+export type AbilityResponse = {
+  target: PetData[],
+  // TODO - This should be updated to perform more than logging
+  change: string,
+}
+
+export const EMPTY_ABILITY_RESPONSE: AbilityResponse = {
+  target: [],
+  change: "No-op ability",
+}
 
 export type AbilityData = Pick<Ability, "trigger">;
 

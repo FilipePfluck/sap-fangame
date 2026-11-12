@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { removeHealth } from "@/lib/utils/combat";
 import {
   createAbilityMap,
@@ -23,10 +23,14 @@ export const Wolverine: Readonly<StaticPet> = {
       const friendsHurt = ctx.isRepeat
         ? getTriggerCount(ctx.self, Trigger.friend_hurt)
         : incrementTriggerCount(ctx.self, Trigger.friend_hurt);
-      if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0) return;
+      if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0) return EMPTY_ABILITY_RESPONSE;
 
-      for (const enemy of ctx.enemyTeam) {
-        if (enemy) removeHealth(enemy, 3 * ctx.level);
+      const targets = ctx.enemyTeam.filter(enemy => enemy !== null);
+      for (const enemy of targets) removeHealth(enemy, 3 * ctx.level);
+
+      return {
+        target: targets,
+        change: `removed ${3 * ctx.level} health`
       }
     },
   }),

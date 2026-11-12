@@ -14,9 +14,13 @@ export const Hedgehog: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
-      for (const pet of livingPets([...ctx.team, ...ctx.enemyTeam])) {
-        actions.dealAbilityDamage(pet, 2 * ctx.level);
-      }
+      const targets = livingPets([...ctx.team, ...ctx.enemyTeam]);
+      for (const pet of targets) actions.dealAbilityDamage(pet, 2 * ctx.level);
+
+      return {
+        target: targets,
+        change: `dealt +${2 * ctx.level} damage`,
+      };
     },
   }),
   description: (level: number) => `Faint: Deal ${2 * level} damage to ALL pets.`,

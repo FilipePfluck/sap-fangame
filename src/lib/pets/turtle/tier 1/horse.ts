@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Horse: Readonly<StaticPet> = {
@@ -12,9 +12,15 @@ export const Horse: Readonly<StaticPet> = {
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
       const target = ctx.team[ctx.summonedIndex!];
-      if (!target || target.health <= 0) return;
+
+      if (!target || target.health <= 0) return EMPTY_ABILITY_RESPONSE;
       target.attack += ctx.level;
-      if (ctx.inShop) target.tempAttack = (target.tempAttack ?? 0) + ctx.level;
+      target.tempAttack = (target.tempAttack ?? 0) + ctx.level;
+
+      return {
+        target: [target],
+        change: `gave +${ctx.level} temporary attack`,
+      };
     },
   }),
   description: (level: number) =>

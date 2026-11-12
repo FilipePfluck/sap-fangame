@@ -22,6 +22,11 @@ export const Rat: Readonly<StaticPet> = {
           skipsFriendSummoned: true,
         });
       }
+
+      return {
+        target: [],
+        change: `attempted to summon ${ctx.level} Dirty Rats`,
+      };
     },
   }),
   description: (level: number) =>

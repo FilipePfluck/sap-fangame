@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Turkey: Readonly<StaticPet> = {
@@ -12,11 +12,16 @@ export const Turkey: Readonly<StaticPet> = {
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
       const index = ctx.summonedIndex;
-      if (index === undefined) return;
+      if (index === undefined) return EMPTY_ABILITY_RESPONSE;
       const summoned = ctx.team[index];
-      if (!summoned || summoned.health <= 0) return;
+      if (!summoned || summoned.health <= 0) return EMPTY_ABILITY_RESPONSE;
       summoned.attack += 3 * ctx.level;
       summoned.health += ctx.level;
+
+      return {
+        target: [ctx.team[index]!],
+        change: `gave +${3 * ctx.level}/${ctx.level}`
+      }
     },
   }),
   description: (level: number) =>

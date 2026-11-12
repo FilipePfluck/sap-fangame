@@ -12,6 +12,11 @@ export const Peacock: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     fn: (ctx) => {
       ctx.self.attack += 3 * ctx.level;
+
+      return {
+        target: [ctx.self],
+        change: `gained +${ctx.level * 3} attack`,
+      };
     },
   }),
   description: (level: number) =>

@@ -1,6 +1,7 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Crab: Readonly<StaticPet> = {
   name: "Crab",
@@ -12,12 +13,18 @@ export const Crab: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const friendHealths = livingPets(ctx.team)
+      const healthiest = livingPets(ctx.team)
         .filter((friend) => friend !== ctx.self)
-        .map((p) => p.health);
-      if (friendHealths.length === 0) return;
-      const healthiest = Math.max(...friendHealths);
-      ctx.self.health += Math.floor(healthiest * 0.25 * ctx.level);
+        .reduce((p, healthiest) =>
+          p.health > healthiest.health ? p : healthiest
+        );
+      const healthGain = Math.floor(healthiest.health * 0.25 * ctx.level);
+      ctx.self.health += healthGain;
+
+      return {
+        target: [ctx.self],
+        change: `gained ${healthGain} from ${new PetInstance(healthiest).toString()}`,
+      };
     },
   }),
   description:

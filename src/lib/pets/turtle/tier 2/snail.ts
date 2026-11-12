@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Snail: Readonly<StaticPet> = {
@@ -11,15 +11,14 @@ export const Snail: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
     fn: (ctx) => {
-      if (ctx.lastBattleResult !== "LOSS") return;
-      let buffed = 0;
-      for (let i = ctx.selfIndex - 1; i >= 0 && buffed < 3; i--) {
-        const friend = ctx.board[i];
-        if (friend) {
-          friend.attack += ctx.level;
-          buffed++;
-        }
-      }
+      if (ctx.lastBattleResult !== "LOSS") return EMPTY_ABILITY_RESPONSE;
+      const targets = ctx.board.slice(0, ctx.selfIndex).filter(p => p != null).slice(-3);
+      targets.forEach(target => target.attack += ctx.level);
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level} attack`,
+      };
     },
   }),
   description: (level: number) =>

@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
   tryIncrementTriggerCount,
@@ -22,10 +22,14 @@ export const Rabbit: Readonly<StaticPet> = {
           Trigger.friend_ate_food,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
-      }
+      )
+        return EMPTY_ABILITY_RESPONSE;
       ctx.fedPet.health += ctx.level;
+
+      return {
+        target: [ctx.fedPet],
+        change: `gave +${ctx.level} health`,
+      }
     },
   }),
   description: (level: number) =>

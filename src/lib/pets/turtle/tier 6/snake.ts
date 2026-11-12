@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { livingPets } from "@/lib/utils/combat";
 import {
@@ -25,11 +25,15 @@ export const Snake: Readonly<StaticPet> = {
           Trigger.friend_ahead_attacks,
           TRIGGER_LIMIT
         )
-      ) {
-        return;
-      }
+      ) return EMPTY_ABILITY_RESPONSE;
+
       const enemy = pickRandom(livingPets(ctx.enemyTeam));
       if (enemy) new BattleActions(ctx).dealAbilityDamage(enemy, 5 * ctx.level);
+
+      return {
+        target: [enemy],
+        change: `dealt ${ctx.level * 5}`,
+      }
     },
   }),
   description: (level: number) =>

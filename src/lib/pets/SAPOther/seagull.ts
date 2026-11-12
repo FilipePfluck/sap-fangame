@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
@@ -11,16 +11,23 @@ export const Seagull: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return;
+      if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
+
       const summoned = ctx.team[ctx.summonedIndex];
       const perk = ctx.self.perk;
-      if (!summoned || !perk || summoned.perk?.name === perk.name) return;
+      if (summoned == null) return EMPTY_ABILITY_RESPONSE;
+      if (!perk || summoned.perk?.name === perk.name)
+        return EMPTY_ABILITY_RESPONSE;
+
       if (
         !tryIncrementTriggerCount(ctx.self, Trigger.friend_summoned, ctx.level)
-      ) {
-        return;
-      }
+      ) return EMPTY_ABILITY_RESPONSE
       summoned.perk = { ...perk };
+
+      return {
+        target: [summoned],
+        change: `gave ${perk.name}`
+      };
     },
   }),
   description: (level: number) =>

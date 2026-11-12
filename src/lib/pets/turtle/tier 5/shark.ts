@@ -15,6 +15,11 @@ export const Shark: Readonly<StaticPet> = {
     fn: (ctx) => {
       ctx.self.attack += STATS_PER_LEVEL * ctx.level;
       ctx.self.health += STATS_PER_LEVEL * ctx.level;
+
+      return {
+        target: [ctx.self],
+        change: `gained +${ctx.level * STATS_PER_LEVEL}/${ctx.level * STATS_PER_LEVEL}`,
+      }
     },
   }),
   description: (level: number) =>

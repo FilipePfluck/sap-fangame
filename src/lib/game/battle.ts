@@ -1,4 +1,5 @@
 import {
+  AbilityResponse,
   ApiBoard,
   BattleAbilityContext,
   BattleStep,
@@ -16,20 +17,20 @@ import { friendAheadAbility, PetInstance } from "@/lib/game/pet";
 import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { PET_REGISTRY } from "@/lib/pets";
-import { MAX_ROUNDS } from "@/lib/game/rules";
+import { LOG_LEVEL, LOGGING, MAX_ROUNDS } from "@/lib/game/rules";
 import { isOffensivePerk, isTriggerPerk } from "@/lib/game/perk";
 import { Board } from "@/lib/game/board";
 
 const MAX_TEAM_SIZE = 5;
 
-export type BattleResult = "undefined" | "WIN" | "DRAW" | "LOSS"
+export type BattleResult = "undefined" | "WIN" | "DRAW" | "LOSS";
 
 export type BattleSimulationResult = {
   result: BattleResult;
   steps: BattleStep[];
 };
 
-type BattleAbility = { fn: (ctx: BattleAbilityContext) => void };
+type BattleAbility = { fn: (ctx: BattleAbilityContext) => AbilityResponse };
 
 // What the ability is reacting to, when it needs to know where it happened.
 type AbilityEvent = Pick<
@@ -78,7 +79,7 @@ function fireAbilityOn(
     petRegistry,
     isRepeat: levelOverride !== undefined,
   };
-  ability.fn(ctx);
+  console.log(ability.fn(ctx));
   fireQueuedHurts(ctx);
 
   // Looked up again, since the ability may have moved `pet` (e.g. Whale
@@ -463,10 +464,13 @@ function fireFriendAheadAttacks(
   }
 }
 
-export function simulateBattle(playerTeam: (PetData | null)[], opponentTeam: (PetData | null)[], petRegistry?: Record<string, StaticPet>): BattleSimulationResult {
+export function simulateBattle(
+  playerTeam: (PetData | null)[],
+  opponentTeam: (PetData | null)[],
+  petRegistry?: Record<string, StaticPet>
+): BattleSimulationResult {
   return new Battle(playerTeam, opponentTeam, petRegistry).result;
 }
-
 
 enum Team {
   PLAYER,
@@ -651,7 +655,6 @@ export class Battle {
     }
   }
 
-
   // TODO - Implement
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   private fireAt(trigger: Trigger, index: number, team: Team) {}
@@ -660,22 +663,23 @@ export class Battle {
     const attackerBoard = new Board(this.playerTeam, this.petRegistry);
     const defenderBoard = new Board(this.opponentTeam, this.petRegistry);
 
-    const petsWithTrigger: { pet: PetInstance, index: number, team: Team }[] = [
-      ...attackerBoard.getTrigger(trigger).map(ref => Object({ pet: ref.pet, index: ref.index, team: Team.PLAYER })),
-      ...defenderBoard.getTrigger(trigger).map(ref => Object({ pet: ref.pet, index: ref.index, team: Team.ENEMY })),
+    const petsWithTrigger: { pet: PetInstance; index: number; team: Team }[] = [
+      ...attackerBoard
+        .getTrigger(trigger)
+        .map((ref) =>
+          Object({ pet: ref.pet, index: ref.index, team: Team.PLAYER })
+        ),
+      ...defenderBoard
+        .getTrigger(trigger)
+        .map((ref) =>
+          Object({ pet: ref.pet, index: ref.index, team: Team.ENEMY })
+        ),
     ];
 
-    console.log(
-      `Initial player board: ${attackerBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
-    );
-    console.log(
-      `Initial enemy board: ${defenderBoard.pets.map((p) => p ? new PetInstance(p).toString() : "null")}`
-    );
+    if (LOGGING == LOG_LEVEL.VERBOSE) this.logBoard(`Before ${Trigger[trigger]}`);
+
     petsWithTrigger.sort((a, b) => sortByAttack(a.pet, b.pet));
-    petsWithTrigger.forEach(ref => {
-      console.log(
-        `${ref.team == Team.PLAYER ? "Player" : "Enemy"} ${ref.pet.toString()} activated ${ref.pet.getAbilityDescription()}`
-      );
+    petsWithTrigger.forEach((ref) => {
       fireAbilityOn(
         ref.pet.getAbilities().get(trigger) as BattleAbility,
         ref.pet.getData(),
@@ -688,25 +692,40 @@ export class Battle {
       );
     });
 
-
-    console.log(
-      `Updated player board: ${attackerBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
-    );
-    console.log(
-      `Updated enemy board: ${defenderBoard.pets.map((p) => (p ? new PetInstance(p).toString() : "null"))}`
-    );
+    if (LOGGING == LOG_LEVEL.VERBOSE) this.logBoard(`After ${Trigger[trigger]}`);
   }
 
-  private updateResult(attackerTeam?: (PetData | null)[], defenderTeam?: (PetData | null)[]): void {
-    attackerTeam = attackerTeam ?? this.result.steps[this.totalRounds].attackerTeam;
-    defenderTeam = defenderTeam ?? this.result.steps[this.totalRounds].defenderTeam;
+  private updateResult(
+    attackerTeam?: (PetData | null)[],
+    defenderTeam?: (PetData | null)[]
+  ): void {
+    attackerTeam =
+      attackerTeam ?? this.result.steps[this.totalRounds].attackerTeam;
+    defenderTeam =
+      defenderTeam ?? this.result.steps[this.totalRounds].defenderTeam;
 
     if (attackerTeam.length == 0) this.result.result = "LOSS";
     if (defenderTeam.length == 0) this.result.result = "WIN";
-    if (attackerTeam.length == 0 && defenderTeam.length == 0) this.result.result = "DRAW";
+    if (attackerTeam.length == 0 && defenderTeam.length == 0)
+      this.result.result = "DRAW";
     if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
+  }
+
+  private logBoard(msg?: string) {
+    const playerBoardOutput = this.playerTeam
+      .map((p) => (p ? new PetInstance(p).toString() : "null"))
+      .join("\t");
+    const opponentBoardOutput = this.opponentTeam
+      .map((p) => (p ? new PetInstance(p).toString() : "null"))
+      .join("\t");
+    if (msg) console.log(msg);
+    console.log('-- PLAYER BOARD --');
+    console.log(playerBoardOutput);
+    console.log("-- OPPONENT BOARD --");
+    console.log(opponentBoardOutput);
   }
 }
 
-
-function sortByAttack(a: PetInstance, b: PetInstance) { return b.getAttack() - a.getAttack() };
+function sortByAttack(a: PetInstance, b: PetInstance) {
+  return b.getAttack() - a.getAttack();
+}

@@ -15,9 +15,12 @@ export const Pigeon: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     fn: (ctx) => {
       const actions = new ShopActions(ctx);
-      for (let i = 0; i < ctx.level; i++) {
-        actions.stockShopFood(BreadCrumbs);
-      }
+      for (let i = 0; i < ctx.level; i++) actions.stockShopFood(BreadCrumbs);
+
+      return {
+        target: [],
+        change: `stocked ${ctx.level} free Bread Crumbs`,
+      };
     },
   }),
   description: (level: number) => `Sell: Stock ${numberToText[level]} free Bread Crumbs.`

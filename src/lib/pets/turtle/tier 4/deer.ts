@@ -20,6 +20,11 @@ export const Deer: Readonly<StaticPet> = {
       bus.health *= ctx.level;
       bus.perk = { ...ChiliPerk };
       new BattleActions(ctx).summon(bus, ctx.selfIndex);
+
+      return {
+        target: [],
+        change: `summoned ${ctx.level * Bus.baseAttack}/${ctx.level * Bus.baseHealth} Bus with Chili`,
+      };
     },
   }),
   description: (level: number) =>

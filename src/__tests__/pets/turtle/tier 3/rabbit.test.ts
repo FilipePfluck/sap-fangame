@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
 import { staticPet, makeShop, pet, registryWith } from "@/__tests__/helpers";
 import { fireBoardShopAbility } from "@/lib/game/shop-ability";
-import { ApiBoard, Trigger } from "@/lib/types";
+import { ApiBoard, EMPTY_ABILITY_RESPONSE, Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
 import { applyFoodEffect } from "@/lib/game/food";
 import { Apple, Cupcake, Pill } from "@/lib/foods";
@@ -77,8 +77,10 @@ describe("Rabbit", () => {
       trigger: Trigger.start_of_battle,
       fn: (ctx) => {
         const target = ctx.team[1];
-        if (!target) return;
+        if (!target) return EMPTY_ABILITY_RESPONSE;
         for (let i = 0; i < 3; i++) new BattleActions(ctx).friendAteFood(target);
+
+        return EMPTY_ABILITY_RESPONSE;
       },
     });
 

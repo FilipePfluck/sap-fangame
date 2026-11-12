@@ -11,15 +11,20 @@ export const Flamingo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      const friends = ctx.team
+      const targets = ctx.team
         .slice(ctx.selfIndex + 1)
         .filter(friend => friend !== null)
         .filter((friend) => friend.health > 0)
         .slice(0, 2);
-      for (const friend of friends) {
+      for (const friend of targets) {
         friend.attack += ctx.level;
         friend.health += ctx.level;
       }
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level}/${ctx.level}`,
+      };
     },
   }),
   description: (level: number) =>

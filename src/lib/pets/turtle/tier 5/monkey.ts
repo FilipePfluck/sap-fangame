@@ -15,6 +15,11 @@ export const Monkey: Readonly<StaticPet> = {
         ctx.board.find((pet) => pet !== null && pet.health > 0) ?? ctx.self;
       frontFriend.attack += 2 * ctx.level;
       frontFriend.health += 2 * ctx.level;
+
+      return {
+        target: [frontFriend],
+        change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
+      }
     },
   }),
   description: (level: number) =>

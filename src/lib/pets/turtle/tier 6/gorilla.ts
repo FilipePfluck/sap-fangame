@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 import { CoconutPerk } from "@/lib/perks/coconut";
 
@@ -12,10 +12,16 @@ export const Gorilla: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     fn: (ctx) => {
-      if (!tryIncrementTriggerCount(ctx.self, Trigger.hurt, ctx.level)) return;
+      if (!tryIncrementTriggerCount(ctx.self, Trigger.hurt, ctx.level))
+        return EMPTY_ABILITY_RESPONSE;
       // TODO - Gain the perk through a "gain perk" action that fires
       // friend-ate-food triggers (e.g. Rabbit), instead of setting it directly.
       ctx.self.perk = { ...CoconutPerk };
+
+      return {
+        target: [ctx.self],
+        change: 'gained Coconut',
+      }
     },
   }),
   description: (level: number) =>

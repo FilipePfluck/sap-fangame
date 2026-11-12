@@ -12,10 +12,16 @@ export const Mammoth: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      for (const friend of livingPets(ctx.team)) {
+      const targets = livingPets(ctx.team)
+      for (const friend of targets) {
         if (friend === ctx.self) continue;
         friend.attack += 2 * ctx.level;
         friend.health += 2 * ctx.level;
+      }
+
+      return {
+        target: targets,
+        change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
       }
     },
   }),
