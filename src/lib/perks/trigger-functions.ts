@@ -10,6 +10,7 @@ import { TriggerPerk } from "@/lib/game/perk";
 // functions present on the perk directly causes issues with serialization.
 export function triggerEffect(
   perk: TriggerPerk,
+  // TODO - {...args} should have a more strict typing
   { ...args }
 ): {
   summonRequest?: PetData;
