@@ -107,6 +107,8 @@ export class PetInstance {
     this.clampStats();
   }
 
+  clone = () => { return new PetInstance(this.getData(), this.petRegistry, this.getId()) };
+
   getData = () => { return { ...this.data } as PetData };
   getId = () => this.id;
   getType = () => this.data.type;

@@ -111,7 +111,7 @@ export class Board {
     this.pets.filter((p) => p !== null).filter((p) => p.getHealth() > 0);
   getOther = (pet: PetInstance) =>
     this.getLiving().filter((p) => pet.getId() !== p.getId());
-  back = (count = 1) => this.getLiving().slice(-count);
+  back = (count = 1) => this.getLiving().slice(-count).reverse();
   front = (count = 1) => this.getLiving().slice(0, count);
 
   getIndexOf = (id: number) =>

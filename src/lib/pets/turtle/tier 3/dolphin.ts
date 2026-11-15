@@ -1,7 +1,8 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import { DamageType, PetData, StaticPet, Trigger } from "@/lib/types";
 import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Dolphin: Readonly<StaticPet> = {
   name: "Dolphin",
@@ -13,16 +14,15 @@ export const Dolphin: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      const targets: PetData[] = [];
+      const targets: PetInstance[] = [];
       for (let i = 0; i < ctx.level; i++) {
-        const alive = livingPets(ctx.enemyTeam);
+        const alive = ctx.enemyTeam.getLiving();
         if (alive.length === 0) break;
         const target = alive.reduce((lowest, p) =>
-          p.health < lowest.health ? p : lowest
+          p.getHealth() < lowest.getHealth() ? p : lowest
         );
-        targets.push({ ...target });
-        actions.dealAbilityDamage(target, 4);
+        targets.push(target);
+        target.takeDamage(4, DamageType.ABILITY);
       }
 
       return {

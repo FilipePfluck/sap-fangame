@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { DamageType, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { livingPets } from "@/lib/utils/combat";
 import { numberToText } from "@/lib/utils/flavor-text";
@@ -15,15 +15,12 @@ export const Mosquito: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      const targets = pickN(livingPets(ctx.enemyTeam), ctx.level);
-
-      for (const target of targets) {
-        actions.dealAbilityDamage(target, 1);
-      }
+      const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);
+      const targetLog = targets.map((p) => p.clone());
+      for (const target of targets) target.takeDamage(1, DamageType.ABILITY)
 
       return {
-        target: targets,
+        target: targetLog,
         change: "dealt 1 damage",
       };
     },
