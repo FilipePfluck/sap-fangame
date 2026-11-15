@@ -8,6 +8,7 @@ import type {
   ShopState,
   StaticPet,
 } from "@/lib/types";
+import { PetInstance } from "@/lib/game/pet";
 
 export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 
@@ -23,6 +24,10 @@ export function pet(petData: Partial<PetData> = {}): PetData {
     level,
     xp: data.xp ?? getMinimumXpFor(level),
   };
+}
+
+export function petInstance(petData: Partial<PetData> = {}): PetInstance {
+  return new PetInstance(pet(petData));
 }
 
 export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {

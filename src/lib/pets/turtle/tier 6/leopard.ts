@@ -21,7 +21,7 @@ export const Leopard: Readonly<StaticPet> = {
       const targets = pickN(livingPets(ctx.enemyTeam), ctx.level);
       const damage = Math.floor(ctx.self.attack * 0.5);
 
-      if (LOGGING === LOG_LEVEL.VERBOSE)
+      if (LOGGING >= LOG_LEVEL.VERBOSE)
         console.log(
           `Leopard deals ${damage} damage to ${targets.map((p) => new PetInstance(p).toString()).join(", ")}`
         );

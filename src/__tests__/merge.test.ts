@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { mergePets, mergeError } from "@/lib/game/merge";
-import { createPet } from "@/lib/game/pet";
+import { createPet, PetInstance } from "@/lib/game/pet";
 import { PET_REGISTRY } from "@/lib/pets";
 import type { PetData } from "@/lib/types";
 import { computeLevel } from "@/lib/game/board";
+import { pet, petInstance } from "@/__tests__/helpers";
 
 const sloth = (xp: number): PetData => ({
   type: "Sloth",
@@ -34,39 +35,44 @@ describe("computeLevel", () => {
 
 describe("mergePets", () => {
   it("adds one XP when merging two fresh pets", () => {
-    const result = mergePets(sloth(0), sloth(0));
-    expect(result.xp).toBe(1);
-    expect(result.level).toBe(1);
+    const result = PetInstance.fromMerge(petInstance({ xp: 0 }), petInstance({ xp: 0 }));
+    expect(result.getXp()).toBe(1);
+    expect(result.getLevel()).toBe(1);
   });
 
   it("accumulates xp correctly after a second merge", () => {
-    const afterFirstMerge = mergePets(sloth(0), sloth(0));
-    expect(afterFirstMerge.xp).toBe(1);
-    expect(afterFirstMerge.level).toBe(1);
+    const afterFirstMerge = PetInstance.fromMerge(
+      petInstance({ xp: 0 }),
+      petInstance({ xp: 0 })
+    );
+    expect(afterFirstMerge.getXp()).toBe(1);
+    expect(afterFirstMerge.getLevel()).toBe(1);
 
-    const afterSecondMerge = mergePets(afterFirstMerge, sloth(0));
-    expect(afterSecondMerge.xp).toBe(2);
-    expect(afterSecondMerge.level).toBe(2);
+    const afterSecondMerge = PetInstance.fromMerge(
+      afterFirstMerge,
+      petInstance({ xp: 0 })
+    );
+    expect(afterSecondMerge.getXp()).toBe(2);
+    expect(afterSecondMerge.getLevel()).toBe(2);
   });
 
-  it("board merge: accumulated pet into fresh pet gains correct xp", () => {
-    const accumulated = sloth(1);
-    const fresh = sloth(0);
-    const result = mergePets(fresh, accumulated);
-    expect(result.xp).toBe(2);
-    expect(result.level).toBe(2);
-  });
+  it("pet gains correct amount of xp regardless of order", () => {
+    const resultOne = PetInstance.fromMerge(petInstance({ xp: 1 }), petInstance({ xp: 0 }));
+    expect(resultOne.getXp()).toBe(2);
+    expect(resultOne.getLevel()).toBe(2);
 
-  it("board merge: fresh pet into accumulated pet gains correct xp", () => {
-    const accumulated = sloth(1);
-    const fresh = sloth(0);
-    const result = mergePets(accumulated, fresh);
-    expect(result.xp).toBe(2);
-    expect(result.level).toBe(2);
+    const resultTwo = PetInstance.fromMerge(petInstance({ xp: 0 }), petInstance({ xp: 1 }));
+    expect(resultTwo.getXp()).toBe(2);
+    expect(resultTwo.getLevel()).toBe(2);
   });
 
   it("caps merged XP at 5", () => {
-    expect(mergePets(sloth(4), sloth(4)).xp).toBe(5);
+    expect(
+      PetInstance.fromMerge(
+        petInstance({ xp: 4 }),
+        petInstance({ xp: 4 })
+      ).getXp()
+    ).toBe(5);
   });
 
   it("refuses to merge a pet at max XP", () => {

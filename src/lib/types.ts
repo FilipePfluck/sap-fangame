@@ -4,6 +4,8 @@ import {
   OffensivePerk,
   TriggerPerk,
 } from "@/lib/game/perk";
+import { PetInstance } from "@/lib/game/pet";
+import { Board } from "@/lib/game/board";
 
 export type PetData = {
   type: string;
@@ -83,15 +85,15 @@ export type SummonRequest = SummonOptions & {
 // lives on BattleActions / ShopActions (lib/game/ability-actions), which are
 // instantiated from the context.
 export type BattleAbilityContext = {
-  self: PetData;
+  self: PetInstance;
   selfIndex: number;
-  team: ApiBoard;
-  enemyTeam: ApiBoard;
+  team: Board;
+  enemyTeam: Board;
   level: number;
   // Summons the ability asked for, placed by whatever fired it.
   summonRequests: SummonRequest[];
   // Pets the ability damaged; their "hurt" abilities fire once it finishes.
-  hurtPets: PetData[];
+  hurtPets: PetInstance[];
   summonedIndex?: number;
   // Where the fainted friend stood, for "friend faints" abilities.
   faintedIndex?: number;
@@ -239,7 +241,7 @@ export type Ability =
     };
 
 export type AbilityResponse = {
-  target: PetData[],
+  target: PetInstance[],
   // TODO - This should be updated to perform more than logging
   change: string,
 }

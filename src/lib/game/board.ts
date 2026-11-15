@@ -1,5 +1,9 @@
 import { getSellValue } from "@/lib/game/costs";
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/game/rules";
+import {
+  MAX_PET_EXPERIENCE,
+  MAX_PET_LEVEL,
+  MAX_TEAM_SIZE,
+} from "@/lib/game/rules";
 import {
   ApiBoard,
   BuyResponse,
@@ -60,38 +64,86 @@ export type PetReference = {
 }
 
 export class Board {
-  // TODO Convert to storing PetInstance and make this private
-  pets: ApiBoard;
-  private petRegistry = PET_REGISTRY
+  private pets: (PetInstance | null)[];
+  private readonly petRegistry = PET_REGISTRY;
+  private faintQueue: PetInstance[] = [];
 
-  constructor(pets: (PetData | null)[], petRegistry?: Record<string, StaticPet>) {
-    this.pets = pets;
+  constructor(
+    pets: (PetData | null)[],
+    petRegistry?: Record<string, StaticPet>
+  ) {
+    this.pets = pets.map((petData) =>
+      petData ? new PetInstance(petData) : null
+    );
     this.petRegistry = petRegistry ?? this.petRegistry;
   }
-  
-  getTrigger(trigger: Trigger): PetReference[] {
+
+  getData = () =>
+    this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
+  clone = () => new Board([...this.getData()]);
+
+  getAbilityFor(trigger: Trigger): PetReference[] {
     const output: PetReference[] = [];
-    this.pets.forEach((petData, index) => {
-      if (petData === null) return
-      const pet = new PetInstance(petData, this.petRegistry);
-      if (!pet.hasTrigger(trigger)) return;
-      output.push({ pet, index })
+    this.pets.forEach((pet, index) => {
+      if (pet === null) return;
+      if (!pet.hasAbility(trigger)) return;
+      output.push({ pet, index });
     });
 
     return output;
   }
 
-  clone(): Board {
-    return new Board(this.pets.map((p) => (p ? { ...p } : null)), this.petRegistry);
+  getTriggersFor(trigger: Trigger): PetReference[] {
+    const output: PetReference[] = [];
+    this.pets
+      .filter((p) => p !== null)
+      .forEach((pet) => {
+        while (pet.getTrigger(trigger) > 0) {
+          pet.resolveTrigger(trigger);
+          output.push({ pet, index: this.getIndexOf(pet.getId()) });
+        }
+      });
+
+    return output;
   }
 
-  // The `count` back-most living pets, in board order.
-  back(count = 1): PetData[] {
-    const living = this.pets.filter(
-      (pet): pet is PetData => pet !== null && pet.health > 0
-    );
-    return living.slice(Math.max(0, living.length - count));
+  getLiving = () =>
+    this.pets.filter((p) => p !== null).filter((p) => p.getHealth() > 0);
+  getOther = (pet: PetInstance) =>
+    this.getLiving().filter((p) => pet.getId() !== p.getId());
+  back = (count = 1) => this.getLiving().slice(-count);
+  front = (count = 1) => this.getLiving().slice(0, count);
+
+  getIndexOf = (id: number) =>
+    this.getLiving().findIndex((p) => p?.getId() == id);
+  getByIndex = (idx: number) => this.pets[idx];
+  ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
+  get = (id: number) => this.getLiving().slice(this.getIndexOf(id))[0];
+  behind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1)[0];
+
+  march = () => {
+    this.pets = this.pets.filter((p) => p !== null);
+    while (this.pets.length > MAX_TEAM_SIZE) this.pets.push(null);
+  };
+
+  attack = (targetBoard: Board) => {
+    const source = this.getLiving()[0];
+    const target = targetBoard.getLiving()[0];
+    if (source && target) source.attack(target);
+  };
+
+  // Removes fainted pets from the board and adds their triggers
+  removeFainted() {
+    this.pets.map((p) => {
+      if (p == null) return null;
+      if (p.getHealth() > 0) return p;
+      this.faintQueue.push(p);
+      return null;
+    });
   }
+
+  getFaintQueue = () => this.faintQueue;
+  clearFaintQueue = () => (this.faintQueue = []);
 
   swap(from: number, to: number) {
     if (this.pets[to] === null) {
@@ -105,7 +157,7 @@ export class Board {
     this.pets[to] = tempPet;
   }
 
-  buy(newPet: PetData, i: number): BuyResponse {
+  buy(petData: PetData, i: number): BuyResponse {
     const occupant = this.pets[i];
     const response: BuyResponse = {
       success: false,
@@ -113,8 +165,10 @@ export class Board {
       levelUpReward: false,
     };
 
+    const newPet = new PetInstance(petData);
+
     // Attempt to stack the pet
-    if (occupant?.type === newPet.type) {
+    if (occupant?.getType() === newPet.getType()) {
       const error = this.mergeError(occupant, newPet);
       if (error) {
         response.error = new Error(error);
@@ -122,11 +176,11 @@ export class Board {
       }
       response.success = true;
 
-      const initialLevel = occupant.level;
-      const merged = this.mergePets(occupant, newPet);
+      const initialLevel = occupant.getLevel();
+      const merged = PetInstance.fromMerge(occupant, newPet);
       this.pets[i] = merged;
 
-      if (merged.level > initialLevel) response.levelUpReward = true;
+      if (merged.getLevel() > initialLevel) response.levelUpReward = true;
       return response;
     }
 
@@ -140,14 +194,6 @@ export class Board {
     }
 
     return response;
-  }
-
-  leftShift(from: number, to: number) {
-    for (let i = to; i < from; i++) this.swap(i, i + 1);
-  }
-
-  rightShift(from: number, to: number) {
-    for (let i = to; i > from; i--) this.swap(i, i - 1);
   }
 
   // Mutates the board and returns if the operation succeeded
@@ -177,19 +223,27 @@ export class Board {
     return true;
   }
 
+  private leftShift(from: number, to: number) {
+    for (let i = to; i < from; i++) this.swap(i, i + 1);
+  }
+
+  private rightShift(from: number, to: number) {
+    for (let i = to; i > from; i--) this.swap(i, i - 1);
+  }
+
   sell(i: number): number {
     const pet = this.pets[i];
 
     if (pet === null) return 0;
-    const sellValue = getSellValue(pet);
+    const sellValue = pet.getSellValue();
     this.pets[i] = null;
     return sellValue;
   }
 
   // Mutates the board and returns if the operation succeeded
   merge(i: number, j: number) {
-    const a = this.pets[i]!;
-    const b = this.pets[j]!;
+    const a = this.pets[i];
+    const b = this.pets[j];
 
     if (a === null || b === null) return false;
 
@@ -197,46 +251,20 @@ export class Board {
     if (error) throw new Error(error);
 
     this.pets[i] = null;
-    this.pets[j] = this.mergePets(a, b);
+    this.pets[j] = PetInstance.fromMerge(a, b);
 
     return true;
   }
 
-  mergePets(a: PetData, b: PetData): PetData {
-    // TODO: Update pets to have a reasonable method of handling stat changes
-    // The "true" stat value should not be hidden behind visible stat - temp stat
-    const mergedAttack =
-      Math.max(a.attack - (a.tempAttack ?? 0), b.attack - (b.tempAttack ?? 0)) +
-      1;
-    const mergedHealth =
-      Math.max(a.health - (a.tempHealth ?? 0), b.health - (b.tempHealth ?? 0)) +
-      1;
-
-    const mergedTempAttack = Math.max(a.tempAttack ?? 0, b.tempAttack ?? 0);
-    const mergedTempHealth = Math.max(a.tempHealth ?? 0, b.tempHealth ?? 0);
-
-    const mergedXp = this.mergedXp(a, b);
-
-    return {
-      type: a.type,
-      attack: mergedAttack,
-      health: mergedHealth,
-      perk: a.perk ?? b.perk,
-      xp: mergedXp,
-      level: computeLevel(mergedXp),
-      tempAttack: mergedTempAttack,
-      tempHealth: mergedTempHealth,
-    };
+  mergePets(a: PetInstance, b: PetInstance): PetInstance {
+    return PetInstance.fromMerge(a, b);
   }
 
-  mergedXp(a: PetData, b: PetData): number {
-    return Math.min(MAX_PET_EXPERIENCE, a.xp + b.xp + 1);
-  }
-
-  mergeError(a: PetData, b: PetData): string | null {
+  private mergeError(a: PetInstance, b: PetInstance): string | null {
     if (a === null || b === null) return "Pets must exist";
-    if (a.type !== b.type) return "Pets must be the same type to merge";
-    if (a.xp >= MAX_PET_EXPERIENCE || b.xp >= MAX_PET_EXPERIENCE) {
+    if (a.getType() !== b.getType())
+      return "Pets must be the same type to merge";
+    if (a.getXp() >= MAX_PET_EXPERIENCE || b.getXp() >= MAX_PET_EXPERIENCE) {
       return "Pet has reached max experience";
     }
     return null;

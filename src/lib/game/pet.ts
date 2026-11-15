@@ -24,9 +24,12 @@ export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
   private triggerStack: Map<Trigger, number> = new Map();
-  private readonly petRegistry
+  private readonly petRegistry;
 
-  static fromType(type: string, petRegistry?: Record<string, StaticPet>): PetInstance {
+  static fromType(
+    type: string,
+    petRegistry?: Record<string, StaticPet>
+  ): PetInstance {
     const staticPet = petRegistry ? petRegistry[type] : PET_REGISTRY[type];
     return new PetInstance(
       {
@@ -49,7 +52,11 @@ export class PetInstance {
     );
   }
 
-  static fromMerge(a: PetInstance, b: PetInstance, petRegistry?: Record<string, StaticPet>): PetInstance {
+  static fromMerge(
+    a: PetInstance,
+    b: PetInstance,
+    petRegistry?: Record<string, StaticPet>
+  ): PetInstance {
     const [aBaseAttack, aBaseHealth] = a.getBaseStats();
     const [bBaseAttack, bBaseHealth] = b.getBaseStats();
     const mergedAttack = Math.max(aBaseAttack, bBaseAttack) + 1;
@@ -119,20 +126,22 @@ export class PetInstance {
     const desc = this.getStatic().description;
     if (typeof desc === "function") return desc(this.getLevel());
     return desc;
-  }
+  };
   getAbilities = () => this.getStatic().abilities;
-  hasTrigger = (trigger: Trigger) => this.getStatic().abilities.has(trigger);
+  hasAbility = (trigger: Trigger) => {
+    return this.getStatic().abilities?.has(trigger);
+  };
 
+  getTrigger = (trigger: Trigger) => this.triggerStack.get(trigger) ?? 0;
   logTrigger(trigger: Trigger) {
     const current = this.triggerStack.get(trigger) ?? 0;
     this.triggerStack.set(trigger, current + 1);
 
-    if (LOGGING == LOG_LEVEL.VERBOSE)
+    if (LOGGING >= LOG_LEVEL.VERY_VERBOSE)
       console.log(
         `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
       );
   }
-
   resolveTrigger(trigger: Trigger) {
     const current = this.triggerStack.get(trigger) ?? 0;
     if (current <= 0) return false;
@@ -213,7 +222,10 @@ export class PetInstance {
     return toRemove;
   }
 
-  attack(targetPet: PetInstance): number[] {
+  attack(targetPet: PetInstance): {
+    dmgToPlayer: number;
+    dmgToOpponent: number;
+  } {
     const dmgToPlayer = targetPet.takeDamage(
       this.dealDamage(),
       DamageType.DIRECT
@@ -223,9 +235,13 @@ export class PetInstance {
       DamageType.DIRECT
     );
 
-    this.logTrigger(Trigger.after_attack);
-    targetPet.logTrigger(Trigger.after_attack);
-    return [dmgToPlayer, dmgToOpponent];
+    if (targetPet.getTrigger(Trigger.faint) > 0)
+      this.logTrigger(Trigger.knock_out);
+
+    if (this.getTrigger(Trigger.faint) > 0)
+      targetPet.logTrigger(Trigger.knock_out);
+
+    return { dmgToPlayer, dmgToOpponent };
   }
 
   // Get attack damage based on offensive perk properties.
