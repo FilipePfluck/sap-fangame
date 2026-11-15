@@ -92,7 +92,7 @@ export class Battle {
       const enemyFront = this.opponentTeam.front()[0];
 
       this.fireBothFront(Trigger.before_attack);
-      const description = `${playerFront.toString()} attacks ${enemyFront.toString()})`;
+      const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
       if (LOGGING >= LOG_LEVEL.STANDARD) console.log(description);
       const { dmgToPlayer, dmgToOpponent } = playerFront.attack(enemyFront);
 

@@ -84,7 +84,11 @@ export class PetInstance {
     );
   }
 
-  constructor(data: PetData, petRegistry?: Record<string, StaticPet>) {
+  constructor(
+    data: PetData,
+    petRegistry?: Record<string, StaticPet>,
+    id?: number
+  ) {
     this.petRegistry = petRegistry ?? PET_REGISTRY;
     this.data = {
       tempAttack: 0,
@@ -94,16 +98,16 @@ export class PetInstance {
       ...data,
     };
 
-    this.id = nextId;
+    this.id = id ?? nextId;
     // TODO - Consider setting ID by Board since all PetInstances should be owned by a Board anyways
     // Modulus is to prevent this from incrementing infinitely, since nextId is
     // not restricted to one battle simulation
     // This ID system may introduce a race condition?
-    nextId = (nextId + 1) % 9999;
+    if (this.id == nextId) nextId = (nextId + 1) % 9999;
     this.clampStats();
   }
 
-  getData = () => this.data;
+  getData = () => { return { ...this.data } as PetData };
   getId = () => this.id;
   getType = () => this.data.type;
 

@@ -1,6 +1,5 @@
-import { AbilityResponse, StaticPet, Trigger } from "@/lib/types";
+import { AbilityResponse, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Elephant: Readonly<StaticPet> = {
   name: "Elephant",
@@ -12,19 +11,16 @@ export const Elephant: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
       const response: AbilityResponse = {
         target: [],
         change: 'dealt 1 damage',
       }
 
       for (let i = 0; i < ctx.level; i++) {
-        const target = ctx.team
-          .slice(ctx.selfIndex + 1)
-          .find((friend) => friend && friend.health > 0);
+        const target = ctx.team.behind(ctx.self.getId());
         if (!target) return response;
         response.target.push(target);
-        actions.dealAbilityDamage(target, 1);
+        target.takeDamage(1, DamageType.ABILITY);
       }
 
       return response;
