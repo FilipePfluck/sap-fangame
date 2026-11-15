@@ -196,12 +196,7 @@ export class Battle {
     if (LOGGING >= LOG_LEVEL.STANDARD)
       this.logBoard(`Before ${Trigger[trigger]}`);
 
-    while (petsWithTrigger.length > 0) {
-      petsWithTrigger.sort((a, b) => sortByAttack(a.pet, b.pet));
-      const ref = petsWithTrigger.pop();
-      if (ref == undefined) break;
-      this.fireAt(trigger, ref.index, ref.team);
-    }
+    this.fireFor(trigger, petsWithTrigger);
 
     if (LOGGING >= LOG_LEVEL.STANDARD)
       this.logBoard(`After ${Trigger[trigger]}`);
