@@ -13,13 +13,13 @@ export const Skunk: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const potentialTargets = livingPets(ctx.enemyTeam)
+      const potentialTargets = ctx.enemyTeam.getLiving();
       if (potentialTargets.length < 1) return EMPTY_ABILITY_RESPONSE;
       const target = potentialTargets.reduce((p, healthiest) =>
-        p.health > healthiest.health ? p : healthiest
+        p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
       if (target === undefined) return EMPTY_ABILITY_RESPONSE;
-      const effect = removePercentageHealth(target, 0.33 * ctx.level);
+      const effect = target.removePercentageHealth(0.33 * ctx.level);
 
       return {
         target: [target],

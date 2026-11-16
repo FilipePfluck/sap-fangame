@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
-import { battleContext, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
-import { Trigger } from "@/lib/types";
 
 describe("Camel", () => {
   it.each([
@@ -27,16 +26,17 @@ describe("Camel", () => {
   );
 
   it("skips a pending faint to buff the nearest living friend behind", () => {
-    const camel = pet({ type: "Camel", attack: 3, health: 3 });
-    const deadFriend = pet({ health: 0 });
-    const livingFriend = pet({ health: 10 });
-    const ability = PET_REGISTRY.Camel.abilities.get(Trigger.hurt);
-    if (!ability || ability.trigger !== Trigger.hurt)
-      throw new Error("Expected hurt ability");
+    const { steps } = simulateBattle(
+      [
+        pet({ type: "Camel" }),
+        pet({ health: 0 }),
+        pet(),
+      ],
+      [pet()],
+      PET_REGISTRY
+    );
 
-    ability.fn(battleContext(camel, [camel, deadFriend, livingFriend], []));
-
-    expect(deadFriend).toMatchObject({ health: 0 });
-    expect(livingFriend).toMatchObject({ attack: 2, health: 12 });
+    expect(steps[1].attackerTeam.length).toBe(1);
+    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 2, health: 3 });
   });
 });

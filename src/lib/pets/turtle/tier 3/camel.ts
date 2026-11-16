@@ -11,16 +11,13 @@ export const Camel: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     fn: (ctx) => {
-      const friend = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .find((pet) => pet && pet.health > 0);
-
+      const friend = ctx.team.behind(ctx.self.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
-      friend.attack += ctx.level;
-      friend.health += 2 * ctx.level;
+      const target = friend.clone();
+      friend.addStats([ctx.level, 2 * ctx.level]);
 
       return {
-        target: [friend],
+        target: [target],
         change: `gave +${ctx.level}/${ctx.level * 2}`,
       }
     },

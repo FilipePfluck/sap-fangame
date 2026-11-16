@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Dodo: Readonly<StaticPet> = {
@@ -11,16 +11,14 @@ export const Dodo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     fn: (ctx) => {
-      const friend = ctx.team
-        .slice(0, ctx.selfIndex)
-        .filter((candidate) => candidate && candidate.health > 0)
-        .pop();
-      if (!friend) return;
-      const change = Math.floor(ctx.self.attack * 0.5 * ctx.level);
-      friend.attack += change;
+      const friend = ctx.team.ahead(ctx.self.getId());
+      if (!friend) return EMPTY_ABILITY_RESPONSE;
+      const target = friend.clone();
+      const change = Math.floor(ctx.self.getAttack() * 0.5 * ctx.level);
+      friend.addAttack(change);
 
       return {
-        target: [friend],
+        target: [target],
         change: `gave +${change} attack`,
       };
     },

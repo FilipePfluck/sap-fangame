@@ -17,6 +17,7 @@ import {
   isOffensivePerk,
   isPerkUsed,
 } from "@/lib/game/perk";
+import { removeHealth } from "@/lib/utils/combat";
 
 let nextId = 0;
 
@@ -171,6 +172,11 @@ export class PetInstance {
     this.clampStats();
   }
 
+  addTempStats(value: number[]) {
+    this.addTempAttack(value[0]);
+    this.addTempHealth(value[1]);
+  }
+
   addTempAttack(value: number) {
     this.data.tempAttack = this.data.tempAttack ?? 0; // TODO: Remove after making tempAttack a required field
     this.data.tempAttack += value;
@@ -226,6 +232,11 @@ export class PetInstance {
     const toRemove = Math.min(value, this.data.health - 1);
     this.data.health -= toRemove;
     return toRemove;
+  }
+
+  // Returns value removed
+  removePercentageHealth(fraction: number) {
+    return this.removeHealth(Math.ceil(this.getHealth() * fraction));
   }
 
   attack(targetPet: PetInstance): {

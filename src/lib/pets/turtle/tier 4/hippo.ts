@@ -16,10 +16,9 @@ export const Hippo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
     fn: (ctx) => {
-      if (!tryIncrementTriggerCount(ctx.self, Trigger.knock_out, TRIGGER_LIMIT))
+      if (!tryIncrementTriggerCount(ctx.self.getData(), Trigger.knock_out, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
-      ctx.self.attack += 3 * ctx.level;
-      ctx.self.health += 3 * ctx.level;
+      ctx.self.addStats([3 * ctx.level, 3 * ctx.level]);
 
       return {
         target: [ctx.self],
