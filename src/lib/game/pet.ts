@@ -276,10 +276,7 @@ export class PetInstance {
       this.data.perk = decayPerk(this.data.perk);
     }
 
-    if (instantKill && value > 0) {
-      value = this.data.health;
-    }
-
+    if (instantKill && value > 0) value = this.data.health;
     if (value >= this.getHealth()) this.logTrigger(Trigger.faint);
 
     if (value > 0) {

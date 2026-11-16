@@ -1,17 +1,5 @@
-import { getSellValue } from "@/lib/game/costs";
-import {
-  MAX_PET_EXPERIENCE,
-  MAX_PET_LEVEL,
-  MAX_TEAM_SIZE,
-} from "@/lib/game/rules";
-import {
-  ApiBoard,
-  BuyResponse,
-  PetData,
-  ShopState,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE, } from "@/lib/game/rules";
+import { ApiBoard, BuyResponse, PetData, ShopState, StaticPet, Trigger, } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/game/pet";
@@ -66,7 +54,7 @@ export type PetReference = {
 export class Board {
   private pets: (PetInstance | null)[];
   private readonly petRegistry = PET_REGISTRY;
-  private faintQueue: PetInstance[] = [];
+  private faintQueue: PetReference[] = [];
 
   constructor(
     pets: (PetData | null)[],
@@ -95,6 +83,11 @@ export class Board {
 
   getTriggersFor(trigger: Trigger): PetReference[] {
     const output: PetReference[] = [];
+
+    // Special case, as these pets should be in the FaintQueue
+    if (trigger == Trigger.faint)
+      return this.faintQueue.filter((ref) => ref.pet.hasAbility(trigger));
+
     this.pets
       .filter((p) => p !== null)
       .forEach((pet) => {
@@ -120,6 +113,7 @@ export class Board {
   ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
   get = (id: number) => this.getLiving().slice(this.getIndexOf(id))[0];
   behind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1)[0];
+  allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
 
   march = () => {
     this.pets = this.pets.filter((p) => p !== null);
@@ -132,12 +126,11 @@ export class Board {
     if (source && target) source.attack(target);
   };
 
-  // Removes fainted pets from the board and adds their triggers
   removeFainted() {
-    this.pets.map((p) => {
-      if (p == null) return null;
-      if (p.getHealth() > 0) return p;
-      this.faintQueue.push(p);
+    this.pets.map((pet) => {
+      if (pet == null) return null;
+      if (pet.getHealth() > 0) return pet;
+      this.faintQueue.push({ pet, index: this.getIndexOf(pet.getId()) });
       return null;
     });
   }

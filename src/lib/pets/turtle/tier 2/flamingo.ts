@@ -11,15 +11,8 @@ export const Flamingo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      const targets = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .filter(friend => friend !== null)
-        .filter((friend) => friend.health > 0)
-        .slice(0, 2);
-      for (const friend of targets) {
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-      }
+      const targets = ctx.team.allBehind(ctx.selfIndex).slice(0, 2);
+      for (const friend of targets) friend.addStats([ctx.level, ctx.level]);
 
       return {
         target: targets,

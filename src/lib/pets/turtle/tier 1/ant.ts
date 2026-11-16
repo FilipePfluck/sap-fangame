@@ -13,11 +13,11 @@ export const Ant: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      const friends = livingPets(ctx.team).filter((friend) => friend !== ctx.self);
+      const friends = ctx.team.getOther(ctx.self);
       if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;
       const target = pickRandom(friends);
-      target.attack += ctx.level;
-      target.health += ctx.level;
+      target.addAttack(ctx.level);
+      target.addHealth(ctx.level);
 
       return {
         target: [target],

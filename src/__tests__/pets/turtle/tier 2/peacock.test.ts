@@ -29,7 +29,7 @@ describe("Peacock", () => {
       PET_REGISTRY
     );
 
-    expect(steps[1].defenderTeam[0].attack).toBe(4);
+    expect(steps[0].defenderTeam[0].attack).toBe(4);
   });
 
   it("does not trigger when damage is fully blocked", () => {
