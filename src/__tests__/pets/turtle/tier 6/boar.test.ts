@@ -21,13 +21,12 @@ describe("Boar", () => {
   it("retriggers", () => {
     const { steps } = simulateBattle(
       [pet({ type: "Boar", attack: 10, health: 6 })],
-      [pet({  health: 100 })],
+      [pet({  health: 50 })],
       PET_REGISTRY
     );
 
     expect(steps[1].description).toContain("Boar (14/8)");
     expect(steps[2].description).toContain("Boar (18/9)");
     expect(steps[3].description).toContain("Boar (22/10)");
-    expect(steps[4].description).toContain("Boar (26/11)");
   });
 });

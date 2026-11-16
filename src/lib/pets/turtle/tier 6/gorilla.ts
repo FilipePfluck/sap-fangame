@@ -16,7 +16,7 @@ export const Gorilla: Readonly<StaticPet> = {
         return EMPTY_ABILITY_RESPONSE;
       // TODO - Gain the perk through a "gain perk" action that fires
       // friend-ate-food triggers (e.g. Rabbit), instead of setting it directly.
-      ctx.self.perk = { ...CoconutPerk };
+      ctx.self.setPerk(CoconutPerk);
 
       return {
         target: [ctx.self],

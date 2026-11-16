@@ -13,8 +13,10 @@ export const Shark: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_faints,
     fn: (ctx) => {
-      ctx.self.attack += STATS_PER_LEVEL * ctx.level;
-      ctx.self.health += STATS_PER_LEVEL * ctx.level;
+      ctx.self.addStats([
+        STATS_PER_LEVEL * ctx.level,
+        STATS_PER_LEVEL * ctx.level,
+      ]);
 
       return {
         target: [ctx.self],

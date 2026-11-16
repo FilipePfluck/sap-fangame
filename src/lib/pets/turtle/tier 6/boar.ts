@@ -11,8 +11,7 @@ export const Boar: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.before_attack,
     fn: (ctx) => {
-      ctx.self.attack += 4 * ctx.level;
-      ctx.self.health += 2 * ctx.level;
+      ctx.self.addStats([4 * ctx.level, 2 * ctx.level]);
 
       return {
         target: [ctx.self],

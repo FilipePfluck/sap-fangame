@@ -12,12 +12,12 @@ import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets";
 import { LOG_LEVEL, LOGGING, MAX_PET_EXPERIENCE } from "@/lib/game/rules";
 import {
+  BasePerkType,
   decayPerk,
   isDefensivePerk,
   isOffensivePerk,
   isPerkUsed,
 } from "@/lib/game/perk";
-import { removeHealth } from "@/lib/utils/combat";
 
 let nextId = 0;
 
@@ -108,9 +108,13 @@ export class PetInstance {
     this.clampStats();
   }
 
-  clone = () => { return new PetInstance(this.getData(), this.petRegistry, this.getId()) };
+  clone = () => {
+    return new PetInstance(this.getData(), this.petRegistry, this.getId());
+  };
 
-  getData = () => { return { ...this.data } as PetData };
+  getData = () => {
+    return { ...this.data } as PetData;
+  };
   getId = () => this.id;
   getType = () => this.data.type;
 
@@ -125,6 +129,7 @@ export class PetInstance {
   // TODO: Remove Lvl from PetData
   getLevel = () => this.data.level;
   getPerk = () => this.data.perk;
+  setPerk = (perk: BasePerkType) => (this.data.perk = { ...perk });
   // TODO: Implement sell value to update based on level-up
   getSellValue = () => this.data.sellValue ?? this.data.level;
 
@@ -149,6 +154,7 @@ export class PetInstance {
         `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
       );
   }
+
   resolveTrigger(trigger: Trigger) {
     const current = this.triggerStack.get(trigger) ?? 0;
     if (current <= 0) return false;
