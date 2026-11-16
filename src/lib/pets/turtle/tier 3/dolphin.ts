@@ -21,7 +21,7 @@ export const Dolphin: Readonly<StaticPet> = {
         const target = alive.reduce((lowest, p) =>
           p.getHealth() < lowest.getHealth() ? p : lowest
         );
-        targets.push(target);
+        targets.push(target.clone());
         target.takeDamage(4, DamageType.ABILITY);
       }
 
