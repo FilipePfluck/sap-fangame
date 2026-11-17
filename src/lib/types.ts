@@ -84,60 +84,36 @@ export type SummonRequest = SummonOptions & {
 // Ability contexts carry only data. Anything an ability *does* with that data
 // lives on BattleActions / ShopActions (lib/game/ability-actions), which are
 // instantiated from the context.
-export type BattleAbilityContext = {
+export type AbilityContext = {
   self: PetInstance;
-  selfIndex: number;
   team: Board;
-  enemyTeam: Board;
-  level: number;
+  enemyTeam?: Board;
   // Summons the ability asked for, placed by whatever fired it.
-  summonRequests: SummonRequest[];
-  // Pets the ability damaged; their "hurt" abilities fire once it finishes.
-  hurtPets: PetInstance[];
+  summonRequests?: SummonRequest[];
   summonedIndex?: number;
   // Where the fainted friend stood, for "friend faints" abilities.
   faintedIndex?: number;
   petRegistry: Record<string, StaticPet>;
   inShop?: boolean;
-  // True when the ability is being repeated for the same event (Tiger).
-  isRepeat?: boolean;
-};
 
-export type FoodAbilityContext = {
-  self: PetData;
-  fedPet: PetData;
-  friends: PetData[];
   level: number;
-  foodGroup?: FoodType["foodGroup"];
-};
-
-export type FoodBoughtAbilityContext = {
-  self: PetData;
-  level: number;
-  // The bought food and the multiplier on its attack/health, which abilities
-  // may raise (Cat).
-  purchase: { food: FoodType; multiplier: number };
-};
-
-export type TransformedAbilityContext = {
-  self: PetData;
-  // The board's living pets, in board order (self included).
-  friends: PetData[];
-  level: number;
-};
-
-export type ShopAbilityContext = {
-  self: PetData;
-  selfIndex: number;
-  board: (PetData | null)[];
-  shop: ShopState;
-  level: number;
-  gold: { delta: number };
+  gold?: { delta: number };
   // Items stocked by the abilities firing together, so a batch never evicts
   // itself.
-  justStocked: Set<object>;
+  justStocked?: Set<object>;
   lastBattleResult?: "WIN" | "DRAW" | "LOSS";
   boughtPet?: StaticPet;
+  shop?: ShopState;
+  bought?: {
+    pet: StaticPet;
+    food: {
+      type: FoodType;
+      multiplier: number;
+      group: FoodType["foodGroup"];
+      fed: PetData[];
+    };
+  };
+  isRepeat?: boolean;
 };
 
 export enum Trigger {
@@ -163,82 +139,10 @@ export enum Trigger {
   transformed,
 }
 
-// TODO - We shouldn't have a unique context for everything - adds unnecessary complexity
-export type Ability =
-  | { trigger: Trigger.sell; fn: (ctx: ShopAbilityContext) => AbilityResponse }
-  | { trigger: Trigger.buy; fn: (ctx: ShopAbilityContext) => AbilityResponse }
-  | {
-      trigger: Trigger.faint;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.start_of_battle;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.level_up;
-      fn: (ctx: ShopAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_summoned;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.start_of_turn;
-      fn: (ctx: ShopAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.end_turn;
-      fn: (ctx: ShopAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.before_attack;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.after_attack;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.hurt;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_ahead_attacks;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_ahead_faints;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_ate_food;
-      fn: (ctx: FoodAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_bought;
-      fn: (ctx: ShopAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.knock_out;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_hurt;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.friend_faints;
-      fn: (ctx: BattleAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.food_bought;
-      fn: (ctx: FoodBoughtAbilityContext) => AbilityResponse;
-    }
-  | {
-      trigger: Trigger.transformed;
-      fn: (ctx: TransformedAbilityContext) => AbilityResponse;
-    };
+export type Ability = {
+  trigger: Trigger,
+  fn: (ctx: AbilityContext) => AbilityResponse,
+}
 
 export type AbilityResponse = {
   target: PetInstance[],
