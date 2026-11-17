@@ -40,7 +40,7 @@ describe("Cat", () => {
   it("resets its uses at start of turn", () => {
     let board: ApiBoard = [
       pet({ type: "Ant" }),
-      pet({ type: "Cat", triggerCountsThisTurn: { [Trigger.food_bought]: 2 } }),
+      pet({ type: "Cat", abilityActivationsThisTurn: { [Trigger.food_bought]: 2 } }),
     ];
     board = fireBoardShopAbility(
       Trigger.start_of_turn,
@@ -62,7 +62,7 @@ describe("Cat", () => {
   it("spends one use on Sushi", () => {
     const board: ApiBoard = [pet({ type: "Ant" }), pet({ type: "Fish" }), pet({ type: "Cat" })];
     const result = applyFoodEffect(Sushi, board, undefined, PET_REGISTRY);
-    expect(result[2]?.triggerCountsThisTurn).toEqual({ [Trigger.food_bought]: 1 });
+    expect(result[2]?.abilityActivationsThisTurn).toEqual({ [Trigger.food_bought]: 1 });
   });
 
   it("does not multiply Chocolate", () => {
@@ -77,7 +77,7 @@ describe("Cat", () => {
   ])("spends no use on $name", ({ food }) => {
     const board: ApiBoard = [pet({ type: "Ant" }), pet({ type: "Cat" })];
     const result = applyFoodEffect(food, board, 0, PET_REGISTRY);
-    expect(result[1]?.triggerCountsThisTurn).toBeUndefined();
+    expect(result[1]?.abilityActivationsThisTurn).toBeUndefined();
   });
 
   // TODO - Nothing feeds food outside the shop yet (in battle or from other pets)

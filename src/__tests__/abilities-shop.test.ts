@@ -418,7 +418,7 @@ describe("fireShopFaint", () => {
   it("refreshes Friend ahead faints at start of turn", () => {
     const board = makeBoard([
       pet(),
-      pet({ type:  "Ox", triggerCountsThisTurn: { [Trigger.friend_ahead_faints]: 1 } }),
+      pet({ type:  "Ox", abilityActivationsThisTurn: { [Trigger.friend_ahead_faints]: 1 } }),
     ]);
     const nextTurn = fireBoardShopAbility(
       Trigger.start_of_turn,
@@ -558,7 +558,7 @@ describe("fireShopFriendSummoned", () => {
       expect(summoned.filter((friend) => friend.xp === 0)).toHaveLength(
         3 - expectedCount
       );
-      expect(alpaca.triggerCountsThisTurn).toEqual({
+      expect(alpaca.abilityActivationsThisTurn).toEqual({
         [Trigger.friend_summoned]: expectedCount,
       });
     }

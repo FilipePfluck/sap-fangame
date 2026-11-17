@@ -23,31 +23,5 @@ export function getAbility<T extends Trigger>(
 }
 
 export function getTriggerCount(pet: PetData, trigger: Trigger): number {
-  return pet.triggerCountsThisTurn?.[trigger] ?? 0;
-}
-
-// Records one more `trigger` on `pet` and returns the new count. Abilities
-// that fire every Nth trigger check it with a modulus (count % N === 0).
-export function incrementTriggerCount(
-  pet: PetData,
-  trigger: Trigger
-): number {
-  const count = getTriggerCount(pet, trigger) + 1;
-  pet.triggerCountsThisTurn = {
-    ...pet.triggerCountsThisTurn,
-    [trigger]: count,
-  };
-  return count;
-}
-
-// For abilities that stop after `limit` triggers: records one more `trigger`
-// and returns true, or returns false once the limit is reached.
-export function tryIncrementTriggerCount(
-  pet: PetData,
-  trigger: Trigger,
-  limit: number
-): boolean {
-  if (getTriggerCount(pet, trigger) >= limit) return false;
-  incrementTriggerCount(pet, trigger);
-  return true;
+  return pet.abilityActivationsThisTurn?.[trigger] ?? 0;
 }

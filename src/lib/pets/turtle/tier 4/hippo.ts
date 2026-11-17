@@ -1,8 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import {
-  createAbilityMap,
-  tryIncrementTriggerCount,
-} from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
 
@@ -16,13 +13,19 @@ export const Hippo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
     fn: (ctx) => {
-      if (!tryIncrementTriggerCount(ctx.self.getData(), Trigger.knock_out, TRIGGER_LIMIT))
+      if (
+        ctx.self.logAndVerifyAbilityLimit(
+          Trigger.knock_out,
+          TRIGGER_LIMIT
+        )
+      )
         return EMPTY_ABILITY_RESPONSE;
+      console.log(`Ability activated: ${ctx.self.getAbilityActivation(Trigger.knock_out)} times`)
       ctx.self.addStats([3 * ctx.level, 3 * ctx.level]);
 
       return {
         target: [ctx.self],
-        change: `gained ${ctx.level * 3}/${ctx.level * 3}`,
+        change: `gained +${ctx.level * 3}/+${ctx.level * 3}`,
       };
     },
   }),

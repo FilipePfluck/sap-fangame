@@ -1,5 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
@@ -13,16 +13,15 @@ export const Seagull: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
 
-      const summoned = ctx.team[ctx.summonedIndex];
-      const perk = ctx.self.perk;
+      const summoned = ctx.team.getByIndex(ctx.summonedIndex);
+      const perk = ctx.self.getPerk();
       if (summoned == null) return EMPTY_ABILITY_RESPONSE;
-      if (!perk || summoned.perk?.name === perk.name)
+      if (!perk || summoned.getPerk()?.name === perk.name)
+        return EMPTY_ABILITY_RESPONSE;
+      if (ctx.self.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
 
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.friend_summoned, ctx.level)
-      ) return EMPTY_ABILITY_RESPONSE
-      summoned.perk = { ...perk };
+      summoned.setPerk(perk);
 
       return {
         target: [summoned],

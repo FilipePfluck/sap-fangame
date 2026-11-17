@@ -1,12 +1,13 @@
 import { PET_REGISTRY } from "@/lib/pets";
 import { getMinimumXpFor } from "@/lib/game/board";
-import type {
+import {
   Ability,
   ApiBoard,
   BattleAbilityContext,
   PetData,
   ShopState,
   StaticPet,
+  Trigger,
 } from "@/lib/types";
 import { PetInstance } from "@/lib/game/pet";
 
@@ -23,6 +24,7 @@ export function pet(petData: Partial<PetData> = {}): PetData {
     perk: data.perk ?? null,
     level,
     xp: data.xp ?? getMinimumXpFor(level),
+    abilityActivationsThisTurn: {} as Record<Trigger, number>,
   };
 }
 

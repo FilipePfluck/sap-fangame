@@ -7,17 +7,11 @@ import {
   type StaticPet,
   Trigger,
 } from "@/lib/types";
-import { getAbility } from "@/lib/pets/ability";
+import { getAbility, getTriggerCount } from "@/lib/pets/ability";
 import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets";
 import { LOG_LEVEL, LOGGING, MAX_PET_EXPERIENCE } from "@/lib/game/rules";
-import {
-  BasePerkType,
-  decayPerk,
-  isDefensivePerk,
-  isOffensivePerk,
-  isPerkUsed,
-} from "@/lib/game/perk";
+import { BasePerkType, decayPerk, isDefensivePerk, isOffensivePerk, isPerkUsed, } from "@/lib/game/perk";
 
 let nextId = 0;
 
@@ -48,6 +42,7 @@ export class PetInstance {
         xp: 0,
 
         perk: null,
+        abilityActivationsThisTurn: {} as Record<Trigger, number>,
       },
       petRegistry
     );
@@ -80,6 +75,7 @@ export class PetInstance {
         level: computeLevel(mergedXp),
         tempAttack: mergedTempAttack,
         tempHealth: mergedTempHealth,
+        abilityActivationsThisTurn: {} as Record<Trigger, number>,
       },
       petRegistry
     );
@@ -306,6 +302,27 @@ export class PetInstance {
     return value;
   }
 
+  logAndVerifyAbilityLimit(
+    trigger: Trigger,
+    triggerLimit: number
+  ): boolean {
+    const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
+    this.logAbilityActivated(trigger);
+    return count >= triggerLimit;
+  }
+
+  logAbilityActivated(trigger: Trigger): number {
+    const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
+    this.data.abilityActivationsThisTurn[trigger] = count + 1;
+    return count;
+  }
+
+  getAbilityActivation = (trigger: Trigger) =>
+    this.data.abilityActivationsThisTurn[trigger] ?? 0;
+
+  clearAbilityActivation = () =>
+    (this.data.abilityActivationsThisTurn = {} as Record<Trigger, number>);
+
   toString(): string {
     return `${this.getType()} (${this.getAttack()}/${this.getHealth()}) [${this.getId()}]`;
   }
@@ -348,6 +365,7 @@ export function createPet(def: StaticPet, tempHealthBonus = 0): PetData {
     perk: def.innatePerk ?? null,
     xp: 0,
     level: 1,
+    abilityActivationsThisTurn: {} as Record<Trigger, number>,
   };
 }
 
@@ -398,4 +416,29 @@ export function transformPet(
     friends,
     level: pet.level,
   });
+}
+// Records one more `trigger` on `pet` and returns the new count. Abilities
+// that fire every Nth trigger check it with a modulus (count % N === 0).
+export function incrementTriggerCount(
+  pet: PetData,
+  trigger: Trigger
+): number {
+  const count = getTriggerCount(pet, trigger) + 1;
+  pet.abilityActivationsThisTurn = {
+    ...pet.abilityActivationsThisTurn,
+    [trigger]: count,
+  };
+  return count;
+}
+
+// For abilities that stop after `limit` triggers: records one more `trigger`
+// and returns true, or returns false once the limit is reached.
+export function tryIncrementTriggerCount(
+  pet: PetData,
+  trigger: Trigger,
+  limit: number
+): boolean {
+  if (getTriggerCount(pet, trigger) >= limit) return false;
+  incrementTriggerCount(pet, trigger);
+  return true;
 }

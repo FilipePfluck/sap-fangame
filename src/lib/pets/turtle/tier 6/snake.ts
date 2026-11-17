@@ -1,11 +1,11 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { pickRandom } from "@/lib/utils/random";
-import { livingPets } from "@/lib/utils/combat";
 import {
-  createAbilityMap,
-  tryIncrementTriggerCount,
-} from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+  DamageType,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
+import { pickRandom } from "@/lib/utils/random";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 5;
 
@@ -20,18 +20,19 @@ export const Snake: Readonly<StaticPet> = {
     trigger: Trigger.friend_ahead_attacks,
     fn: (ctx) => {
       if (
-        !tryIncrementTriggerCount(
-          ctx.self,
+        ctx.self.logAndVerifyAbilityLimit(
           Trigger.friend_ahead_attacks,
           TRIGGER_LIMIT
         )
-      ) return EMPTY_ABILITY_RESPONSE;
+      )
+        return EMPTY_ABILITY_RESPONSE;
 
-      const enemy = pickRandom(livingPets(ctx.enemyTeam));
-      if (enemy) new BattleActions(ctx).dealAbilityDamage(enemy, 5 * ctx.level);
+      const enemy = pickRandom(ctx.enemyTeam.getLiving());
+      const target = enemy.clone();
+      enemy.takeDamage(5 * ctx.level, DamageType.ABILITY);
 
       return {
-        target: [enemy],
+        target: [target],
         change: `dealt ${ctx.level * 5}`,
       }
     },

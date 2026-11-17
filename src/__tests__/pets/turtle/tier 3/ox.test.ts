@@ -67,7 +67,7 @@ describe("Ox", () => {
         pet(),
         pet({
           type: "Ox",
-          triggerCountsThisTurn: { [Trigger.friend_ahead_faints]: 1 },
+          abilityActivationsThisTurn: { [Trigger.friend_ahead_faints]: 1 },
         }),
       ],
       [pet()],

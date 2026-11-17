@@ -1,5 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 import { createPet } from "@/lib/game/pet";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { ZombieFly } from "@/lib/pets/turtle/token/zombie-fly";
@@ -17,11 +17,7 @@ export const Fly: Readonly<StaticPet> = {
     trigger: Trigger.friend_faints,
     fn: (ctx) => {
       if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_faints,
-          TRIGGER_LIMIT
-        )
+        ctx.self.logAndVerifyAbilityLimit(Trigger.friend_faints, TRIGGER_LIMIT)
       )
         return EMPTY_ABILITY_RESPONSE;
 

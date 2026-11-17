@@ -171,7 +171,7 @@ export function fireBoardShopAbility(
 
     if (trigger === Trigger.start_of_turn) {
       clearTempStats(pet);
-      delete pet.triggerCountsThisTurn;
+      delete pet.abilityActivationsThisTurn;
     }
 
     const perk =

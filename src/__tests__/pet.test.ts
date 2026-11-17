@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   createAbilityMap,
-  incrementTriggerCount,
-  tryIncrementTriggerCount,
+  
+  
 } from "@/lib/pets/ability";
-import { TransformPreserve, getTooltip, transformPet } from "@/lib/game/pet";
+import {
+  TransformPreserve,
+  getTooltip,
+  transformPet,
+  tryIncrementTriggerCount,
+  incrementTriggerCount,
+} from "@/lib/game/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
 import { HoneyPerk } from "@/lib/perks/honey";
 import { pet } from "@/__tests__/helpers";
@@ -79,7 +85,7 @@ describe("pet trigger counts", () => {
     }
 
     expect(activations).toEqual([4, 8]);
-    expect(pet.triggerCountsThisTurn).toEqual({ [Trigger.hurt]: 9 });
+    expect(pet.abilityActivationsThisTurn).toEqual({ [Trigger.hurt]: 9 });
   });
 
   it("stops activating once the trigger limit is reached", () => {
@@ -92,7 +98,7 @@ describe("pet trigger counts", () => {
     }
 
     expect(activations).toEqual([1, 2, 3]);
-    expect(pet.triggerCountsThisTurn).toEqual({ [Trigger.knock_out]: 3 });
+    expect(pet.abilityActivationsThisTurn).toEqual({ [Trigger.knock_out]: 3 });
   });
 
   it("counts each trigger separately", () => {

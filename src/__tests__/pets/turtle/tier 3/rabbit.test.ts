@@ -25,7 +25,7 @@ describe("Rabbit", () => {
       board = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
     }
     expect(board[1]?.health).toBe(8);
-    expect(board[0]?.triggerCountsThisTurn).toEqual({
+    expect(board[0]?.abilityActivationsThisTurn).toEqual({
       [Trigger.friend_ate_food]: 3,
     });
 
@@ -57,7 +57,7 @@ describe("Rabbit", () => {
     const result = applyFoodEffect(Pill, board, 1, PET_REGISTRY);
 
     expect(result[0]?.health).toBe(1);
-    expect(result[0]?.triggerCountsThisTurn).toBeUndefined();
+    expect(result[0]?.abilityActivationsThisTurn).toBeUndefined();
     expect(result[1]).toBeNull();
 
     const fedFish = applyFoodEffect(Apple, result, 2, PET_REGISTRY);
@@ -69,7 +69,7 @@ describe("Rabbit", () => {
     const result = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
 
     expect(result[1]?.health).toBe(2);
-    expect(result[0]?.triggerCountsThisTurn).toBeUndefined();
+    expect(result[0]?.abilityActivationsThisTurn).toBeUndefined();
   });
 
   describe("in battle", () => {
@@ -90,7 +90,7 @@ describe("Rabbit", () => {
           pet({ type: "Triple Feeder" }),
           pet({
             type: "Rabbit",
-            triggerCountsThisTurn: { [Trigger.friend_ate_food]: 1 },
+            abilityActivationsThisTurn: { [Trigger.friend_ate_food]: 1 },
           }),
         ],
         [pet()],
@@ -104,7 +104,7 @@ describe("Rabbit", () => {
     it.skip("does not carry battle triggers back to the shop", () => {
       const rabbit = pet({
         type: "Rabbit",
-        triggerCountsThisTurn: { [Trigger.friend_ate_food]: 1 },
+        abilityActivationsThisTurn: { [Trigger.friend_ate_food]: 1 },
       });
       simulateBattle(
         [pet({ type: "Triple Feeder" }), rabbit],
@@ -112,7 +112,7 @@ describe("Rabbit", () => {
         registryWith(tripleFeeder)
       );
 
-      expect(rabbit.triggerCountsThisTurn?.[Trigger.friend_ate_food]).toBe(1);
+      expect(rabbit.abilityActivationsThisTurn?.[Trigger.friend_ate_food]).toBe(1);
     });
 
     it("triggers when a battle ability gives a friend a perk", () => {

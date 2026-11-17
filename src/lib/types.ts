@@ -22,7 +22,7 @@ export type PetData = {
   // start of the next turn (e.g. Horse's shop buff).
   tempAttack?: number;
   tempHealth?: number;
-  triggerCountsThisTurn?: Partial<Record<Trigger, number>>;
+  abilityActivationsThisTurn: Record<Trigger, number>;
   // Friends swallowed this battle (Whale), each already at the level it will
   // be released at.
   swallowedPets?: PetData[];

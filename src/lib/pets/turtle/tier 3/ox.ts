@@ -1,9 +1,6 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
-import {
-  createAbilityMap,
-  tryIncrementTriggerCount,
-} from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
 
@@ -20,17 +17,16 @@ export const Ox: Readonly<StaticPet> = {
     trigger: Trigger.friend_ahead_faints,
     fn: (ctx) => {
       if (
-        !tryIncrementTriggerCount(
-          ctx.self,
+        ctx.self.logAndVerifyAbilityLimit(
           Trigger.friend_ahead_faints,
           TRIGGER_LIMIT
         )
       )
         return EMPTY_ABILITY_RESPONSE;
 
-      ctx.self.attack += 1;
-      ctx.self.perk = { ...MelonPerk };
-      
+      ctx.self.addAttack(1);
+      ctx.self.setPerk(MelonPerk);
+
       return {
         target: [ctx.self],
         change: `gained +1 attack and Melon`,

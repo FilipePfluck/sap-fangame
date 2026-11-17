@@ -1,10 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { removeHealth } from "@/lib/utils/combat";
-import {
-  createAbilityMap,
-  getTriggerCount,
-  incrementTriggerCount,
-} from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 const FRIENDS_HURT_PER_ACTIVATION = 4;
 
@@ -21,15 +16,16 @@ export const Wolverine: Readonly<StaticPet> = {
       // Every hurt counts, including several on the same friend. Only a Tiger
       // repeat skips counting: it replays the hurt that was just counted.
       const friendsHurt = ctx.isRepeat
-        ? getTriggerCount(ctx.self, Trigger.friend_hurt)
-        : incrementTriggerCount(ctx.self, Trigger.friend_hurt);
+        ? ctx.self.getAbilityActivation(Trigger.friend_hurt)
+        : ctx.self.logAbilityActivated(Trigger.friend_hurt);
       if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0) return EMPTY_ABILITY_RESPONSE;
 
-      const targets = ctx.enemyTeam.filter(enemy => enemy !== null);
-      for (const enemy of targets) removeHealth(enemy, 3 * ctx.level);
+      const targets = ctx.enemyTeam.getLiving();
+      const logTargets = targets.map(p => p.clone());
+      for (const enemy of targets) enemy.removeHealth(3 * ctx.level);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `removed ${3 * ctx.level} health`
       }
     },

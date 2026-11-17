@@ -37,7 +37,7 @@ describe("Dragon", () => {
       ).board;
     }
     expect(board[1]).toMatchObject({ attack: 5, health: 5 });
-    expect(board[0]?.triggerCountsThisTurn).toEqual({
+    expect(board[0]?.abilityActivationsThisTurn).toEqual({
       [Trigger.friend_bought]: 4,
     });
 
