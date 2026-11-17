@@ -1,17 +1,14 @@
 import {
-  Trigger,
-  type FoodType,
-  type PetData,
-  type StaticPet,
-  type ApiBoard,
-  AbilityContext,
   BoughtFood,
+  type FoodType,
+  type StaticPet,
+  Trigger,
 } from "@/lib/types";
-import { orderByAttack, pickN } from "@/lib/utils/random";
-import { grantExperience } from "@/lib/game/merge";
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/game/rules";
+import { pickN } from "@/lib/utils/random";
+import { MAX_PET_LEVEL } from "@/lib/game/rules";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/game/pet";
+import { fireTrigger } from "@/lib/game/shop-ability";
 
 // Applies a bought food to the board. Foods with their own `applyEffect`
 // (Pill, ...) handle themselves; everything else gives each targeted pet its
@@ -72,25 +69,10 @@ export function feedError(
   if (isFoodTargeted(food)) {
     const target = index == undefined ? null : board.getByIndex(index);
     if (!target) return "Select a pet to feed";
-    if (isMaxXP(target) && givesXP(food)) return "Pet has reached max experience";
+    if (isMaxXP(target) && givesXP(food))
+      return "Pet has reached max experience";
   }
   return board.getLiving().length > 0 ? null : "No pets to feed";
-}
-
-export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
-  if (ctx.team == undefined) throw new Error("Board not found");
-  const petReference = ctx.team.getAbilityFor(trigger);
-
-  for (const { pet } of orderByAttack(petReference, (job) =>
-    job.pet.getAttack()
-  )) {
-    const fullCtx = {
-      ...ctx,
-      self: pet,
-      level: pet.getLevel(),
-    } as AbilityContext;
-    pet.getAbilities().get(trigger)?.fn(fullCtx);
-  }
 }
 
 // Board positions the food acts on: the chosen one, or a random selection of

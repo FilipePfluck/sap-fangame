@@ -1,10 +1,11 @@
 import {
   Ability,
+  AbilityContext,
   BattleAbilityContext,
   PetData,
-  StaticPet,
   ShopAbilityContext,
   ShopState,
+  StaticPet,
   SummonRequest,
   Trigger,
 } from "@/lib/types";
@@ -205,50 +206,6 @@ export function fireBoardShopAbility(
   return { board: currentBoard, shop: currentShop, goldDelta: gold.delta };
 }
 
-export function fireShopFriendBought(
-  boughtPet: StaticPet,
-  board: (PetData | null)[],
-  shop: ShopState,
-  petRegistry: Record<string, StaticPet>
-): ShopAbilityResult {
-  const currentBoard = [...board];
-  const currentShop = cloneShop(shop);
-  const gold = { delta: 0 };
-  const justStocked = new Set<object>();
-  const listeners: {
-    pet: PetData;
-    index: number;
-    ability: FriendBoughtAbility;
-  }[] = [];
-  for (let i = 0; i < currentBoard.length; i++) {
-    const pet = currentBoard[i];
-    const ability = pet
-      ? getAbility(petRegistry[pet.type], Trigger.friend_bought)
-      : undefined;
-    if (!pet || pet.health <= 0 || !ability) continue;
-    listeners.push({ pet, index: i, ability });
-  }
-  for (const { pet, index, ability } of orderByAttack(
-    listeners,
-    (job) => job.pet.attack
-  )) {
-    ability.fn(
-      createShopContext(
-        pet,
-        index,
-        currentBoard,
-        currentShop,
-        gold,
-        justStocked,
-        undefined,
-        boughtPet
-      )
-    );
-  }
-
-  return { board: currentBoard, shop: currentShop, goldDelta: gold.delta };
-}
-
 // Fires the pet at `boardPosition`'s "faint" ability in the shop (used by
 // Pill). Faint abilities expect a compacted battle team, so the board is
 // compacted just to get correct neighbor/selfIndex math (e.g. Badger's
@@ -360,4 +317,64 @@ export function fireShopFriendSummoned(
   }
 
   return newBoard;
+}
+
+export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
+  if (ctx.team == undefined) throw new Error("Board not found");
+  const petReference = ctx.team.getAbilityFor(trigger);
+
+  for (const { pet } of orderByAttack(petReference, (job) =>
+    job.pet.getAttack()
+  )) {
+    const fullCtx = {
+      ...ctx,
+      self: pet,
+      level: pet.getLevel(),
+    } as AbilityContext;
+    pet.getAbilities().get(trigger)?.fn(fullCtx);
+  }
+}
+
+export function fireShopFriendBought(
+  boughtPet: StaticPet,
+  board: (PetData | null)[],
+  shop: ShopState,
+  petRegistry: Record<string, StaticPet>
+): ShopAbilityResult {
+  const currentBoard = [...board];
+  const currentShop = cloneShop(shop);
+  const gold = { delta: 0 };
+  const justStocked = new Set<object>();
+  const listeners: {
+    pet: PetData;
+    index: number;
+    ability: FriendBoughtAbility;
+  }[] = [];
+  for (let i = 0; i < currentBoard.length; i++) {
+    const pet = currentBoard[i];
+    const ability = pet
+      ? getAbility(petRegistry[pet.type], Trigger.friend_bought)
+      : undefined;
+    if (!pet || pet.health <= 0 || !ability) continue;
+    listeners.push({ pet, index: i, ability });
+  }
+  for (const { pet, index, ability } of orderByAttack(
+    listeners,
+    (job) => job.pet.attack
+  )) {
+    ability.fn(
+      createShopContext(
+        pet,
+        index,
+        currentBoard,
+        currentShop,
+        gold,
+        justStocked,
+        undefined,
+        boughtPet
+      )
+    );
+  }
+
+  return { board: currentBoard, shop: currentShop, goldDelta: gold.delta };
 }

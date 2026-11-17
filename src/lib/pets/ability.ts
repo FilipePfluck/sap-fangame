@@ -6,17 +6,17 @@ export function createAbilityMap(
   return new Map(abilities.map((ability) => [ability.trigger, ability]));
 }
 
-function abilityMatchesTrigger<T extends Trigger>(
+function abilityMatchesTrigger(
   ability: Ability,
-  trigger: T
-): ability is Extract<Ability, { trigger: T }> {
+  trigger: Trigger
+): boolean {
   return ability.trigger === trigger;
 }
 
-export function getAbility<T extends Trigger>(
+export function getAbility(
   pet: StaticPet | undefined,
-  trigger: T
-): Extract<Ability, { trigger: T }> | undefined {
+  trigger: Trigger
+): Ability | undefined {
   const ability = pet?.abilities.get(trigger);
   if (!ability || !abilityMatchesTrigger(ability, trigger)) return undefined;
   return ability;

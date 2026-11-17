@@ -5,10 +5,10 @@ import {
   type SummonOptions,
   Trigger,
 } from "@/lib/types";
-import { fireTrigger } from "@/lib/game/food";
 import { stockFood, type StockFoodOptions } from "@/lib/game/shop";
 import { DOES_NOT_DECAY, isDefensivePerk } from "@/lib/game/perk";
 import { PetInstance } from "@/lib/game/pet";
+import { fireTrigger } from "@/lib/game/shop-ability";
 
 // Ability contexts carry only data; these classes are what an ability
 // instantiates from its context when it needs to act on that data.
