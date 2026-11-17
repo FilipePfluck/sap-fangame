@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyFoodEffect, feedError, needsTarget } from "@/lib/game/food";
+import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/game/food";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Honey, Pill, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/chocolate";
@@ -140,9 +140,9 @@ describe("applyFoodEffect", () => {
 
 describe("needsTarget", () => {
   it("is true for chosen-target foods and false for random-target ones", () => {
-    expect(needsTarget(Apple)).toBe(true);
-    expect(needsTarget(Pill)).toBe(true);
-    expect(needsTarget(Sushi)).toBe(false);
+    expect(isFoodTargeted(Apple)).toBe(true);
+    expect(isFoodTargeted(Pill)).toBe(true);
+    expect(isFoodTargeted(Sushi)).toBe(false);
   });
 });
 

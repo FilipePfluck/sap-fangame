@@ -8,6 +8,5 @@ export const Chili: FoodType = {
   tier: 5,
   perk: ChiliPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(ChiliPerk),
 };

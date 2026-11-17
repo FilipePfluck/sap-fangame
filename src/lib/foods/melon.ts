@@ -8,6 +8,5 @@ export const Melon: FoodType = {
   tier: 6,
   perk: MelonPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(MelonPerk),
 };

@@ -22,7 +22,7 @@ export type PetData = {
   // start of the next turn (e.g. Horse's shop buff).
   tempAttack?: number;
   tempHealth?: number;
-  abilityActivationsThisTurn: Record<Trigger, number>;
+  abilityActivationsThisTurn: Partial<Record<Trigger, number>>;
   // Friends swallowed this battle (Whale), each already at the level it will
   // be released at.
   swallowedPets?: PetData[];
@@ -86,16 +86,13 @@ export type SummonRequest = SummonOptions & {
 // instantiated from the context.
 export type AbilityContext = {
   self: PetInstance;
-  team: Board;
+  team?: Board;
   enemyTeam?: Board;
   // Summons the ability asked for, placed by whatever fired it.
   summonRequests?: SummonRequest[];
   summonedIndex?: number;
   // Where the fainted friend stood, for "friend faints" abilities.
   faintedIndex?: number;
-  petRegistry: Record<string, StaticPet>;
-  inShop?: boolean;
-
   level: number;
   gold?: { delta: number };
   // Items stocked by the abilities firing together, so a batch never evicts
@@ -104,14 +101,10 @@ export type AbilityContext = {
   lastBattleResult?: "WIN" | "DRAW" | "LOSS";
   boughtPet?: StaticPet;
   shop?: ShopState;
+  inShop?: boolean;
   bought?: {
-    pet: StaticPet;
-    food: {
-      type: FoodType;
-      multiplier: number;
-      group: FoodType["foodGroup"];
-      fed: PetData[];
-    };
+    pet?: StaticPet;
+    food?: BoughtFood;
   };
   isRepeat?: boolean;
 };
@@ -179,8 +172,8 @@ export type PetTooltip = Omit<StaticPet, "abilities" | "description"> & {
 };
 
 export type FoodApplyContext = {
-  board: ApiBoard;
-  boardPosition: number;
+  board: Board;
+  index?: number;
   petRegistry: Record<string, StaticPet>;
 };
 
@@ -192,12 +185,12 @@ export type FoodType = {
   perk?: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
   isToken: boolean;
   cost?: number;
-  effect: {
-    attack?: number;
-    health?: number;
-    experience?: number;
+  effect?: {
+    attack: number;
+    health: number;
+    experience: number;
     // Attack/health last until the start of next turn.
-    temporary?: boolean;
+    temporary: boolean;
   };
   // Foods that pick their own random targets instead of the player choosing
   // one (e.g. Sushi). Unset means the player picks a pet to feed.
@@ -206,8 +199,14 @@ export type FoodType = {
   // Overrides the standard "apply effect/perk to the targeted pet" behavior
   // for foods that don't fit it (e.g. Pill). Returns a new board and
   // must not mutate the one it's given.
-  applyEffect?: (ctx: FoodApplyContext) => ApiBoard;
+  applyEffect?: (ctx: FoodApplyContext) => Board;
   description: string;
+};
+
+export type BoughtFood = {
+  type: FoodType;
+  multiplier: number;
+  fed: PetInstance[];
 };
 
 export enum DamageType {

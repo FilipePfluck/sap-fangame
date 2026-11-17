@@ -4,165 +4,115 @@ import {
   type PetData,
   type StaticPet,
   type ApiBoard,
+  AbilityContext,
+  BoughtFood,
 } from "@/lib/types";
 import { orderByAttack, pickN } from "@/lib/utils/random";
 import { grantExperience } from "@/lib/game/merge";
-import { MAX_PET_EXPERIENCE } from "@/lib/game/rules";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/game/rules";
 import { Board } from "@/lib/game/board";
-import { getAbility } from "@/lib/pets/ability";
-
-// Whether the player has to pick a pet to feed this food to.
-export function needsTarget(food: FoodType): boolean {
-  return !food.targeting;
-}
-
-function isMaxedExperienceTarget(food: FoodType, pet: PetData): boolean {
-  return "experience" in food.effect && pet.xp >= MAX_PET_EXPERIENCE;
-}
-
-// Why `food` can't be fed right now, or null if it can. Shared by the buy
-// route and the client so the two can't disagree.
-export function feedError(
-  food: FoodType,
-  board: ApiBoard,
-  boardPosition: number | undefined
-): string | null {
-  if (needsTarget(food)) {
-    const target = boardPosition === undefined ? null : board[boardPosition];
-    if (!target) return "Select a pet to feed";
-    if (isMaxedExperienceTarget(food, target)) {
-      return "Pet has reached max experience";
-    }
-    return null;
-  }
-  return board.some((pet) => pet) ? null : "No pets to feed";
-}
-
-// TODO - Give food effects defaults (e.g. attack = 0) instead of handling undefined here
-function applyStandardEffect(
-  food: FoodType,
-  pet: PetData,
-  multiplier = 1
-): PetData {
-  const attackBonus = (food.effect.attack ?? 0) * multiplier;
-  const healthBonus = (food.effect.health ?? 0) * multiplier;
-  const updatedPet: PetData = {
-    ...pet,
-    attack: pet.attack + attackBonus,
-    health: pet.health + healthBonus,
-    perk: food.perk ? { ...food.perk } : pet.perk,
-  };
-  if (food.effect.temporary) {
-    if (attackBonus)
-      updatedPet.tempAttack = (pet.tempAttack ?? 0) + attackBonus;
-    if (healthBonus)
-      updatedPet.tempHealth = (pet.tempHealth ?? 0) + healthBonus;
-  }
-  if ("experience" in food.effect)
-    grantExperience(updatedPet, food.effect.experience ?? 0);
-  return updatedPet;
-}
-
-// Fires each living pet's "food bought" ability once per purchase, however
-// many pets the food feeds (Sushi). Returns the food's attack/health
-// multiplier after those abilities have raised it (Cat).
-function fireFoodBought(
-  food: FoodType,
-  board: ApiBoard,
-  petRegistry: Record<string, StaticPet>,
-  multiplier: number
-): number {
-  const purchase = { food, multiplier };
-  const listeners = board.flatMap((pet) => {
-    if (!pet || pet.health <= 0) return [];
-    const ability = getAbility(petRegistry[pet.type], Trigger.food_bought);
-    return ability ? [{ pet, ability }] : [];
-  });
-  for (const { pet, ability } of orderByAttack(
-    listeners,
-    (job) => job.pet.attack
-  )) {
-    ability.fn({ self: pet, level: pet.level, purchase });
-  }
-  return purchase.multiplier;
-}
-
-// Board positions the food acts on: the chosen one, or a random selection of
-// occupied positions (all of them if there are fewer than asked for).
-function pickTargets(
-  food: FoodType,
-  board: Board,
-  boardPosition: number | undefined
-): number[] {
-  if (!food.targeting)
-    return boardPosition === undefined ? [] : [boardPosition];
-  const occupied = board.pets.flatMap((pet, i) => (pet ? [i] : []));
-  return pickN(occupied, food.targeting.random);
-}
-
-export function triggerFriendAteFood(
-  board: ApiBoard,
-  fedPet: PetData,
-  petRegistry: Record<string, StaticPet>,
-  foodGroup?: FoodType["foodGroup"]
-): void {
-  if (fedPet.health <= 0) return;
-  // TODO - Wrap board in a class with board.friends() / board.friendly() helpers
-  const friends = board.filter(
-    (pet): pet is PetData => pet !== null && pet.health > 0
-  );
-  const listeners = friends.flatMap((pet) => {
-    const ability = getAbility(petRegistry[pet.type], Trigger.friend_ate_food);
-    return ability ? [{ pet, ability }] : [];
-  });
-  for (const { pet, ability } of orderByAttack(
-    listeners,
-    (job) => job.pet.attack
-  )) {
-    ability.fn({
-      self: pet,
-      fedPet,
-      friends,
-      level: pet.level,
-      foodGroup,
-    });
-  }
-}
+import { PetInstance } from "@/lib/game/pet";
 
 // Applies a bought food to the board. Foods with their own `applyEffect`
 // (Pill, ...) handle themselves; everything else gives each targeted pet its
 // attack/health bonus and, if it's a perk, the perk.
 export function applyFoodEffect(
   food: FoodType,
-  board: ApiBoard,
-  boardPosition: number | undefined,
+  board: Board,
+  index: number | undefined,
   petRegistry: Record<string, StaticPet>,
   // The shop item's own multiplier (ShopFood.multiplier).
   multiplier = 1
-): ApiBoard {
-  const newBoard = new Board(board).clone().pets;
-  multiplier = fireFoodBought(food, newBoard, petRegistry, multiplier);
-  if (food.applyEffect) {
-    if (boardPosition === undefined) return newBoard;
+): Board {
+  const bought = {
+    type: food,
+    multiplier,
+    fed: [],
+  } as BoughtFood;
+  // TODO - Update fireTrigger to not mutate the existing ctx directly for consistency
+  fireTrigger(Trigger.food_bought, { team: board, bought: { food: bought } });
+  bought.fed = pickTargets(bought, board, index);
 
-    const fedPet = newBoard[boardPosition];
-    if (fedPet && !food.skipsFriendAteFood) {
-      triggerFriendAteFood(newBoard, fedPet, petRegistry, food.foodGroup);
-    }
-    return food.applyEffect({ board: newBoard, boardPosition, petRegistry });
+  if (!bought.type.skipsFriendAteFood) {
+    fireTrigger(Trigger.friend_ate_food, {
+      team: board,
+      bought: { food: bought },
+    });
   }
 
-  for (const i of pickTargets(food, new Board(newBoard), boardPosition)) {
-    const pet = newBoard[i];
-    if (pet) {
-      if (isMaxedExperienceTarget(food, pet)) continue;
-      const fedPet = applyStandardEffect(food, pet, multiplier);
-      newBoard[i] = fedPet;
-      if (!food.skipsFriendAteFood) {
-        triggerFriendAteFood(newBoard, fedPet, petRegistry, food.foodGroup);
-      }
+  if (bought.type.effect) {
+    for (const fed of bought.fed) {
+      const effect = bought.type.effect;
+      const stats = [
+        effect.attack * bought.multiplier,
+        effect.health * bought.multiplier,
+      ];
+      if (effect.temporary) fed.addTempStats(stats);
+      else fed.addTempStats(stats);
+
+      fed.addXp(bought.type.effect.experience);
     }
   }
 
-  return newBoard;
+  if (bought.type.perk)
+    for (const fed of bought.fed) fed.setPerk(bought.type.perk);
+
+  if (food.applyEffect) board = food.applyEffect({ board, index, petRegistry });
+
+  return board;
 }
+
+// Why `food` can't be fed right now, or null if it can. Shared by the buy
+// route and the client so the two can't disagree.
+export function feedError(
+  food: FoodType,
+  board: Board,
+  index?: number
+): string | null {
+  if (isFoodTargeted(food)) {
+    const target = index == undefined ? null : board.getByIndex(index);
+    if (!target) return "Select a pet to feed";
+    if (isMaxXP(target) && givesXP(food)) return "Pet has reached max experience";
+  }
+  return board.getLiving().length > 0 ? null : "No pets to feed";
+}
+
+export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
+  if (ctx.team == undefined) throw new Error("Board not found");
+  const petReference = ctx.team.getAbilityFor(trigger);
+
+  for (const { pet } of orderByAttack(petReference, (job) =>
+    job.pet.getAttack()
+  )) {
+    const fullCtx = {
+      ...ctx,
+      self: pet,
+      level: pet.getLevel(),
+    } as AbilityContext;
+    pet.getAbilities().get(trigger)?.fn(fullCtx);
+  }
+}
+
+// Board positions the food acts on: the chosen one, or a random selection of
+// occupied positions (all of them if there are fewer than asked for).
+function pickTargets(
+  boughtFood: BoughtFood,
+  board: Board,
+  boardPosition: number | undefined
+): PetInstance[] {
+  if (!boughtFood.type.targeting) {
+    if (boardPosition == undefined) return [];
+    const target = board.getByIndex(boardPosition);
+    return target ? [target] : [];
+  }
+
+  let occupied = board.getLiving();
+  if (givesXP(boughtFood.type))
+    occupied = occupied.filter((p) => p.getLevel() < MAX_PET_LEVEL);
+  return pickN(occupied, boughtFood.type.targeting.random);
+}
+
+export const isFoodTargeted = (food: FoodType) => !food.targeting;
+const isMaxXP = (pet: PetInstance) => pet.getLevel() >= MAX_PET_LEVEL;
+const givesXP = (food: FoodType) =>
+  food.effect?.experience && food.effect.experience > 0;

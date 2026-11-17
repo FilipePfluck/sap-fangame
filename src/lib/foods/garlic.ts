@@ -8,6 +8,5 @@ export const Garlic: FoodType = {
   tier: 3,
   perk: GarlicPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(GarlicPerk),
 };

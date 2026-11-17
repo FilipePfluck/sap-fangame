@@ -5,7 +5,12 @@ export const SaladBowl: FoodType = {
   sprite: "/sap/salad-bowl.webp",
   tier: 3,
   isToken: false,
-  effect: { attack: 1, health: 1 },
+  effect: {
+    attack: 1,
+    health: 1,
+    experience: 0,
+    temporary: false,
+  },
   targeting: { random: 2 },
   description: "Give two random pets +1 attack and +1 health.",
 };

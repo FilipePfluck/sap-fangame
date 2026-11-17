@@ -1,6 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { tryIncrementTriggerCount } from "@/lib/game/pet";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
 const TRIGGER_LIMIT = 2;
@@ -15,18 +14,17 @@ export const Cat: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.food_bought,
     fn: (ctx) => {
-      const { effect } = ctx.purchase.food;
-      if (!effect.attack && !effect.health) return EMPTY_ABILITY_RESPONSE;
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.food_bought, TRIGGER_LIMIT)
-      )
+      if (!ctx.bought || !ctx.bought.food) return EMPTY_ABILITY_RESPONSE;
+      const effect = ctx.bought?.food?.type.effect;
+      if (!(effect?.attack || effect?.health)) return EMPTY_ABILITY_RESPONSE;
+      if (ctx.self.logAndVerifyAbilityLimit(Trigger.food_bought, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
 
-      ctx.purchase.multiplier += ctx.level;
+      ctx.bought.food.multiplier += ctx.level;
 
       return {
         target: [],
-        change: `added x${ctx.level + 1} multiplier to ${ctx.purchase.food.name}`
+        change: `added x${ctx.level + 1} multiplier to ${ctx.bought.food.type.name}`
       };
     },
   }),

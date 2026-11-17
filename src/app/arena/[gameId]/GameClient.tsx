@@ -6,7 +6,7 @@ import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { mergePets, mergeError } from "@/lib/game/merge";
-import { applyFoodEffect, feedError, needsTarget } from "@/lib/game/food";
+import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/game/food";
 import { getPetCost, getFoodCost, getSellValue, ROLL_COST } from "@/lib/game/costs";
 import { createPet } from "@/lib/game/pet";
 import { STARTING_LIVES } from "@/lib/game/rules";
@@ -110,7 +110,7 @@ export default function GameClient({
 
   const selectedFoodDef =
     selectedItem?.kind === "food" ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type] : undefined;
-  const selectedFoodNeedsTarget = !selectedFoodDef || needsTarget(selectedFoodDef);
+  const selectedFoodNeedsTarget = !selectedFoodDef || isFoodTargeted(selectedFoodDef);
 
   function handleSelectShopPet(index: number) {
     setSelectedBoardIndex(null);
@@ -271,7 +271,7 @@ export default function GameClient({
 
     // Random-target foods leave the board alone until the server picks the
     // pets, so the preview never shows the wrong ones.
-    const optimisticBoard = needsTarget(foodDef)
+    const optimisticBoard = isFoodTargeted(foodDef)
       ? applyFoodEffect(foodDef, apiBoard, boardPosition, PET_MAP, shopFood.multiplier)
       : apiBoard;
 
@@ -693,7 +693,7 @@ export default function GameClient({
                       isFrozen={frozenFoods.has(i)}
                       onSelect={() => handleSelectShopFood(i)}
                       onFreeze={() => handleFreezeToggle("food", i)}
-                      onBuy={def && !needsTarget(def) ? () => handleBuyFood(i) : undefined}
+                      onBuy={def && !isFoodTargeted(def) ? () => handleBuyFood(i) : undefined}
                       onContextMenu={(e) => handleContextMenu(e, "food", i)}
                     />;
                   })}

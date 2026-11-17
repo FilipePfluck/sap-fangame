@@ -8,6 +8,5 @@ export const Cake: FoodType = {
   tier: 3,
   perk: CakePerk,
   isToken: false,
-  effect: { },
   description: givePerkDescription(CakePerk),
 };

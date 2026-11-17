@@ -12,16 +12,20 @@ export const Seal: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_ate_food,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
+      const fedPets = ctx.bought?.food?.fed;
+      if (!fedPets) return EMPTY_ABILITY_RESPONSE;
 
-      const friends = ctx.friends.filter(
-        (pet) => pet !== ctx.self && pet.health > 0
-      );
+      if (!fedPets.find(p => p.getId() == ctx.self.getId()))
+        return EMPTY_ABILITY_RESPONSE;
+
+      if (!ctx.team) throw new Error("Team expected");
+      const friends = ctx.team.getOther(ctx.self);
       const targets = pickN(friends, 3);
-      for (const friend of targets) friend.attack += ctx.level;
+      const logTargets = targets.map(p => p.clone());
+      for (const friend of targets) friend.addAttack(ctx.level);
       
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level} attack`,
       }
     },

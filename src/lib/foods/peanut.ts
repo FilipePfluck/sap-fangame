@@ -7,6 +7,5 @@ export const Peanut: FoodType = {
   tier: 5,
   perk: PeanutPerk,
   isToken: true,
-  effect: {},
   description: PeanutPerk.description,
 };

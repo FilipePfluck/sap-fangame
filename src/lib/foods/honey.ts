@@ -8,6 +8,5 @@ export const Honey: FoodType = {
   tier: 1,
   perk: HoneyPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(HoneyPerk),
 };

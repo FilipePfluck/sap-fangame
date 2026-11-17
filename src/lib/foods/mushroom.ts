@@ -8,6 +8,5 @@ export const Mushroom: FoodType = {
   tier: 6,
   perk: MushroomPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(MushroomPerk),
 };
