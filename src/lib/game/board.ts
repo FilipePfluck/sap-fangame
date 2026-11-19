@@ -3,6 +3,7 @@ import { ApiBoard, BuyResponse, PetData, ShopState, StaticPet, Trigger, } from "
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/game/pet";
+import { isTriggerPerk } from "@/lib/game/perk";
 
 export type ResolvedBoardState = {
   id: string;
@@ -81,6 +82,23 @@ export class Board {
     return output;
   }
 
+  // Fetches abilities from both Pets and their Perks that are relevant
+  getAnyAbilityFor(trigger: Trigger): PetReference[] {
+    const output: PetReference[] = [];
+    this.pets.forEach((pet, index) => {
+      if (pet === null) return;
+      if (pet.hasAbility(trigger)) {
+        output.push({ pet, index });
+        return;
+      }
+
+      const perk = pet.getPerk();
+      if (!perk) return;
+      if (isTriggerPerk(perk) && perk.trigger == trigger) output.push({ pet, index });
+  });
+    return output;
+  }
+
   getTriggersFor(trigger: Trigger): PetReference[] {
     const output: PetReference[] = [];
 
@@ -111,6 +129,7 @@ export class Board {
     this.getLiving().findIndex((p) => p?.getId() == id);
   getByIndex = (idx: number) => this.pets[idx];
   ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
+  allAhead = (id: number) => this.getLiving().slice(0, this.getIndexOf(id));
   get = (id: number) => this.getLiving().slice(this.getIndexOf(id))[0];
   behind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1)[0];
   allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);

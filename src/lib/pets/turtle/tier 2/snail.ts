@@ -12,11 +12,15 @@ export const Snail: Readonly<StaticPet> = {
     trigger: Trigger.end_turn,
     fn: (ctx) => {
       if (ctx.lastBattleResult !== "LOSS") return EMPTY_ABILITY_RESPONSE;
-      const targets = ctx.board.slice(0, ctx.selfIndex).filter(p => p != null).slice(-3);
-      targets.forEach(target => target.attack += ctx.level);
+
+      const targets = ctx.team?.allAhead(ctx.self.getId()).slice(-3);
+      if (!targets) return EMPTY_ABILITY_RESPONSE;
+      const logTargets = targets.map(p => p.clone());
+
+      for (const target of targets) target.addAttack(ctx.level);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level} attack`,
       };
     },

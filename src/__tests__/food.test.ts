@@ -44,8 +44,7 @@ describe("applyFoodEffect", () => {
       tempHealth: 3,
     });
 
-    const nextTurn = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const nextTurn = fireStartOfTurn(
       fed,
       EMPTY_SHOP,
       PET_REGISTRY

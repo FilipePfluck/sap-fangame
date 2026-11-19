@@ -76,8 +76,7 @@ describe("Dragon", () => {
     }
     expect(board[1]).toMatchObject({ attack: 5, health: 5 });
 
-    board = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    board = fireStartOfTurn(
       board,
       shop,
       PET_REGISTRY

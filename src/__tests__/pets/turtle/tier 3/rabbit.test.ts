@@ -1,67 +1,61 @@
 import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
 import { staticPet, makeShop, pet, registryWith } from "@/__tests__/helpers";
-import { fireBoardShopAbility } from "@/lib/game/shop-ability";
+import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { ApiBoard, EMPTY_ABILITY_RESPONSE, Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
 import { applyFoodEffect } from "@/lib/game/food";
 import { Apple, Cupcake, Pill } from "@/lib/foods";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { MelonPerk } from "@/lib/perks/melon";
+import { Board } from "@/lib/game/board";
 
 describe("Rabbit", () => {
   it("gives the fed friend health, including when Rabbit eats", () => {
-    const board: ApiBoard = [pet({ type: "Rabbit" }), pet({ type: "Ant" })];
-    const fedAnt = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
-    const fedRabbit = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
+    const board = new Board([pet({ type: "Rabbit" }), pet({ type: "Ant" })]);
+    applyFoodEffect(Apple, board, 1, PET_REGISTRY);
+    applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
-    expect(fedAnt[1]?.health).toBe(3);
-    expect(fedRabbit[0]?.health).toBe(3);
+    expect(board.getByIndex(1)?.getHealth()).toBe(3);
+    expect(board.getByIndex(0)?.getHealth()).toBe(3);
   });
 
   it("triggers at most three times per turn and resets at turn start", () => {
-    let board: ApiBoard = [pet({ type: "Rabbit" }), pet({ type: "Ant" })];
+    let board = new Board([pet({ type: "Rabbit" }), pet({ type: "Ant" })]);
     for (let i = 0; i < 4; i++) {
       board = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
     }
-    expect(board[1]?.health).toBe(8);
-    expect(board[0]?.abilityActivationsThisTurn).toEqual({
-      [Trigger.friend_ate_food]: 3,
-    });
+    expect(board.getByIndex(1)?.getHealth()).toBe(8);
+    expect(
+      board.getByIndex(0)?.getAbilityActivation(Trigger.friend_ate_food)
+    ).toEqual(3);
 
-    const reset = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const reset = fireStartOfTurn(
       board,
       makeShop(),
-      PET_REGISTRY
     ).board;
     const fedAfterReset = applyFoodEffect(Apple, reset, 1, PET_REGISTRY);
-    expect(fedAfterReset[1]?.health).toBe(10);
+    expect(fedAfterReset.getByIndex(1)?.getHealth()).toBe(10);
   });
 
   it("keeps its permanent health bonus when Cupcake expires", () => {
-    const board: ApiBoard = [pet({ type: "Rabbit" }), pet({ type: "Ant" })];
+    const board = new Board([pet({ type: "Rabbit" }), pet({ type: "Ant" })]);
     const fed = applyFoodEffect(Cupcake, board, 1, PET_REGISTRY);
-    const nextTurn = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      fed,
-      makeShop(),
-      PET_REGISTRY
-    ).board;
+    const nextTurn = fireStartOfTurn(fed, makeShop()).board;
 
-    expect(nextTurn[1]).toMatchObject({ attack: 1, health: 2 });
+    expect(nextTurn.getByIndex(1)?.getStats()).toMatchObject([1, 2]);
   });
 
-  it("does not trigger from Pill because its target faints", () => {
-    const board: ApiBoard = [pet({ type: "Rabbit" }), pet(), pet()];
+  it("does not trigger when skipsFriendAteFood = true", () => {
+    const board = new Board([pet({ type: "Rabbit" }), pet(), pet()]);
     const result = applyFoodEffect(Pill, board, 1, PET_REGISTRY);
 
-    expect(result[0]?.health).toBe(1);
-    expect(result[0]?.abilityActivationsThisTurn).toBeUndefined();
-    expect(result[1]).toBeNull();
+    expect(result.getByIndex(0)?.getHealth()).toBe(1);
+    expect(result.getByIndex(0)?.getAbilityActivation(Trigger.friend_ate_food)).toBe(0);
+    expect(result.getByIndex(1)).toBeNull();
 
     const fedFish = applyFoodEffect(Apple, result, 2, PET_REGISTRY);
-    expect(fedFish[2]?.health).toBe(3);
+    expect(fedFish.getByIndex(2)?.getHealth()).toBe(3);
   });
 
   it("does not trigger while it is a pending faint", () => {

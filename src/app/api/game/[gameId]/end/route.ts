@@ -63,8 +63,7 @@ export async function POST(
 
   // End-turn fires before this turn's battle (reacting to the *previous*
   // battle's result), so its buffs help the upcoming fight.
-  const endTurnResult = fireBoardShopAbility(
-    Trigger.end_turn,
+  const endTurnResult = fireEndOfTurn(,
     state.board,
     emptyShop,
     PET_REGISTRY,

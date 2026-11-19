@@ -36,8 +36,7 @@ describe("Penguin", () => {
       pet({ level: 2 }),
       pet({ level: 2 }),
     ]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const { board: result } = fireStartOfTurn(
       board,
       makeShop(),
       PET_REGISTRY
@@ -50,8 +49,7 @@ describe("Penguin", () => {
 
   it("never buffs level 1 friends", () => {
     const board = makeBoard([pet({ type: "Penguin" }), pet({ level: 1 })]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const { board: result } = fireStartOfTurn(
       board,
       makeShop(),
       PET_REGISTRY
@@ -62,8 +60,7 @@ describe("Penguin", () => {
 
   it("never buffs itself", () => {
     const board = makeBoard([pet({ type: "Penguin", level: 2 })]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const { board: result } = fireStartOfTurn(
       board,
       makeShop(),
       PET_REGISTRY

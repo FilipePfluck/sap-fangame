@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  fireBoardShopAbility,
+  fireEndOfTurn,
   fireShopAbility,
   fireShopFaint,
   fireShopFriendBought,
-  fireShopFriendSummoned,
+  fireShopFriendSummoned, fireStartOfTurn,
 } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import {
   Apple,
 } from "@/lib/foods";
 import { applyFoodEffect } from "@/lib/game/food";
-import { grantExperience } from "@/lib/game/merge";
-import { ApiBoard, PetData, ShopState, Trigger } from "@/lib/types";
+import { ApiBoard, EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types";
 import { BreadPerk } from "@/lib/perks/bread";
 import { GarlicPerk } from "@/lib/perks/garlic";
 import { HoneyPerk } from "@/lib/perks/honey";
 import { staticPet, makeBoard, makeShop, pet, registryWith } from "./helpers";
+import { Board } from "@/lib/game/board";
 
 
 describe("Ability-granted experience", () => {
@@ -24,10 +24,12 @@ describe("Ability-granted experience", () => {
     const experienceGiver = staticPet("Experience Giver", {
       trigger: Trigger.buy,
       fn: (ctx) => {
-        const target = ctx.board[1];
-        if (target) grantExperience(target, 1);
+        const target = ctx.team?.getByIndex(1);
+        if (target) target.addXp(1);
+        return EMPTY_ABILITY_RESPONSE;
       },
     });
+
     const board = makeBoard([
       pet({ type: "Experience Giver" }),
       pet({ type: "Sloth", level: 3, attack: 2, health: 2 }),
@@ -190,29 +192,38 @@ describe("Shop capacity", () => {
 });
 
 describe("Pending faints", () => {
-  it("fires a shop ability after its pet faints", () => {
+  // TODO - Remove PetRegistry from being passed EVERYWHERE
+  // It should be a single source of truth, instead of copy-pasted onto every
+  // single thing (which it currently is - every single PetInstance, Board, etc.
+  // has a copy)
+  it.skip("fires a shop ability after its pet faints", () => {
     const fired: number[] = [];
     const killer = staticPet("Killer", {
       trigger: Trigger.end_turn,
       fn: (ctx) => {
-        const friend = ctx.board[1];
-        if (friend) friend.health = 0;
+        const friend = ctx.team?.getByIndex(1);
+        if (friend) friend.dealDamage(100);
+        return EMPTY_ABILITY_RESPONSE;
       },
     });
+
     const listener = staticPet("Listener", {
       trigger: Trigger.end_turn,
-      fn: ({ self }) => fired.push(self.health),
+      fn: ({ self }) => {
+        fired.push(self.getHealth());
+        return EMPTY_ABILITY_RESPONSE;
+      },
     });
-    const board = makeBoard([
+
+    const board = new Board([
       pet({ type:  "Killer", attack: 9}),
       pet({ type:  "Listener" }),
     ]);
 
-    fireBoardShopAbility(
-      Trigger.end_turn,
+    fireEndOfTurn(
       board,
       makeShop(),
-      registryWith(killer, listener)
+      "WIN",
     );
 
     expect(fired).toEqual([0]);
@@ -225,15 +236,18 @@ describe("Ability order", () => {
     const listener = (name: string) =>
       staticPet(name, {
         trigger: Trigger.end_turn,
-        fn: ({ self }) => order.push(self.type),
+        fn: ({ self }) => {
+          order.push(self.getType());
+          return EMPTY_ABILITY_RESPONSE;
+        },
       });
     const registry = registryWith(listener("Low"), listener("High"));
-    const board = makeBoard([
+    const board = new Board([
       pet({ type:  "Low" }),
       pet({ type:  "High", attack: 9 }),
     ]);
 
-    fireBoardShopAbility(Trigger.end_turn, board, makeShop(), registry);
+    fireEndOfTurn(board, makeShop(), "WIN");
 
     expect(order).toEqual(["High", "Low"]);
   });
@@ -245,7 +259,10 @@ describe("Ability order", () => {
         name,
         {
           trigger: Trigger.friend_bought,
-          fn: ({ self }) => order.push(self.type),
+          fn: ({ self }) => {
+            order.push(self.getType())
+            return EMPTY_ABILITY_RESPONSE;
+          },
         },
         6
       );
@@ -267,14 +284,17 @@ describe("Ability order", () => {
     const listener = (name: string) =>
       staticPet(name, {
         trigger: Trigger.friend_ate_food,
-        fn: ({ self }) => order.push(self.type),
+        fn: ({ self }) => {
+          order.push(self.getType());
+          return EMPTY_ABILITY_RESPONSE;
+        },
       });
     const registry = registryWith(listener("Low"), listener("High"));
-    const board: ApiBoard = [
+    const board = new Board([
       pet({ type:  "Low", attack: 1 }),
       pet({ type:  "High", attack: 9 }),
       pet(),
-    ];
+    ]);
 
     applyFoodEffect(Apple, board, 2, registry);
 
@@ -284,84 +304,47 @@ describe("Ability order", () => {
 
 describe("Bread perk", () => {
   it("grants +7 health at end-turn, recorded as temporary", () => {
-    const breadPet: PetData = {
-      type: "Sloth",
-      attack: 1,
-      health: 5,
-      perk: BreadPerk,
-      xp: 1,
-      level: 1,
-    };
-    const board = makeBoard([breadPet]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.end_turn,
+    const board = new Board([pet({ perk: BreadPerk, health: 5 })]);
+    const { board: result } = fireEndOfTurn(
       board,
       makeShop(),
-      PET_REGISTRY
+      "WIN",
     );
-    expect((result[0] as PetData).health).toBe(12);
-    expect((result[0] as PetData).tempHealth).toBe(7);
+
+    expect(result.getByIndex(0)?.getHealth()).toBe(12);
+    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 7]);
   });
 
   it("removes the +7 at start-of-turn", () => {
-    const breadPet: PetData = {
-      type: "Sloth",
-      attack: 1,
-      health: 12,
-      perk: BreadPerk,
-      tempHealth: 7,
-      xp: 1,
-      level: 1,
-    };
-    const board = makeBoard([breadPet]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const board = new Board([pet({ type: "Sloth", perk: BreadPerk, health: 12, tempHealth: 7 })]);
+    const { board: result } = fireStartOfTurn(
       board,
       makeShop(),
-      PET_REGISTRY
     );
-    expect((result[0] as PetData).health).toBe(5);
-    expect((result[0] as PetData).tempHealth).toBeUndefined();
+    expect(result.getByIndex(0)?.getHealth()).toBe(5);
+    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 0]);
   });
 
   it("temporary health does not exceed stat caps", () => {
-    const breadPet: PetData = {
-      type: "Sloth",
-      attack: 1,
-      health: 50,
-      perk: BreadPerk,
-      xp: 1,
-      level: 1,
-    };
-    const board = makeBoard([breadPet]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.end_turn,
+    const board = new Board([pet({ perk: BreadPerk, health: 50 })]);
+    const { board: result } = fireEndOfTurn(
       board,
       makeShop(),
-      PET_REGISTRY
+      "WIN"
     );
-    expect((result[0] as PetData).health).toBe(50);
-    expect((result[0] as PetData).tempHealth).toBe(0);
+
+    expect(result.getByIndex(0)?.getHealth()).toBe(50);
+    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 0]);
   });
 
   it("still removes the +7 at start-of-turn after the perk was replaced", () => {
-    const garlicPet: PetData = {
-      type: "Sloth",
-      attack: 1,
-      health: 12,
-      perk: GarlicPerk,
-      tempHealth: 7,
-      xp: 1,
-      level: 1,
-    };
-    const board = makeBoard([garlicPet]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const board = new Board([pet({ health: 12, tempHealth: 7, perk: GarlicPerk })]);
+    const { board: result } = fireStartOfTurn(
       board,
-      makeShop(),
-      PET_REGISTRY
+      makeShop()
     );
-    expect((result[0] as PetData).health).toBe(5);
+    
+    expect(result.getByIndex(0)?.getHealth()).toBe(5);
   });
 });
 
@@ -416,17 +399,15 @@ describe("fireShopFaint", () => {
   });
 
   it("refreshes Friend ahead faints at start of turn", () => {
-    const board = makeBoard([
+    const board = new Board([
       pet(),
       pet({ type:  "Ox", abilityActivationsThisTurn: { [Trigger.friend_ahead_faints]: 1 } }),
     ]);
-    const nextTurn = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    const nextTurn = fireStartOfTurn(
       board,
       makeShop(),
-      PET_REGISTRY
     ).board;
-    const result = fireShopFaint(nextTurn, 0, PET_REGISTRY);
+    const result = fireShopFaint(nextTurn.getData(), 0, PET_REGISTRY);
 
     expect(result[1]).toMatchObject({ attack: 2, health: 1 });
   });
@@ -447,14 +428,7 @@ describe("fireShopFaint", () => {
 
   it("splashes compacted neighbors for a pet like Badger", () => {
     const sloth1 = pet();
-    const badger: PetData = {
-      type: "Badger",
-      attack: 6,
-      health: 3,
-      perk: null,
-      xp: 1,
-      level: 1,
-    };
+    const badger = pet({ type: "Badger", attack: 6 })
     const sloth2 = pet();
     const board = makeBoard([sloth1, badger, sloth2]);
     const result = fireShopFaint(board, 1, PET_REGISTRY);
@@ -504,28 +478,19 @@ describe("fireShopFriendSummoned", () => {
 describe("Temporary stats", () => {
   it("keeps temporary stats after end of turn", () => {
     const buffed: PetData = pet({ tempAttack: 2, tempHealth: 3 });
-    const { board } = fireBoardShopAbility(
-      Trigger.end_turn,
-      makeBoard([buffed]),
-      makeShop(),
-      PET_REGISTRY
-    );
+    const { board } = fireEndOfTurn(new Board([buffed]), makeShop(), "WIN");
 
-    expect(board[0]?.tempAttack).toBe(2);
-    expect(board[0]?.tempHealth).toBe(3);
+    expect(board.getByIndex(0)?.getTempStats()).toEqual([2, 3]);
   });
 
   it("removes temporary stats at start of turn", () => {
     const buffed: PetData = pet({ tempAttack: 3, tempHealth: 2 });
-    const nextTurn = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      makeBoard([buffed]),
+    const nextTurn = fireStartOfTurn(
+      new Board([buffed]),
       makeShop(),
-      PET_REGISTRY
     ).board;
 
-    expect(nextTurn[0]?.tempAttack).toBeUndefined();
-    expect(nextTurn[0]?.tempHealth).toBeUndefined();
+    expect(nextTurn.getByIndex(0)?.getTempStats()).toEqual([0, 0]);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyFoodEffect } from "@/lib/game/food";
-import { fireBoardShopAbility } from "@/lib/game/shop-ability";
+import { fireBoardShopAbility, fireStartOfTurn } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/chocolate";
@@ -42,11 +42,9 @@ describe("Cat", () => {
       pet({ type: "Ant" }),
       pet({ type: "Cat", abilityActivationsThisTurn: { [Trigger.food_bought]: 2 } }),
     ]);
-    board = fireBoardShopAbility(
-      Trigger.start_of_turn,
+    board = fireStartOfTurn(
       board,
-      EMPTY_SHOP,
-      PET_REGISTRY
+      EMPTY_SHOP
     ).board;
     board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 

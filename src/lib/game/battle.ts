@@ -16,8 +16,9 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { LOG_LEVEL, LOGGING, MAX_ROUNDS } from "@/lib/game/rules";
 import { isTriggerPerk } from "@/lib/game/perk";
 import { Board } from "@/lib/game/board";
+import { sortByAttack } from "@/lib/utils/random";
 
-export type BattleResult = "undefined" | "WIN" | "DRAW" | "LOSS";
+export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
 
 export type BattleSimulationResult = {
   result: BattleResult;
@@ -60,7 +61,7 @@ export class Battle {
   private readonly opponentTeam: Board;
   private readonly petRegistry: Record<string, StaticPet> = PET_REGISTRY;
 
-  result: BattleSimulationResult = { result: "undefined", steps: [] };
+  result: BattleSimulationResult = { result: undefined, steps: [] };
   totalRounds: number = 0;
 
   constructor(
@@ -85,7 +86,7 @@ export class Battle {
 
     this.updateResult();
 
-    while (this.result.result === "undefined") {
+    while (this.result.result == undefined) {
       this.totalRounds++;
       if (LOGGING >= LOG_LEVEL.STANDARD)
         this.logBoard(`> Round ${this.totalRounds}`);
@@ -273,7 +274,8 @@ export class Battle {
   private getContext(locatedPet: LocatedPet) {
     const playerTeam =
       locatedPet.team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
-    const enemyTeam = locatedPet.team == Team.PLAYER ? this.opponentTeam : this.playerTeam;
+    const enemyTeam =
+      locatedPet.team == Team.PLAYER ? this.opponentTeam : this.playerTeam;
     const self = locatedPet.pet;
 
     return {
@@ -315,6 +317,3 @@ export class Battle {
   }
 }
 
-function sortByAttack(a: PetInstance, b: PetInstance) {
-  return a.getAttack() - b.getAttack();
-}

@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Monkey: Readonly<StaticPet> = {
@@ -11,13 +11,13 @@ export const Monkey: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
     fn: (ctx) => {
-      const frontFriend =
-        ctx.board.find((pet) => pet !== null && pet.health > 0) ?? ctx.self;
-      frontFriend.attack += 2 * ctx.level;
-      frontFriend.health += 2 * ctx.level;
+      const frontFriendly = ctx.team?.front()[0];
+      if (!frontFriendly) return EMPTY_ABILITY_RESPONSE;
+      const target = frontFriendly.clone();
+      frontFriendly.addStats([2 * ctx.level, 2 * ctx.level]);
 
       return {
-        target: [frontFriend],
+        target: [target],
         change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
       }
     },

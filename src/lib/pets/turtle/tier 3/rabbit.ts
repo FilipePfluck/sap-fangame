@@ -3,7 +3,7 @@ import {
   createAbilityMap,
 
 } from "@/lib/pets/ability";
-import { tryIncrementTriggerCount } from "@/lib/game/pet";
+import { pickN } from "@/lib/utils/random";
 
 const TRIGGER_LIMIT = 3;
 
@@ -17,18 +17,18 @@ export const Rabbit: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.friend_ate_food,
     fn: (ctx) => {
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_ate_food,
-          TRIGGER_LIMIT
-        )
-      )
-        return EMPTY_ABILITY_RESPONSE;
-      ctx.fedPet.health += ctx.level;
+      if (!ctx.targets) throw new Error("Target not found");
+
+      const timesActivated = ctx.self.getAbilityActivation(Trigger.friend_ate_food);
+      if (timesActivated >= TRIGGER_LIMIT) return EMPTY_ABILITY_RESPONSE;
+
+      const targets = pickN(ctx.targets, TRIGGER_LIMIT - timesActivated);
+      const logTargets = targets.map(p => p.clone());
+      for (const target of targets) target.addHealth(ctx.level);
+      ctx.self.logAbilityActivated(Trigger.friend_ate_food, targets.length);
 
       return {
-        target: [ctx.fedPet],
+        target: logTargets,
         change: `gave +${ctx.level} health`,
       }
     },

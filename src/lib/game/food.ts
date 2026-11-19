@@ -45,7 +45,7 @@ export function applyFoodEffect(
         effect.health * bought.multiplier,
       ];
       if (effect.temporary) fed.addTempStats(stats);
-      else fed.addTempStats(stats);
+      else fed.addStats(stats);
 
       fed.addXp(bought.type.effect.experience);
     }

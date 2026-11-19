@@ -15,14 +15,18 @@ export const Bison: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
     fn: (ctx) => {
-      const firstBisonIndex = ctx.board.findIndex((p) => p?.type === "Bison");
-      if (ctx.selfIndex !== firstBisonIndex) return EMPTY_ABILITY_RESPONSE;
-      const hasLevel3Friend = ctx.board.some(
-        (p, i) => p !== null && i !== ctx.selfIndex && p.level === 3
-      );
+      const firstBison = ctx.team?.getLiving()
+        .filter(p => p.getType() === "Bison")[0];
+
+      if (!firstBison) return EMPTY_ABILITY_RESPONSE
+      if (firstBison.getId() !== ctx.self.getId()) return EMPTY_ABILITY_RESPONSE;
+
+      const hasLevel3Friend = ctx.team
+        ?.getOther(ctx.self)
+        .some((p) => p.getLevel() === 3);
       if (!hasLevel3Friend) return EMPTY_ABILITY_RESPONSE;
-      ctx.self.attack += 2 * ctx.level;
-      ctx.self.health += 2 * ctx.level;
+
+      ctx.self.addStats([2 * ctx.level, 2 * ctx.level]);
 
       return {
         target: [ctx.self],

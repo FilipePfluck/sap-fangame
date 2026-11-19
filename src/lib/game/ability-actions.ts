@@ -42,11 +42,6 @@ export class BattleActions {
   summon(pet: PetData, afterIndex: number, options: SummonOptions = {}): void {
     this.ctx.summonRequests.push({ ...options, pet, afterIndex });
   }
-
-  friendAteFood = (fedPet: PetInstance) =>
-    fireTrigger(Trigger.friend_ate_food, {
-      team: this.ctx.team,
-    });
 }
 
 export class ShopActions {
@@ -62,7 +57,7 @@ export class ShopActions {
   // its attack/health.
   stockShopFood(food: FoodType, options?: StockFoodOptions): void {
     if (!this.ctx.shop) throw new Error("Shop not defined");
-    if (!this.ctx.justStocked) throw new Error("justStocked not defined");
+    this.ctx.justStocked = this.ctx.justStocked ?? new Set<object>();
     stockFood(this.ctx.shop, food, this.ctx.justStocked, options);
   }
 

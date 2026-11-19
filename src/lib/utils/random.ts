@@ -1,3 +1,5 @@
+import { PetInstance } from "@/lib/game/pet";
+
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -42,4 +44,8 @@ export function* byCurrentAttack<T>(
     remaining.splice(remaining.indexOf(next), 1);
     yield next;
   }
+}
+
+export function sortByAttack(a: PetInstance, b: PetInstance) {
+  return a.getAttack() - b.getAttack();
 }

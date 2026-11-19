@@ -86,6 +86,7 @@ export type SummonRequest = SummonOptions & {
 // instantiated from the context.
 export type AbilityContext = {
   self: PetInstance;
+  targets?: PetInstance[];
   team?: Board;
   enemyTeam?: Board;
   // Summons the ability asked for, placed by whatever fired it.

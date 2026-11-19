@@ -158,7 +158,7 @@ export class PetInstance {
     return true;
   }
 
-  addStats(value: [number, number]) {
+  addStats(value: number[]) {
     this.addAttack(value[0]);
     this.addHealth(value[1]);
   }
@@ -311,9 +311,9 @@ export class PetInstance {
     return count >= triggerLimit;
   }
 
-  logAbilityActivated(trigger: Trigger): number {
+  logAbilityActivated(trigger: Trigger, activations = 1): number {
     const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
-    this.data.abilityActivationsThisTurn[trigger] = count + 1;
+    this.data.abilityActivationsThisTurn[trigger] = count + activations;
     return count;
   }
 

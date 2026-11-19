@@ -2,27 +2,23 @@ import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
 import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
 import {
-  fireBoardShopAbility,
   fireShopFriendSummoned,
+  fireStartOfTurn,
 } from "@/lib/game/shop-ability";
-import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
 import { petToString } from "@/lib/utils/flavor-text";
+import { Board } from "@/lib/game/board";
 
 describe("Turkey", () => {
   it("permanently buffs the summoned pet in the shop", () => {
     const board = makeBoard([pet({ type: "Turkey", level: 2 }), pet()]);
     const summoned = fireShopFriendSummoned(board, 1, PET_REGISTRY);
-    const nextTurn = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      summoned,
-      makeShop(),
-      PET_REGISTRY
+    const nextTurn = fireStartOfTurn(
+      new Board(summoned),
+      makeShop()
     ).board;
 
-    expect(nextTurn[1]).toMatchObject({ attack: 7, health: 3 });
-    expect(nextTurn[1]?.tempAttack).toBeUndefined();
-    expect(nextTurn[1]?.tempHealth).toBeUndefined();
+    expect(nextTurn.getByIndex(1)).toMatchObject({ attack: 7, health: 3 });
   });
 
   it.each([

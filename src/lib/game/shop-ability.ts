@@ -9,7 +9,7 @@ import {
   SummonRequest,
   Trigger,
 } from "@/lib/types";
-import { orderByAttack } from "@/lib/utils/random";
+import { orderByAttack, sortByAttack } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
 import { friendSummonedCandidates } from "@/lib/game/friend-summoned";
 import { friendAheadAbility } from "@/lib/game/pet";
@@ -17,6 +17,8 @@ import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { addLevelUpReward } from "@/lib/game/shop";
 import { isTriggerPerk } from "@/lib/game/perk";
+import { Board, PetReference } from "@/lib/game/board";
+import { BattleResult } from "@/lib/game/battle";
 
 // TODO - Order shop abilities through a shared queue manager (supporting dynamic
 // updates) and remove the per-function orderByAttack sorting below.
@@ -142,68 +144,46 @@ export function resolveExperienceLevelUps(
   return result;
 }
 
-// Fires a board-wide trigger ("start-of-turn" / "end-turn") for every pet on
-// the board, rather than a single acted-on pet.
-export function fireBoardShopAbility(
-  trigger: Trigger.start_of_turn | Trigger.end_turn,
-  board: (PetData | null)[],
-  shop: ShopState,
-  petRegistry: Record<string, StaticPet>,
-  lastBattleResult?: "WIN" | "DRAW" | "LOSS"
-): ShopAbilityResult {
-  const currentBoard = [...board];
-  const currentShop = cloneShop(shop);
-  const gold = { delta: 0 };
-  const justStocked = new Set<object>();
-  type Job = {
-    pet: PetData;
-    index: number;
-    perk: Extract<PetData["perk"], { trigger: Trigger }> | null;
-    ability: Extract<
-      Ability,
-      { trigger: Trigger.start_of_turn | Trigger.end_turn }
-    > | null;
+export function fireStartOfTurn(board: Board, shop: ShopState) {
+  shop = cloneShop(shop);
+  const ctx: Partial<AbilityContext> = {
+    team: board,
+    shop,
+    inShop: true,
+    gold: { delta: 0 },
   };
-  const jobs: Job[] = [];
 
-  for (let i = 0; i < currentBoard.length; i++) {
-    const pet = currentBoard[i];
-    if (!pet) continue;
+  board.getLiving().forEach(p => {
+    p.clearTemporaryStats();
+    p.clearAbilityActivation();
+  });
 
-    if (trigger === Trigger.start_of_turn) {
-      clearTempStats(pet);
-      delete pet.abilityActivationsThisTurn;
-    }
+  fireAllTriggers(
+    board.getAnyAbilityFor(Trigger.start_of_turn),
+    Trigger.start_of_turn,
+    ctx
+  );
 
-    const perk =
-      isTriggerPerk(pet.perk) && pet.perk.trigger === trigger ? pet.perk : null;
-    const petAbility = getAbility(petRegistry[pet.type], trigger) ?? null;
-    if (pet.health > 0 && (perk || petAbility)) {
-      jobs.push({ pet, index: i, perk, ability: petAbility });
-    }
-  }
+  return { board, shop, goldDelta: ctx.gold?.delta ?? 0 };
+}
 
-  for (const { pet, index, perk, ability } of orderByAttack(
-    jobs,
-    (job) => job.pet.attack
-  )) {
-    if (perk) triggerEffect(perk, { self: pet });
-    if (ability) {
-      ability.fn(
-        createShopContext(
-          pet,
-          index,
-          currentBoard,
-          currentShop,
-          gold,
-          justStocked,
-          lastBattleResult
-        )
-      );
-    }
-  }
+export function fireEndOfTurn(board: Board, shop: ShopState, lastBattleResult: BattleResult) {
+  shop = cloneShop(shop);
+  const ctx: Partial<AbilityContext> = {
+    team: board,
+    shop,
+    inShop: true,
+    gold: { delta: 0 },
+    lastBattleResult: lastBattleResult,
+  };
 
-  return { board: currentBoard, shop: currentShop, goldDelta: gold.delta };
+  fireAllTriggers(
+    board.getAnyAbilityFor(Trigger.end_turn),
+    Trigger.end_turn,
+    ctx
+  );
+
+  return { board, shop, goldDelta: ctx.gold?.delta ?? 0 };
 }
 
 // Fires the pet at `boardPosition`'s "faint" ability in the shop (used by
@@ -319,6 +299,35 @@ export function fireShopFriendSummoned(
   return newBoard;
 }
 
+export function fireAllTriggers(
+  pets: PetReference[],
+  trigger: Trigger,
+  ctx: Partial<AbilityContext>
+) {
+  while (pets.length > 0) {
+    pets.sort((a, b) => sortByAttack(a.pet, b.pet));
+    const locatedPet = pets.pop();
+    if (locatedPet == undefined) break;
+
+
+    const pet = locatedPet.pet;
+    const fullCtx: AbilityContext = {
+      ...ctx,
+      self: pet,
+      level: pet.getLevel(),
+      faintedIndex: locatedPet.index,
+    };
+    if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(fullCtx);
+
+    const perk = pet.getPerk();
+    if (perk == null) continue;
+    if (!isTriggerPerk(perk)) continue;
+    if (perk.trigger !== trigger) continue;
+
+    triggerEffect(perk, fullCtx);
+  }
+}
+
 export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   if (ctx.team == undefined) throw new Error("Board not found");
   const petReference = ctx.team.getAbilityFor(trigger);
@@ -326,11 +335,12 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   for (const { pet } of orderByAttack(petReference, (job) =>
     job.pet.getAttack()
   )) {
-    const fullCtx = {
+    const fullCtx: AbilityContext = {
       ...ctx,
       self: pet,
       level: pet.getLevel(),
-    } as AbilityContext;
+      targets: ctx.bought?.food?.fed,
+    };
     pet.getAbilities().get(trigger)?.fn(fullCtx);
   }
 }
