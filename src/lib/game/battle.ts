@@ -1,19 +1,12 @@
-import {
-  AbilityContext,
-  AbilityResponse,
-  ApiBoard,
-  BattleStep,
-  PetData,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityContext, AbilityResponse, ApiBoard, BattleStep, PetData, StaticPet, Trigger, } from "@/lib/types";
 import { PetInstance } from "@/lib/game/pet";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { PET_REGISTRY } from "@/lib/pets";
-import { LOG_LEVEL, LOGGING, MAX_ROUNDS } from "@/lib/game/rules";
+import { MAX_ROUNDS } from "@/lib/game/rules";
 import { isTriggerPerk } from "@/lib/game/perk";
-import { Board, PetReference } from "@/lib/game/board";
+import { Board } from "@/lib/game/board";
 import { sortAscending } from "@/lib/utils/random";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
 export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
 
@@ -64,7 +57,7 @@ export class Battle {
   }
 
   private simulate() {
-    if (LOGGING >= LOG_LEVEL.STANDARD) this.logBoard("> Before Battle");
+    logFor(LOG_LEVEL.STANDARD, this.logBoard("> Before Battle"));
     this.recordBattleStep("Battle start");
 
     this.fireForAll(Trigger.start_of_battle);
@@ -75,15 +68,14 @@ export class Battle {
 
     while (this.result.result == undefined) {
       this.totalRounds++;
-      if (LOGGING >= LOG_LEVEL.STANDARD)
-        this.logBoard(`> Round ${this.totalRounds}`);
+      logFor(LOG_LEVEL.STANDARD, this.logBoard(`> Round ${this.totalRounds}`));
 
       const playerFront = this.playerTeam.front()[0];
       const enemyFront = this.opponentTeam.front()[0];
 
       this.fireBothFront(Trigger.before_attack);
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
-      if (LOGGING >= LOG_LEVEL.STANDARD) console.log(description);
+      logFor(LOG_LEVEL.STANDARD, description);
       const { dmgToPlayer, dmgToOpponent } = playerFront.attack(enemyFront);
 
       this.fireBothFront(Trigger.after_attack);
@@ -111,8 +103,6 @@ export class Battle {
     this.playerTeam.removeFainted();
     this.opponentTeam.removeFainted();
 
-    this.fireStoredTriggers(Trigger.faint);
-
     const faintedQueue = [
       ...this.playerTeam
         .getFaintQueue()
@@ -123,7 +113,6 @@ export class Battle {
     ];
 
     this.fireFor(Trigger.faint, faintedQueue);
-
 
     this.playerTeam.clearFaintQueue();
     this.opponentTeam.clearFaintQueue();
@@ -197,11 +186,11 @@ export class Battle {
         .map((ref) => this.getLocatedPet(ref.pet, Team.ENEMY)),
     ];
 
-    if (LOGGING >= LOG_LEVEL.VERBOSE && petsWithTrigger.length > 0) {
-      console.log(
+    if (petsWithTrigger.length > 0)
+      logFor(
+        LOG_LEVEL.VERBOSE,
         `Firing ${Trigger[trigger]} for:\t${petsWithTrigger.map((p) => p.pet.toString()).join(",\t")}`
       );
-    }
 
     this.fireFor(trigger, petsWithTrigger);
     return petsWithTrigger.length == 0;
@@ -228,11 +217,14 @@ export class Battle {
     const ability = pet.getAbilities().get(trigger) as BattleAbility;
     const msg = ability.fn(ctx);
 
-    if (LOGGING >= LOG_LEVEL.VERBOSE) {
-      console.log("-- AbilityResponse");
-      console.log(`Targets: ${msg.target.map((p) => p.toString()).join(", ")}`);
-      console.log(`Change: ${msg.change}\n`);
-    }
+    logFor(
+      LOG_LEVEL.VERBOSE,
+      [
+        "-- AbilityResponse",
+        `Targets: ${msg.target.map((p) => p.toString()).join(", ")}`,
+        `Change: ${msg.change}`,
+      ].join("\n")
+    );
   }
 
   private attemptTigerRetrigger(trigger: Trigger, locatedPet: LocatedPet) {
@@ -295,15 +287,20 @@ export class Battle {
   }
 
   private logBoard(msg?: string) {
-    if (msg) console.log(msg);
-    console.log("-- PLAYER BOARD --");
-    console.log(this.playerTeam.toString());
-    console.log("-- OPPONENT BOARD --");
-    console.log(this.opponentTeam.toString());
-    console.log("\n");
+    const log = [];
+    if (msg) log.push(msg);
+    log.push("-- PLAYER BOARD --");
+    log.push(this.playerTeam.toString());
+    log.push("-- OPPONENT BOARD --");
+    log.push(this.opponentTeam.toString());
+    return log.join("\n");
   }
 
-  private getLocatedPet(pet: PetInstance, team: Team, index?: number): LocatedPet {
+  private getLocatedPet(
+    pet: PetInstance,
+    team: Team,
+    index?: number
+  ): LocatedPet {
     const board = team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
     return {
       pet,
@@ -312,4 +309,3 @@ export class Battle {
     };
   }
 }
-

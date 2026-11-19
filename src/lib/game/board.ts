@@ -1,10 +1,22 @@
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE, } from "@/lib/game/rules";
-import { ApiBoard, BuyResponse, PetData, ShopState, StaticPet, Trigger, } from "@/lib/types";
+import {
+  MAX_PET_EXPERIENCE,
+  MAX_PET_LEVEL,
+  MAX_TEAM_SIZE,
+} from "@/lib/game/rules";
+import {
+  ApiBoard,
+  BuyResponse,
+  PetData,
+  ShopState,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/game/pet";
 import { isTriggerPerk } from "@/lib/game/perk";
 import { sortAscending } from "@/lib/utils/random";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
 export type ResolvedBoardState = {
   id: string;
@@ -49,15 +61,15 @@ export async function getLastBoardState(
 }
 
 export type PetReference = {
-  pet: PetInstance,
-  index: number,
-}
+  pet: PetInstance;
+  index: number;
+};
 
 export type SummonReference = {
-  pet: PetInstance,
-  index: number,
-  sourceAttack: number,
-}
+  pet: PetInstance;
+  index: number;
+  sourceAttack: number;
+};
 
 export class Board {
   private pets: (PetInstance | null)[];
@@ -175,7 +187,10 @@ export class Board {
       if (!ref) break;
       if (!this.openSlot(ref.index)) break;
       this.pets[ref.index] = ref.pet;
-      console.log(`Summoned ${ref.pet.toString()} at index ${ref.index}`);
+      logFor(
+        LOG_LEVEL.STANDARD,
+        `Summoned ${ref.pet.toString()} at index ${ref.index}`
+      );
       ref.pet.logAbilityActivated(Trigger.summoned);
     }
   }

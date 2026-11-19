@@ -1,7 +1,6 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
-import { LOG_LEVEL, LOGGING } from "@/lib/game/rules";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",

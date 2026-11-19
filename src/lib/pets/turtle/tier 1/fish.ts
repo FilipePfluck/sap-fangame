@@ -1,8 +1,6 @@
 import { PetData, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { LOG_LEVEL, LOGGING } from "@/lib/game/rules";
-import { PetInstance } from "@/lib/game/pet";
 
 export const Fish: Readonly<StaticPet> = {
   name: "Fish",

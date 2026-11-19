@@ -20,7 +20,6 @@ export const Hippo: Readonly<StaticPet> = {
         )
       )
         return EMPTY_ABILITY_RESPONSE;
-      console.log(`Ability activated: ${ctx.self.getAbilityActivation(Trigger.knock_out)} times`)
       ctx.self.addStats([3 * ctx.level, 3 * ctx.level]);
 
       return {

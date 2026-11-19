@@ -9,8 +9,9 @@ import {
 import { getAbility, getTriggerCount } from "@/lib/pets/ability";
 import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets";
-import { LOG_LEVEL, LOGGING, MAX_PET_EXPERIENCE } from "@/lib/game/rules";
+import { MAX_PET_EXPERIENCE } from "@/lib/game/rules";
 import { BasePerkType, decayPerk, isDefensivePerk, isOffensivePerk, isPerkUsed, } from "@/lib/game/perk";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
 let nextId = 0;
 
@@ -151,10 +152,10 @@ export class PetInstance {
     const current = this.triggerStack.get(trigger) ?? 0;
     this.triggerStack.set(trigger, current + 1);
 
-    if (LOGGING >= LOG_LEVEL.VERY_VERBOSE)
-      console.log(
-        `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
-      );
+    logFor(
+      LOG_LEVEL.VERY_VERBOSE,
+      `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
+    );
   }
 
   resolveTrigger(trigger: Trigger) {
