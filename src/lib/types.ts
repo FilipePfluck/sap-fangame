@@ -86,14 +86,13 @@ export type SummonRequest = SummonOptions & {
 // instantiated from the context.
 export type AbilityContext = {
   self: PetInstance;
+  selfIndex?: number;
   targets?: PetInstance[];
   team?: Board;
   enemyTeam?: Board;
   // Summons the ability asked for, placed by whatever fired it.
   summonRequests?: SummonRequest[];
   summonedIndex?: number;
-  // Where the fainted friend stood, for "friend faints" abilities.
-  faintedIndex?: number;
   level: number;
   gold?: { delta: number };
   // Items stocked by the abilities firing together, so a batch never evicts
@@ -131,6 +130,7 @@ export enum Trigger {
   friend_faints,
   food_bought,
   transformed,
+  summoned,
 }
 
 export type Ability = {

@@ -1,6 +1,5 @@
 import {
   AbilityData,
-  type BattleAbilityContext,
   DamageType,
   type PetData,
   PetTooltip,
@@ -82,12 +81,19 @@ export class PetInstance {
   }
 
   constructor(
-    data: PetData,
+    data: Partial<PetData>,
     petRegistry?: Record<string, StaticPet>,
     id?: number
   ) {
     this.petRegistry = petRegistry ?? PET_REGISTRY;
     this.data = {
+      attack: 1,
+      health: 1,
+      type: "Sloth",
+      perk: null,
+      xp: 0,
+      level: 1,
+      abilityActivationsThisTurn: {},
       tempAttack: 0,
       tempHealth: 0,
       maxAttack: 50,
@@ -340,18 +346,6 @@ export function getTooltip(pet: StaticPet, level: number): PetTooltip {
     description:
       typeof description === "function" ? description(level) : description,
   };
-}
-
-type FriendAheadTrigger =
-  Trigger.friend_ahead_attacks | Trigger.friend_ahead_faints;
-
-export function friendAheadAbility(
-  pet: PetData | undefined,
-  trigger: FriendAheadTrigger,
-  petRegistry: Record<string, StaticPet>
-): ((ctx: BattleAbilityContext) => void) | null {
-  if (!pet || pet.health <= 0) return null;
-  return getAbility(petRegistry[pet.type], trigger)?.fn ?? null;
 }
 
 // A brand-new level-1 pet, as bought from the shop. `tempHealthBonus` is the

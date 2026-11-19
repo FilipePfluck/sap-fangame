@@ -1,6 +1,6 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Cricket: Readonly<StaticPet> = {
   name: "Cricket",
@@ -12,22 +12,21 @@ export const Cricket: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      new BattleActions(ctx).summon(
-        {
+      if (ctx.selfIndex == undefined) throw new Error("Expected pet index");
+
+      ctx.team?.pushSummonQueue({
+        pet: new PetInstance({
           type: "Zombie Cricket",
           attack: ctx.level,
           health: ctx.level,
-          perk: null,
-          xp: 0,
-          level: 1,
-        },
-        ctx.selfIndex
-      );
+        }),
+        index: ctx.selfIndex,
+        sourceAttack: ctx.self.getAttack(),
+      })
 
       return {
         target: [],
-        // TODO - This can lie - need to check if it can summon somehow
-        change: `summoned a ${ctx.level}/${ctx.level} Zombie Cricket`,
+        change: `queued a ${ctx.level}/${ctx.level} Zombie Cricket summon`,
       };
     },
   }),

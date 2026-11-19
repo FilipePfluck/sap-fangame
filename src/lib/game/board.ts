@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/game/pet";
 import { isTriggerPerk } from "@/lib/game/perk";
+import { sortAscending } from "@/lib/utils/random";
 
 export type ResolvedBoardState = {
   id: string;
@@ -52,10 +53,17 @@ export type PetReference = {
   index: number,
 }
 
+export type SummonReference = {
+  pet: PetInstance,
+  index: number,
+  sourceAttack: number,
+}
+
 export class Board {
   private pets: (PetInstance | null)[];
   private readonly petRegistry = PET_REGISTRY;
   private faintQueue: PetReference[] = [];
+  private summonQueue: SummonReference[] = [];
 
   constructor(
     pets: (PetData | null)[],
@@ -94,8 +102,9 @@ export class Board {
 
       const perk = pet.getPerk();
       if (!perk) return;
-      if (isTriggerPerk(perk) && perk.trigger == trigger) output.push({ pet, index });
-  });
+      if (isTriggerPerk(perk) && perk.trigger == trigger)
+        output.push({ pet, index });
+    });
     return output;
   }
 
@@ -107,7 +116,7 @@ export class Board {
       return this.faintQueue.filter((ref) => ref.pet.hasAbility(trigger));
 
     this.pets
-      .filter((p) => p !== null)
+      .filter((p) => p != null)
       .forEach((pet) => {
         while (pet.getTrigger(trigger) > 0) {
           pet.resolveTrigger(trigger);
@@ -119,14 +128,13 @@ export class Board {
   }
 
   getLiving = () =>
-    this.pets.filter((p) => p !== null).filter((p) => p.getHealth() > 0);
+    this.pets.filter((p) => p != null).filter((p) => p.getHealth() > 0);
   getOther = (pet: PetInstance) =>
-    this.getLiving().filter((p) => pet.getId() !== p.getId());
+    this.getLiving().filter((p) => pet.getId() != p.getId());
   back = (count = 1) => this.getLiving().slice(-count).reverse();
   front = (count = 1) => this.getLiving().slice(0, count);
 
-  getIndexOf = (id: number) =>
-    this.getLiving().findIndex((p) => p?.getId() == id);
+  getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
   getByIndex = (idx: number) => this.pets[idx];
   ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
   allAhead = (id: number) => this.getLiving().slice(0, this.getIndexOf(id));
@@ -135,7 +143,7 @@ export class Board {
   allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
 
   march = () => {
-    this.pets = this.pets.filter((p) => p !== null);
+    this.pets = this.pets.filter((p) => p != null);
     while (this.pets.length > MAX_TEAM_SIZE) this.pets.push(null);
   };
 
@@ -146,7 +154,7 @@ export class Board {
   };
 
   removeFainted() {
-    this.pets.map((pet) => {
+    this.pets = this.pets.map((pet) => {
       if (pet == null) return null;
       if (pet.getHealth() > 0) return pet;
       this.faintQueue.push({ pet, index: this.getIndexOf(pet.getId()) });
@@ -156,6 +164,21 @@ export class Board {
 
   getFaintQueue = () => this.faintQueue;
   clearFaintQueue = () => (this.faintQueue = []);
+  pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
+  resolveSummonQueue() {
+    while (this.summonQueue.length > 0) {
+      this.summonQueue.sort((a, b) =>
+        sortAscending(a.sourceAttack, b.sourceAttack)
+      );
+
+      const ref = this.summonQueue.pop();
+      if (!ref) break;
+      if (!this.openSlot(ref.index)) break;
+      this.pets[ref.index] = ref.pet;
+      console.log(`Summoned ${ref.pet.toString()} at index ${ref.index}`);
+      ref.pet.logAbilityActivated(Trigger.summoned);
+    }
+  }
 
   swap(from: number, to: number) {
     if (this.pets[to] === null) {
@@ -211,18 +234,18 @@ export class Board {
   // Mutates the board and returns if the operation succeeded
   openSlot(target: number): boolean {
     // No-op if slot is open
-    if (this.pets[target] === null) return true;
+    if (this.pets[target] == null) return true;
 
     // Find nearest open slot
     let freePos: number | null = null;
     for (let dist = 1; dist < 5; dist++) {
       const left = target - dist;
       const right = target + dist;
-      if (left >= 0 && this.pets[left] === null) {
+      if (left >= 0 && this.pets[left] == null) {
         freePos = left;
         break;
       }
-      if (right <= 4 && this.pets[right] === null) {
+      if (right <= 4 && this.pets[right] == null) {
         freePos = right;
         break;
       }
@@ -274,12 +297,18 @@ export class Board {
 
   private mergeError(a: PetInstance, b: PetInstance): string | null {
     if (a === null || b === null) return "Pets must exist";
-    if (a.getType() !== b.getType())
+    if (a.getType() != b.getType())
       return "Pets must be the same type to merge";
     if (a.getXp() >= MAX_PET_EXPERIENCE || b.getXp() >= MAX_PET_EXPERIENCE) {
       return "Pet has reached max experience";
     }
     return null;
+  }
+
+  toString() {
+    return this.getData()
+      .map((p) => (p ? new PetInstance(p).toString() : "null"))
+      .join("\t");
   }
 }
 

@@ -1,6 +1,5 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Ant: Readonly<StaticPet> = {
@@ -13,8 +12,8 @@ export const Ant: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     fn: (ctx) => {
-      const friends = ctx.team.getOther(ctx.self);
-      if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;
+      const friends = ctx.team?.getOther(ctx.self);
+      if (!friends || friends.length === 0) return EMPTY_ABILITY_RESPONSE;
       const target = pickRandom(friends);
       target.addAttack(ctx.level);
       target.addHealth(ctx.level);

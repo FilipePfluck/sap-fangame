@@ -1,22 +1,19 @@
 import {
+  AbilityContext,
   AbilityResponse,
   ApiBoard,
-  BattleAbilityContext,
   BattleStep,
   PetData,
   StaticPet,
-  SummonRequest,
   Trigger,
 } from "@/lib/types";
-import { clonePetInstance } from "@/lib/utils/clone";
-import { compactApiBoard } from "@/lib/game/merge";
 import { PetInstance } from "@/lib/game/pet";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { PET_REGISTRY } from "@/lib/pets";
 import { LOG_LEVEL, LOGGING, MAX_ROUNDS } from "@/lib/game/rules";
 import { isTriggerPerk } from "@/lib/game/perk";
-import { Board } from "@/lib/game/board";
-import { sortByAttack } from "@/lib/utils/random";
+import { Board, PetReference } from "@/lib/game/board";
+import { sortAscending } from "@/lib/utils/random";
 
 export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
 
@@ -25,17 +22,7 @@ export type BattleSimulationResult = {
   steps: BattleStep[];
 };
 
-type BattleAbility = { fn: (ctx: BattleAbilityContext) => AbilityResponse };
-
-// A summon request, plus the teams of the pet that asked for it.
-type QueuedSummon = SummonRequest & {
-  team: ApiBoard;
-  enemyTeam: ApiBoard;
-};
-
-function compactTeam(team: (PetData | null)[]): PetData[] {
-  return compactApiBoard(team).map(clonePetInstance);
-}
+type BattleAbility = { fn: (ctx: AbilityContext) => AbilityResponse };
 
 export function simulateBattle(
   playerTeam: (PetData | null)[],
@@ -126,8 +113,25 @@ export class Battle {
 
     this.fireStoredTriggers(Trigger.faint);
 
+    const faintedQueue = [
+      ...this.playerTeam
+        .getFaintQueue()
+        .map((r) => this.getLocatedPet(r.pet, Team.PLAYER, r.index)),
+      ...this.opponentTeam
+        .getFaintQueue()
+        .map((r) => this.getLocatedPet(r.pet, Team.ENEMY, r.index)),
+    ];
+
+    this.fireFor(Trigger.faint, faintedQueue);
+
+
     this.playerTeam.clearFaintQueue();
     this.opponentTeam.clearFaintQueue();
+
+    this.playerTeam.resolveSummonQueue();
+    this.opponentTeam.resolveSummonQueue();
+
+    this.fireStoredTriggers(Trigger.summoned);
   }
 
   private fireBothFront(trigger: Trigger) {
@@ -145,7 +149,7 @@ export class Battle {
 
   private fireFor(trigger: Trigger, pets: LocatedPet[]) {
     while (pets.length > 0) {
-      pets.sort((a, b) => sortByAttack(a.pet, b.pet));
+      pets.sort((a, b) => sortAscending(a.pet.getAttack(), b.pet.getAttack()));
       const locatedPet = pets.pop();
       if (locatedPet == undefined) break;
       this.fireAt(trigger, locatedPet);
@@ -287,31 +291,23 @@ export class Battle {
       summonRequests: [],
       hurtPets: [],
       petRegistry: this.petRegistry,
-    } as BattleAbilityContext;
+    } as AbilityContext;
   }
 
   private logBoard(msg?: string) {
-    const playerBoardOutput = this.playerTeam
-      .getData()
-      .map((p) => (p ? new PetInstance(p).toString() : "null"))
-      .join("\t");
-    const opponentBoardOutput = this.opponentTeam
-      .getData()
-      .map((p) => (p ? new PetInstance(p).toString() : "null"))
-      .join("\t");
     if (msg) console.log(msg);
     console.log("-- PLAYER BOARD --");
-    console.log(playerBoardOutput);
+    console.log(this.playerTeam.toString());
     console.log("-- OPPONENT BOARD --");
-    console.log(opponentBoardOutput);
+    console.log(this.opponentTeam.toString());
     console.log("\n");
   }
 
-  private getLocatedPet(pet: PetInstance, team: Team): LocatedPet {
+  private getLocatedPet(pet: PetInstance, team: Team, index?: number): LocatedPet {
     const board = team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
     return {
       pet,
-      index: board.getIndexOf(pet.getId()),
+      index: index ?? board.getIndexOf(pet.getId()),
       team,
     };
   }

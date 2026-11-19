@@ -1,18 +1,15 @@
 import {
   Ability,
   AbilityContext,
-  BattleAbilityContext,
   PetData,
-  ShopAbilityContext,
   ShopState,
   StaticPet,
   SummonRequest,
   Trigger,
 } from "@/lib/types";
-import { orderByAttack, sortByAttack } from "@/lib/utils/random";
+import { orderByAttack, sortAscending } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
 import { friendSummonedCandidates } from "@/lib/game/friend-summoned";
-import { friendAheadAbility } from "@/lib/game/pet";
 import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { addLevelUpReward } from "@/lib/game/shop";
@@ -59,13 +56,6 @@ function createShopContext(
     lastBattleResult,
     boughtPet,
   };
-}
-
-function clearTempStats(pet: PetData): void {
-  if (pet.tempAttack) pet.attack -= pet.tempAttack;
-  if (pet.tempHealth) pet.health -= pet.tempHealth;
-  delete pet.tempAttack;
-  delete pet.tempHealth;
 }
 
 export function fireShopAbility(
@@ -305,7 +295,7 @@ export function fireAllTriggers(
   ctx: Partial<AbilityContext>
 ) {
   while (pets.length > 0) {
-    pets.sort((a, b) => sortByAttack(a.pet, b.pet));
+    pets.sort((a, b) => sortAscending(a.pet.getAttack(), b.pet.getAttack()));
     const locatedPet = pets.pop();
     if (locatedPet == undefined) break;
 

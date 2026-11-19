@@ -46,6 +46,4 @@ export function* byCurrentAttack<T>(
   }
 }
 
-export function sortByAttack(a: PetInstance, b: PetInstance) {
-  return a.getAttack() - b.getAttack();
-}
+export const sortAscending = (a: number, b: number) => a - b;
