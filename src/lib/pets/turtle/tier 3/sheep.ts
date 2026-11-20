@@ -21,7 +21,7 @@ export const Sheep: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+      if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
       const ram: Partial<PetData> = {
         type: "Ram",
         attack: 2 * ctx.level,
@@ -32,8 +32,8 @@ export const Sheep: Readonly<StaticPet> = {
       for (let i = 0; i < 2; i++)
         ctx.team.pushSummonQueue({
           pet: new PetInstance(ram),
-          sourceAttack: ctx.self.getAttack(),
-          index: ctx.selfIndex,
+          sourceAttack: ctx.source.getAttack(),
+          index: ctx.sourceIndex,
         })
 
       return {

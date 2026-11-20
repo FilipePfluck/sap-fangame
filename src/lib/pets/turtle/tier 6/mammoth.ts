@@ -14,7 +14,7 @@ export const Mammoth: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      const targets = ctx.team.getOther(ctx.self);
+      const targets = ctx.team.getOther(ctx.source);
       const logTargets = targets.map(p => p.clone());
       for (const friend of targets) friend.addStats([ 2 * ctx.level, 2 * ctx.level ]);
 

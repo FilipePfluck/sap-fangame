@@ -125,8 +125,8 @@ describe("resolveLevelUp", () => {
     const shop = { ...EMPTY_SHOP };
 
     const ctx: AbilityContext = {
-      self: ant,
-      selfIndex: 0,
+      source: ant,
+      sourceIndex: 0,
       level: ant.getLevel(),
       team: board,
       shop,
@@ -142,8 +142,8 @@ describe("resolveLevelUp", () => {
     const shop = { ...EMPTY_SHOP };
 
     const ctx: AbilityContext = {
-      self: ant,
-      selfIndex: 0,
+      source: ant,
+      sourceIndex: 0,
       level: ant.getLevel(),
       team: board,
       shop,

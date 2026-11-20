@@ -61,7 +61,7 @@ function createShopContext(
 }
 
 export function fireShopAbility(
-  trigger: Trigger.sell | Trigger.buy | Trigger.level_up,
+  trigger: Trigger.sell | Trigger.pet_buy | Trigger.level_up,
   pet: PetData,
   petIndex: number,
   board: (PetData | null)[],
@@ -293,7 +293,7 @@ export function fireAllTriggers(
     const pet = locatedPet.pet;
     const fullCtx: AbilityContext = {
       ...ctx,
-      self: pet,
+      source: pet,
       level: pet.getLevel(),
     };
     if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(fullCtx);
@@ -314,7 +314,7 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   for (const { pet } of orderByAttack(petReference, (job) =>
     job.pet.getAttack()
   )) {
-    ctx.self = pet;
+    ctx.source = pet;
     ctx.level = pet.getLevel();
     ctx.targets = ctx.bought?.food?.fed
     pet.getAbilities().get(trigger)?.fn(ctx as AbilityContext);

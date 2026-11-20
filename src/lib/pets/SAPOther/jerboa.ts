@@ -17,7 +17,7 @@ export const Jerboa: Readonly<StaticPet> = {
       if (ctx.foodGroup !== "apple") return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(
-          ctx.self,
+          ctx.source,
           Trigger.ate_food,
           TRIGGER_LIMIT
         )
@@ -25,7 +25,7 @@ export const Jerboa: Readonly<StaticPet> = {
 
       const targets = [];
       for (const friend of ctx.friends) {
-        if (friend === ctx.self) continue;
+        if (friend === ctx.source) continue;
         friend.attack += ctx.level;
         friend.health += ctx.level;
         targets.push(friend);

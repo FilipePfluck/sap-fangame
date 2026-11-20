@@ -19,7 +19,7 @@ export const Alpaca: Readonly<StaticPet> = {
       const summoned = ctx.team.getByIndex(ctx.summonedIndex);
       if (summoned == null) return EMPTY_ABILITY_RESPONSE
       if (summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
-      if (ctx.self.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
 
       grantExperience(

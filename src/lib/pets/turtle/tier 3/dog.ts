@@ -12,10 +12,10 @@ export const Dog: Readonly<StaticPet> = {
     trigger: Trigger.friend_summoned,
     source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      ctx.self.addTempStats([2 * ctx.level, ctx.level]);
+      ctx.source.addTempStats([2 * ctx.level, ctx.level]);
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: `gained +${ctx.level * 2}/${ctx.level} temporary stats`,
       };
     },

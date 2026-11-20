@@ -12,7 +12,7 @@ describe("Pig", () => {
       const board = new Board([pet({ type: "Pig", level })]);
       const pig = board.getByIndex(0) as PetInstance;
       const ctx: AbilityContext = {
-        self: pig,
+        source: pig,
         level: pig.getLevel(),
         team: board,
       };

@@ -23,7 +23,7 @@ describe("Beaver", () => {
       ]);
       const beaver = board.getByIndex(0) as PetInstance;
       const ctx: Partial<AbilityContext> = {
-        self: beaver,
+        source: beaver,
         team: board,
       };
 
@@ -45,7 +45,7 @@ describe("Beaver", () => {
     const board = new Board([pet({ type: "Beaver" }), pet()]);
     const beaver = board.getByIndex(0) as PetInstance;
     const ctx: Partial<AbilityContext> = {
-      self: beaver,
+      source: beaver,
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
@@ -58,7 +58,7 @@ describe("Beaver", () => {
     const beaver = board.getByIndex(0) as PetInstance;
     const initialBeaver = beaver.clone();
     const ctx: Partial<AbilityContext> = {
-      self: beaver,
+      source: beaver,
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);

@@ -15,7 +15,7 @@ export const Leopard: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined")
-      const damage = Math.floor(ctx.self.getAttack() * 0.5);
+      const damage = Math.floor(ctx.source.getAttack() * 0.5);
       const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);
       const output = targets.map((p) => p.clone());
       for (const target of targets)

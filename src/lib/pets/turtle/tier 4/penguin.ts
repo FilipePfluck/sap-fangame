@@ -15,7 +15,7 @@ export const Penguin: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to exist");
       const validTargets = ctx.team
-        .getOther(ctx.self)
+        .getOther(ctx.source)
         .filter((p) => p.getLevel() > 1);
       const targets = pickN(validTargets, 2);
       const logTargets = targets.map((p) => p.clone());

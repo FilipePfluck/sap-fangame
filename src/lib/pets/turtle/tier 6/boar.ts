@@ -12,10 +12,10 @@ export const Boar: Readonly<StaticPet> = {
     trigger: Trigger.before_attack,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      ctx.self.addStats([4 * ctx.level, 2 * ctx.level]);
+      ctx.source.addStats([4 * ctx.level, 2 * ctx.level]);
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: `gained +${ctx.level * 4}/${ctx.level * 2}`,
       };
     },

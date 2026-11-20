@@ -14,7 +14,7 @@ export const Snail: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.lastBattleResult !== "LOSS") return EMPTY_ABILITY_RESPONSE;
 
-      const targets = ctx.team?.allAhead(ctx.self.getId()).slice(-3);
+      const targets = ctx.team?.allAhead(ctx.source.getId()).slice(-3);
       if (!targets) return EMPTY_ABILITY_RESPONSE;
       const logTargets = targets.map((p) => p.clone());
 

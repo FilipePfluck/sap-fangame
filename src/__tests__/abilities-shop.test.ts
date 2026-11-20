@@ -25,7 +25,7 @@ describe("Ability-granted experience", () => {
   // TODO - Make PetRegistry global and able to have additional pets added onto it / reset to baseline
   it("grants stats without exceeding the XP cap", () => {
     staticPet("Experience Giver", {
-      trigger: Trigger.buy,
+      trigger: Trigger.pet_buy,
       fn: (ctx) => {
         const target = ctx.team?.getByIndex(1);
         if (target) target.addXp(1);
@@ -39,8 +39,8 @@ describe("Ability-granted experience", () => {
     ]);
     const xpGiver = board.getByIndex(0) as PetInstance;
 
-    fireTrigger(Trigger.buy, {
-      self: xpGiver,
+    fireTrigger(Trigger.pet_buy, {
+      source: xpGiver,
       level: xpGiver.getLevel(),
       team: board,
     });
@@ -69,7 +69,7 @@ describe("Shop capacity", () => {
     };
 
     fireTrigger(Trigger.sell, {
-      self: pigeon,
+      source: pigeon,
       team: board,
       level: pigeon.getLevel(),
       shop,
@@ -133,7 +133,7 @@ describe("Shop capacity", () => {
     };
 
     fireTrigger(Trigger.sell, {
-      self: pigeon,
+      source: pigeon,
       team: board,
       level: pigeon.getLevel(),
       shop,
@@ -158,7 +158,7 @@ describe("Shop capacity", () => {
     };
 
     fireTrigger(Trigger.sell, {
-      self: pigeon,
+      source: pigeon,
       team: board,
       level: pigeon.getLevel(),
       shop,
@@ -182,7 +182,7 @@ describe("Shop capacity", () => {
     };
 
     fireTrigger(Trigger.sell, {
-      self: pigeon,
+      source: pigeon,
       level: pigeon.getLevel(),
       team: board,
       shop,
@@ -214,8 +214,8 @@ describe("Pending faints", () => {
 
     const listener = staticPet("Listener", {
       trigger: Trigger.end_turn,
-      fn: ({ self }) => {
-        fired.push(self.getHealth());
+      fn: ({ source }) => {
+        fired.push(source.getHealth());
         return EMPTY_ABILITY_RESPONSE;
       },
     });
@@ -241,8 +241,8 @@ describe("Ability order", () => {
     const listener = (name: string) =>
       staticPet(name, {
         trigger: Trigger.end_turn,
-        fn: ({ self }) => {
-          order.push(self.getType());
+        fn: ({ source }) => {
+          order.push(source.getType());
           return EMPTY_ABILITY_RESPONSE;
         },
       });
@@ -264,8 +264,8 @@ describe("Ability order", () => {
         name,
         {
           trigger: Trigger.friend_bought,
-          fn: ({ self }) => {
-            order.push(self.getType())
+          fn: ({ source }) => {
+            order.push(source.getType())
             return EMPTY_ABILITY_RESPONSE;
           },
         },
@@ -289,8 +289,8 @@ describe("Ability order", () => {
     const listener = (name: string) =>
       staticPet(name, {
         trigger: Trigger.ate_food,
-        fn: ({ self }) => {
-          order.push(self.getType());
+        fn: ({ source }) => {
+          order.push(source.getType());
           return EMPTY_ABILITY_RESPONSE;
         },
       });

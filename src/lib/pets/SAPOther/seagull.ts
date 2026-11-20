@@ -14,11 +14,11 @@ export const Seagull: Readonly<StaticPet> = {
       if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
 
       const summoned = ctx.team.getByIndex(ctx.summonedIndex);
-      const perk = ctx.self.getPerk();
+      const perk = ctx.source.getPerk();
       if (summoned == null) return EMPTY_ABILITY_RESPONSE;
       if (!perk || summoned.getPerk()?.name === perk.name)
         return EMPTY_ABILITY_RESPONSE;
-      if (ctx.self.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
 
       summoned.setPerk(perk);

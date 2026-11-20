@@ -16,7 +16,7 @@ export const Whale: Readonly<StaticPet> = {
       trigger: Trigger.start_of_battle,
       source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
       fn: (ctx) => {
-        const selfIndex = ctx.team.indexOf(ctx.self);
+        const selfIndex = ctx.team.indexOf(ctx.source);
         const friend = ctx.team
           .slice(0, selfIndex)
           .findLast((pet) => pet && pet.health > 0);
@@ -25,8 +25,8 @@ export const Whale: Readonly<StaticPet> = {
         ctx.team.splice(ctx.team.indexOf(friend), 1);
         // Stored at the level Whale has now: that is the level the friend
         // comes back at, even if Whale levels up before it faints.
-        ctx.self.swallowedPets = [
-          ...(ctx.self.swallowedPets ?? []),
+        ctx.source.swallowedPets = [
+          ...(ctx.source.swallowedPets ?? []),
           {
             type: friend.type,
             attack: friend.attack,
@@ -38,8 +38,8 @@ export const Whale: Readonly<StaticPet> = {
         ];
 
         return {
-          target: ctx.self.swallowedPets,
-          change: `swallowed ${ctx.self.swallowedPets.map((p) => new PetInstance(p).toString()).join(", ")}`,
+          target: ctx.source.swallowedPets,
+          change: `swallowed ${ctx.source.swallowedPets.map((p) => new PetInstance(p).toString()).join(", ")}`,
         };
       },
     },
@@ -47,11 +47,11 @@ export const Whale: Readonly<StaticPet> = {
       trigger: Trigger.faint,
       source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
       fn: (ctx) => {
-        const [released, ...remaining] = ctx.self.swallowedPets ?? [];
+        const [released, ...remaining] = ctx.source.swallowedPets ?? [];
         if (!released) return EMPTY_ABILITY_RESPONSE;
 
-        ctx.self.swallowedPets = remaining;
-        new BattleActions(ctx).summon(released, ctx.selfIndex);
+        ctx.source.swallowedPets = remaining;
+        new BattleActions(ctx).summon(released, ctx.sourceIndex);
 
         return {
           target: [],

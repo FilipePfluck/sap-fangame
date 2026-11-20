@@ -407,7 +407,7 @@ export function transformPet(
     pet.xp = getMinimumXpFor(pet.level);
   }
   getAbility(into, Trigger.transformed)?.fn({
-    self: pet,
+    source: pet,
     friends,
     level: pet.level,
   });

@@ -18,18 +18,18 @@ export const Ox: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
-        ctx.self.logAndVerifyAbilityLimit(
+        ctx.source.logAndVerifyAbilityLimit(
           Trigger.friend_ahead_faints,
           TRIGGER_LIMIT
         )
       )
         return EMPTY_ABILITY_RESPONSE;
 
-      ctx.self.addAttack(1);
-      ctx.self.setPerk(MelonPerk);
+      ctx.source.addAttack(1);
+      ctx.source.setPerk(MelonPerk);
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: `gained +1 attack and Melon`,
       };
     },

@@ -19,10 +19,10 @@ export const Dodo: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      const friend = ctx.team.ahead(ctx.self.getId());
+      const friend = ctx.team.ahead(ctx.source.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
-      const change = Math.floor(ctx.self.getAttack() * 0.5 * ctx.level);
+      const change = Math.floor(ctx.source.getAttack() * 0.5 * ctx.level);
       friend.addAttack(change);
 
       return {

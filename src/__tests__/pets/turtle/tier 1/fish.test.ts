@@ -15,7 +15,7 @@ describe("Fish", () => {
       const board = new Board([pet({ type: "Fish", level }), pet(), pet()]);
       const fish = board.getByIndex(0) as PetInstance;
       const ctx: AbilityContext = {
-        self: fish,
+        source: fish,
         level: fish.getLevel(),
         team: board,
       }
@@ -32,7 +32,7 @@ describe("Fish", () => {
     const fish = board.getByIndex(0) as PetInstance;
     const initialFish = fish.clone();
     const ctx: AbilityContext = {
-      self: fish,
+      source: fish,
       level: fish.getLevel(),
       team: board,
     };

@@ -78,8 +78,8 @@ export async function POST(
   if (pet == null) throw new Error("Pet not found");
   
   const ctx: AbilityContext = {
-    self: pet,
-    selfIndex: to,
+    source: pet,
+    sourceIndex: to,
     level: pet.getLevel(),
     team: board,
     shop: currentShop,

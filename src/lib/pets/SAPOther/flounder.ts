@@ -19,18 +19,18 @@ export const Flounder: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
-      const eaten = incrementTriggerCount(ctx.self, Trigger.ate_food);
+      if (ctx.source !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
+      const eaten = incrementTriggerCount(ctx.source, Trigger.ate_food);
       if (eaten < FOODS_TO_TRANSFORM) return EMPTY_ABILITY_RESPONSE;
       transformPet(
-        ctx.self,
+        ctx.source,
         AdultFlounder,
         ctx.friends,
         new Map([[TransformPreserve.experience, false]])
       );
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: 'transformed into Adult Flounder'
       }
     },

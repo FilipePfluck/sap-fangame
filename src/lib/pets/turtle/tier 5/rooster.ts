@@ -21,8 +21,8 @@ export const Rooster: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      if (ctx.selfIndex == undefined) throw new Error("Expected index to be defined");
-      const attack = Math.floor(ctx.self.getAttack() * 0.5);
+      if (ctx.sourceIndex == undefined) throw new Error("Expected index to be defined");
+      const attack = Math.floor(ctx.source.getAttack() * 0.5);
       if (attack == 0) return EMPTY_ABILITY_RESPONSE;
       const summon = {
         type: "Chick",
@@ -34,8 +34,8 @@ export const Rooster: Readonly<StaticPet> = {
         const pet = new PetInstance(summon);
         ctx.team.pushSummonQueue({
           pet,
-          sourceAttack: ctx.self.getAttack(),
-          index: ctx.selfIndex,
+          sourceAttack: ctx.source.getAttack(),
+          index: ctx.sourceIndex,
         });
       }
 

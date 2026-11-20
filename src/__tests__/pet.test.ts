@@ -24,7 +24,7 @@ import {
 describe("pet ability data", () => {
   it("stores multiple abilities by trigger", () => {
     const buyAbility: Ability = {
-      trigger: Trigger.buy,
+      trigger: Trigger.pet_buy,
       fn: () => {},
     };
     const faintAbility: Ability = {
@@ -34,7 +34,7 @@ describe("pet ability data", () => {
 
     const abilities = createAbilityMap(buyAbility, faintAbility);
 
-    expect(abilities.get(Trigger.buy)).toBe(buyAbility);
+    expect(abilities.get(Trigger.pet_buy)).toBe(buyAbility);
     expect(abilities.get(Trigger.faint)).toBe(faintAbility);
   });
 
@@ -47,7 +47,7 @@ describe("pet ability data", () => {
       baseHealth: 1,
       isToken: false,
       abilities: createAbilityMap({
-        trigger: Trigger.buy,
+        trigger: Trigger.pet_buy,
         fn: () => {},
       }),
       description: (level) => `Ability at level ${level}.`,
@@ -57,7 +57,7 @@ describe("pet ability data", () => {
 
     expect(data).toMatchObject({
       name: "Test Pet",
-      abilities: [{ trigger: Trigger.buy }],
+      abilities: [{ trigger: Trigger.pet_buy }],
       description: "Ability at level 2.",
     });
     expect(JSON.parse(JSON.stringify(data))).toEqual(data);

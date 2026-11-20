@@ -19,7 +19,7 @@ export const Ant: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const friends = ctx.team?.getOther(ctx.self);
+      const friends = ctx.team?.getOther(ctx.source);
       if (!friends || friends.length === 0) return EMPTY_ABILITY_RESPONSE;
       const target = pickRandom(friends);
       target.addAttack(ctx.level);

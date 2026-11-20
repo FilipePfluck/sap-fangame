@@ -275,8 +275,8 @@ export class Battle {
     const self = locatedPet.pet;
 
     return {
-      self,
-      selfIndex: locatedPet.index,
+      source: self,
+      sourceIndex: locatedPet.index,
       team: playerTeam,
       enemyTeam,
       level: self?.getLevel(),

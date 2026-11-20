@@ -17,7 +17,7 @@ export const Fish: Readonly<StaticPet> = {
     // lvl2 fish levels up → ctx.level=2 → +2/+2 to 2 friends
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      const friends = ctx.team.getOther(ctx.self);
+      const friends = ctx.team.getOther(ctx.source);
       const targets = pickN(friends, 2);
       const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addStats([ctx.level, ctx.level]);

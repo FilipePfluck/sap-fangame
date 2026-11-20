@@ -13,8 +13,8 @@ export const Flamingo: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("No team found");
-      if (ctx.selfIndex == undefined) throw new Error("Index not defined for fainting pet");
-      const targets = ctx.team.allBehind(ctx.selfIndex).slice(0, 2);
+      if (ctx.sourceIndex == undefined) throw new Error("Index not defined for fainting pet");
+      const targets = ctx.team.allBehind(ctx.sourceIndex).slice(0, 2);
       for (const friend of targets) friend.addStats([ctx.level, ctx.level]);
 
       return {

@@ -16,7 +16,7 @@ export const Deer: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+      if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
 
       const summonData: Partial<PetData> = {
         type: Bus.name,
@@ -27,8 +27,8 @@ export const Deer: Readonly<StaticPet> = {
 
       ctx.team.pushSummonQueue({
         pet: new PetInstance(summonData),
-        index: ctx.selfIndex,
-        sourceAttack: ctx.self.getAttack(),
+        index: ctx.sourceIndex,
+        sourceAttack: ctx.source.getAttack(),
       })
 
       return {

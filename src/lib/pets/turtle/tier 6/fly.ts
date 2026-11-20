@@ -18,7 +18,7 @@ export const Fly: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
-        ctx.self.logAndVerifyAbilityLimit(Trigger.friend_faints, TRIGGER_LIMIT)
+        ctx.source.logAndVerifyAbilityLimit(Trigger.friend_faints, TRIGGER_LIMIT)
       )
         return EMPTY_ABILITY_RESPONSE;
 
@@ -28,7 +28,7 @@ export const Fly: Readonly<StaticPet> = {
 
       new BattleActions(ctx).summon(
         zombieFly,
-        ctx.faintedIndex ?? ctx.selfIndex
+        ctx.faintedIndex ?? ctx.sourceIndex
       );
 
       return {

@@ -12,13 +12,13 @@ export const Cat: Readonly<StaticPet> = {
   baseHealth: 5,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.food_bought,
+    trigger: Trigger.food_buy,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (!ctx.bought || !ctx.bought.food) return EMPTY_ABILITY_RESPONSE;
       const effect = ctx.bought?.food?.type.effect;
       if (!(effect?.attack || effect?.health)) return EMPTY_ABILITY_RESPONSE;
-      if (ctx.self.logAndVerifyAbilityLimit(Trigger.food_bought, TRIGGER_LIMIT))
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.food_buy, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
 
       ctx.bought.food.multiplier += ctx.level;

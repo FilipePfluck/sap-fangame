@@ -13,14 +13,14 @@ export const Gorilla: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      if (ctx.self.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level))
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
       // TODO - Gain the perk through a "gain perk" action that fires
       // friend-ate-food triggers (e.g. Rabbit), instead of setting it directly.
-      ctx.self.setPerk(CoconutPerk);
+      ctx.source.setPerk(CoconutPerk);
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: "gained Coconut",
       };
     },

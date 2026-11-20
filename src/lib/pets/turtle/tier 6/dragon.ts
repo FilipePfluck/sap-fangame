@@ -15,20 +15,20 @@ export const Dragon: Readonly<StaticPet> = {
   baseHealth: 8,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.buy,
+    trigger: Trigger.pet_buy,
     source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.boughtPet?.tier !== 1) return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(
-          ctx.self,
+          ctx.source,
           Trigger.friend_bought,
           TRIGGER_LIMIT
         )
       )
         return EMPTY_ABILITY_RESPONSE;
 
-      const targets = ctx.board.slice(ctx.selfIndex).filter((p) => p !== null);
+      const targets = ctx.board.slice(ctx.sourceIndex).filter((p) => p !== null);
       for (const target of targets) {
         target.attack += ctx.level;
         target.health += ctx.level;

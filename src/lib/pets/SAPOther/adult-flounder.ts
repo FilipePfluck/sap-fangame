@@ -16,7 +16,7 @@ export const AdultFlounder: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.transformed,
     fn: (ctx) => {
-      const friends = new Board(ctx.friends.filter((pet) => pet !== ctx.self));
+      const friends = new Board(ctx.friends.filter((pet) => pet !== ctx.source));
       const targets = friends.back(FRIENDS_GIVEN_EXPERIENCE)
       for (const friend of targets) grantExperience(friend, ctx.level);
 

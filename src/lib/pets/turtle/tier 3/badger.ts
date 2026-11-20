@@ -15,13 +15,13 @@ export const Badger: Readonly<StaticPet> = {
     fn: (ctx) => {
       // TODO - Update Badger to new ctx system
       const actions = new BattleActions(ctx);
-      const damage = Math.floor(ctx.self.attack * 0.5 * ctx.level);
+      const damage = Math.floor(ctx.source.attack * 0.5 * ctx.level);
       const aheadTarget = [
-        ...ctx.team.slice(0, ctx.selfIndex).reverse(),
+        ...ctx.team.slice(0, ctx.sourceIndex).reverse(),
         ...ctx.enemyTeam,
       ].find((target) => target && target.health > 0);
       const behindTarget = ctx.team
-        .slice(ctx.selfIndex + 1)
+        .slice(ctx.sourceIndex + 1)
         .find((target) => target && target.health > 0);
 
       const targets = [];

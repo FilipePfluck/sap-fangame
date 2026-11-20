@@ -13,16 +13,16 @@ export const Crab: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("No team found");
-      const friendly = ctx.team.getOther(ctx.self);
+      const friendly = ctx.team.getOther(ctx.source);
       if (friendly.length == 0) return EMPTY_ABILITY_RESPONSE;
       const healthiest = friendly.reduce((p, healthiest) =>
         p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
       const healthGain = Math.floor(healthiest.getHealth() * 0.25 * ctx.level);
-      ctx.self.addHealth(healthGain);
+      ctx.source.addHealth(healthGain);
 
       return {
-        target: [ctx.self],
+        target: [ctx.source],
         change: `gained ${healthGain} from ${healthiest.toString()}`,
       };
     },

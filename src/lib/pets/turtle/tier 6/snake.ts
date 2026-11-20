@@ -22,7 +22,7 @@ export const Snake: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
-        ctx.self.logAndVerifyAbilityLimit(
+        ctx.source.logAndVerifyAbilityLimit(
           Trigger.friend_ahead_attacks,
           TRIGGER_LIMIT
         )

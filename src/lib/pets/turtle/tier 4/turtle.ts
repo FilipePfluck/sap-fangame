@@ -15,7 +15,7 @@ export const Turtle: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const friends: PetData[] = ctx.team
-        .slice(ctx.selfIndex + 1)
+        .slice(ctx.sourceIndex + 1)
         .filter((pet) => pet !== null)
         .filter((pet) => pet.health > 0)
         .slice(0, ctx.level);

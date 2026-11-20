@@ -20,7 +20,7 @@ export const Rabbit: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (!ctx.targets) throw new Error("Target not found");
 
-      const timesActivated = ctx.self.getAbilityActivation(
+      const timesActivated = ctx.source.getAbilityActivation(
         Trigger.ate_food
       );
       if (timesActivated >= TRIGGER_LIMIT) return EMPTY_ABILITY_RESPONSE;
@@ -28,7 +28,7 @@ export const Rabbit: Readonly<StaticPet> = {
       const targets = pickN(ctx.targets, TRIGGER_LIMIT - timesActivated);
       const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addHealth(ctx.level);
-      ctx.self.logAbilityActivated(Trigger.ate_food, targets.length);
+      ctx.source.logAbilityActivated(Trigger.ate_food, targets.length);
 
       return {
         target: logTargets,

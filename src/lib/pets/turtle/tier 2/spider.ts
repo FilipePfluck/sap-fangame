@@ -25,7 +25,7 @@ export const Spider: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+      if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
       const pack = Object.values(ctx.team.getPetRegistry());
       const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
       if (pool.length === 0) return EMPTY_ABILITY_RESPONSE;
@@ -40,8 +40,8 @@ export const Spider: Readonly<StaticPet> = {
 
       ctx.team.pushSummonQueue({
         pet: new PetInstance(summonData),
-        index: ctx.selfIndex,
-        sourceAttack: ctx.self.getAttack(),
+        index: ctx.sourceIndex,
+        sourceAttack: ctx.source.getAttack(),
       })
 
       return {

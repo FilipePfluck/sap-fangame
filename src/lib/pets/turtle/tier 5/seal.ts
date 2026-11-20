@@ -16,11 +16,11 @@ export const Seal: Readonly<StaticPet> = {
       const fedPets = ctx.bought?.food?.fed;
       if (!fedPets) return EMPTY_ABILITY_RESPONSE;
 
-      if (!fedPets.find((p) => p.getId() == ctx.self.getId()))
+      if (!fedPets.find((p) => p.getId() == ctx.source.getId()))
         return EMPTY_ABILITY_RESPONSE;
 
       if (!ctx.team) throw new Error("Team expected");
-      const friends = ctx.team.getOther(ctx.self);
+      const friends = ctx.team.getOther(ctx.source);
       const targets = pickN(friends, 3);
       const logTargets = targets.map((p) => p.clone());
       for (const friend of targets) friend.addAttack(ctx.level);

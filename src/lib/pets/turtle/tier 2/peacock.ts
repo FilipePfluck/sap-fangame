@@ -12,8 +12,8 @@ export const Peacock: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const target = ctx.self.clone();
-      ctx.self.addAttack(3 * ctx.level);
+      const target = ctx.source.clone();
+      ctx.source.addAttack(3 * ctx.level);
 
       return {
         target: [target],

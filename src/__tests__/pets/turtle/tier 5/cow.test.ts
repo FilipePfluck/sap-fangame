@@ -20,13 +20,13 @@ describe("Cow", () => {
       const shop = makeShop();
 
       const ctx: AbilityContext = {
-        self: cow,
+        source: cow,
         level: cow.getLevel(),
         team: board,
         shop,
       }
 
-      fireTrigger(Trigger.buy, ctx);
+      fireTrigger(Trigger.pet_buy, ctx);
 
       for (const milk of shop.shopFoods) {
         expect(milk).toMatchObject({ type: food, frozen: false });

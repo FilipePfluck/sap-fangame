@@ -40,7 +40,7 @@ describe("Cat", () => {
   it("resets its uses at start of turn", () => {
     let board = new Board([
       pet({ type: "Ant" }),
-      pet({ type: "Cat", abilityActivationsThisTurn: { [Trigger.food_bought]: 2 } }),
+      pet({ type: "Cat", abilityActivationsThisTurn: { [Trigger.food_buy]: 2 } }),
     ]);
     board = fireStartOfTurn(
       board,
@@ -63,7 +63,7 @@ describe("Cat", () => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Fish" }), pet({ type: "Cat" })]);
     const result = applyFoodEffect(Sushi, board, undefined, PET_REGISTRY);
 
-    expect(result.getByIndex(2)?.getData().abilityActivationsThisTurn).toEqual({ [Trigger.food_bought]: 1 });
+    expect(result.getByIndex(2)?.getData().abilityActivationsThisTurn).toEqual({ [Trigger.food_buy]: 1 });
   });
 
   it("does not multiply Chocolate", () => {

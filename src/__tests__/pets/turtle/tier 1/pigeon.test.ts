@@ -14,7 +14,7 @@ describe("Pigeon", () => {
       const shop = makeShop();
 
       const ctx: AbilityContext = {
-        self: pigeon,
+        source: pigeon,
         team: board,
         level: pigeon.getLevel(),
         shop,

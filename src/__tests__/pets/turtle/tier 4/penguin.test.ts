@@ -18,8 +18,8 @@ describe("Penguin", () => {
         pet({ level: 3 }),
       ]);
       const ctx: AbilityContext = {
-        self: board.front()[0],
-        selfIndex: 0,
+        source: board.front()[0],
+        sourceIndex: 0,
         team: board,
         level: board.front()[0].getLevel(),
       }

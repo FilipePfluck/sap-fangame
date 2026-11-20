@@ -292,7 +292,7 @@ export class Board {
     if (pet === null) return 0;
     const sellValue = pet.getSellValue();
 
-    fireTrigger(Trigger.sell, { ...ctx, self: pet, team: this });
+    fireTrigger(Trigger.sell, { ...ctx, source: pet, team: this });
 
     this.pets[i] = null;
     return sellValue;

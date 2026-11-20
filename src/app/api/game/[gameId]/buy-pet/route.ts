@@ -113,7 +113,7 @@ export async function POST(
   const boughtPet = board.getByIndex(boardPosition);
   if (!boughtPet) throw new Error("Pet bought but not added to Board");
   // Fires Buy trigger on new pet
-  fireTrigger(Trigger.buy, { self: boughtPet, level: boughtPet.getLevel(), team: board, shop: currentShop });
+  fireTrigger(Trigger.pet_buy, { source: boughtPet, level: boughtPet.getLevel(), team: board, shop: currentShop });
 
   // Fires Friend Bought trigger
   const friendBoughtResult = fireShopFriendBought(
@@ -136,7 +136,7 @@ export async function POST(
     const ctx: AbilityContext = {
       team: board,
       shop: currentShop,
-      self: pet,
+      source: pet,
       level: pet.getLevel()
     }
     resolveLevelUp(ctx,

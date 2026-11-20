@@ -13,7 +13,7 @@ export const Cricket: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      if (ctx.selfIndex == undefined) throw new Error("Expected pet index");
+      if (ctx.sourceIndex == undefined) throw new Error("Expected pet index");
 
       ctx.team?.pushSummonQueue({
         pet: new PetInstance({
@@ -21,8 +21,8 @@ export const Cricket: Readonly<StaticPet> = {
           attack: ctx.level,
           health: ctx.level,
         }),
-        index: ctx.selfIndex,
-        sourceAttack: ctx.self.getAttack(),
+        index: ctx.sourceIndex,
+        sourceAttack: ctx.source.getAttack(),
       });
 
       return {

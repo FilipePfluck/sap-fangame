@@ -55,7 +55,7 @@ describe("Pet Abilities", () => {
         fn: (ctx) =>
           new BattleActions(ctx).summon(
             pet({ type: "Sloth", attack: 1, health: 1 }),
-            ctx.selfIndex
+            ctx.sourceIndex
           ),
       });
       const { steps } = simulateBattle(
@@ -258,8 +258,8 @@ describe("Perks", () => {
     it("fires the second enemy's Hurt ability", () => {
       const hurtPet = staticPet("Hurt Listener", {
         trigger: Trigger.hurt,
-        fn: ({ self }) => {
-          self.attack += 1;
+        fn: ({ source }) => {
+          source.attack += 1;
         },
       });
       const { steps } = simulateBattle(
@@ -436,7 +436,7 @@ describe("Engine Behavior", () => {
       const fired: number[] = [];
       const listener = staticPet("Listener", {
         trigger: Trigger.friend_ahead_attacks,
-        fn: (ctx) => fired.push(ctx.self.health),
+        fn: (ctx) => fired.push(ctx.source.health),
       });
 
       simulateBattle(
@@ -494,7 +494,7 @@ describe("Engine Behavior", () => {
       const healthWhenHurt: number[] = [];
       const listener = staticPet("Hurt Listener", {
         trigger: Trigger.hurt,
-        fn: (ctx) => healthWhenHurt.push(ctx.self.health),
+        fn: (ctx) => healthWhenHurt.push(ctx.source.health),
       });
 
       simulateBattle(
@@ -529,7 +529,7 @@ describe("Engine Behavior", () => {
       const aheadTypes: string[] = [];
       const listener = staticPet("Listener", {
         trigger: Trigger.friend_ahead_faints,
-        fn: (ctx) => aheadTypes.push(ctx.team[ctx.selfIndex - 1].type),
+        fn: (ctx) => aheadTypes.push(ctx.team[ctx.sourceIndex - 1].type),
       });
 
       simulateBattle(
@@ -548,7 +548,7 @@ describe("Engine Behavior", () => {
       const listener = (name: string) =>
         staticPet(name, {
           trigger: Trigger.friend_ahead_attacks,
-          fn: (ctx) => order.push(ctx.self.type),
+          fn: (ctx) => order.push(ctx.source.type),
         });
       const registry = registryWith(listener("Low"), listener("High"));
 

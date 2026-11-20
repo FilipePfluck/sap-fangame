@@ -27,7 +27,7 @@ export function applyFoodEffect(
     fed: [],
   } as BoughtFood;
   // TODO - Update fireTrigger to not mutate the existing ctx directly for consistency
-  fireTrigger(Trigger.food_bought, { team: board, bought: { food: bought } });
+  fireTrigger(Trigger.food_buy, { team: board, bought: { food: bought } });
   bought.fed = pickTargets(bought, board, index);
 
   if (!bought.type.skipsFriendAteFood) {

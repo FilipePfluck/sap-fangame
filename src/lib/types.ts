@@ -85,35 +85,47 @@ export type SummonRequest = SummonOptions & {
 // lives on BattleActions / ShopActions (lib/game/ability-actions), which are
 // instantiated from the context.
 export type AbilityContext = {
-  self: PetInstance;
-  selfIndex?: number;
-  targets?: PetInstance[];
+  // Pet that emitted the event (ex: Hurt)
+  source: PetInstance;
+  sourceIndex?: number;
+
+  // Level ability called at is not necessarily determined by self
+  level: number;
+
+  // Pet activating an ability
+  self?: PetInstance;
+  // Teams relative to the pet activating an ability
   team?: Board;
   enemyTeam?: Board;
-  // Summons the ability asked for, placed by whatever fired it.
-  summonRequests?: SummonRequest[];
-  summonedIndex?: number;
-  level: number;
+
+  targets?: PetInstance[];
+
+  // TODO - Aggregate all properties related to Shop into ShopState
+  shop?: ShopState;
   gold?: { delta: number };
+  // TODO - Should be replaced with checking if shop is defined instead
+  inShop?: boolean;
   // Items stocked by the abilities firing together, so a batch never evicts
   // itself.
   justStocked?: Set<object>;
-  lastBattleResult?: "WIN" | "DRAW" | "LOSS";
-  boughtPet?: StaticPet;
-  shop?: ShopState;
-  inShop?: boolean;
   bought?: {
     pet?: StaticPet;
     food?: BoughtFood;
   };
-  isRepeat?: boolean;
+  lastBattleResult?: "WIN" | "DRAW" | "LOSS";
+
+  // If this ability was forcibly activated by another pet, rather than by it's own trigger
+  // Ex: Tiger, Anubis
+  externallyActivated?: boolean;
 };
 
 export enum Trigger {
   sell,
   // TODO - Verify if buy refers to pets, foods, or both
-  buy,
+  pet_buy,
+  food_buy,
   faint,
+  summoned,
   start_of_battle,
   level_up,
   start_of_turn,
@@ -123,9 +135,7 @@ export enum Trigger {
   knock_out,
   hurt,
   ate_food,
-  food_bought,
   transformed,
-  summoned,
 }
 
 export enum AbilityRelation {

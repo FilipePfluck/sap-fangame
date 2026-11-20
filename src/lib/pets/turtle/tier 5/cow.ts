@@ -16,7 +16,7 @@ export const Cow: Readonly<StaticPet> = {
   baseHealth: 6,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.buy,
+    trigger: Trigger.pet_buy,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const milk = MILK_BY_LEVEL[ctx.level - 1];

@@ -16,10 +16,10 @@ export const Otter: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.buy,
+    trigger: Trigger.pet_buy,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const friends = ctx.team?.getOther(ctx.self);
+      const friends = ctx.team?.getOther(ctx.source);
       if (friends == undefined || friends.length === 0)
         return EMPTY_ABILITY_RESPONSE;
       const targets = pickN(friends, ctx.level);

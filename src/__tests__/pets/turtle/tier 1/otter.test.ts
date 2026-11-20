@@ -29,12 +29,12 @@ describe("Otter", () => {
         .reduce((sum = 0, hp) => sum + hp);
 
       const ctx: AbilityContext = {
-        self: otter,
+        source: otter,
         level: otter.getLevel(),
         team: board,
       };
 
-      fireTrigger(Trigger.buy, ctx);
+      fireTrigger(Trigger.pet_buy, ctx);
 
       const finalHP = board
         .getData()
@@ -50,12 +50,12 @@ describe("Otter", () => {
     const otter = board.getByIndex(0) as PetInstance;
 
     const ctx: AbilityContext = {
-      self: otter,
+      source: otter,
       level: otter.getLevel(),
       team: board,
     }
 
-    fireTrigger(Trigger.buy, ctx);
+    fireTrigger(Trigger.pet_buy, ctx);
 
     expect(board.getByIndex(0)?.getHealth()).toBe(1);
   });

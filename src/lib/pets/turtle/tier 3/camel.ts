@@ -13,7 +13,7 @@ export const Camel: Readonly<StaticPet> = {
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) throw new Error("Expected team to be defined");
-      const friend = ctx.team.behind(ctx.self.getId());
+      const friend = ctx.team.behind(ctx.source.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
       friend.addStats([ctx.level, 2 * ctx.level]);

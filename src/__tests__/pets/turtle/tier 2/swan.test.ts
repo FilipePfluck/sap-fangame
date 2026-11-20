@@ -12,7 +12,7 @@ describe("Swan", () => {
       const board = new Board([pet({ type: "Swan", level })]);
       const swan = board.getByIndex(0) as PetInstance;
       const ctx: AbilityContext = {
-        self: swan,
+        source: swan,
         level: swan.getLevel(),
         team: board,
       }
@@ -27,7 +27,7 @@ describe("Swan", () => {
     const board = new Board([pet({ type: "Swan", level: 2 })]);
     const swan = board.getByIndex(0) as PetInstance;
     const ctx: AbilityContext = {
-      self: swan,
+      source: swan,
       level: swan.getLevel(),
       team: board,
       gold: { delta: 3 },
