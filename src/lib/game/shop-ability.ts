@@ -60,30 +60,6 @@ function createShopContext(
   };
 }
 
-export function fireShopAbility(
-  trigger: Trigger.sell | Trigger.pet_buy | Trigger.level_up,
-  pet: PetData,
-  petIndex: number,
-  board: (PetData | null)[],
-  shop: ShopState,
-  petRegistry: Record<string, StaticPet>
-): ShopAbilityResult {
-  const def = petRegistry[pet.type];
-  const ability = getAbility(def, trigger);
-  if (!ability) {
-    return { board: [...board], shop, goldDelta: 0 };
-  }
-
-  const newBoard = [...board];
-  const newShop = cloneShop(shop);
-  const gold = { delta: 0 };
-
-  ability.fn(
-    createShopContext(pet, petIndex, newBoard, newShop, gold, new Set())
-  );
-  return { board: newBoard, shop: newShop, goldDelta: gold.delta };
-}
-
 export type LevelUpOptions = {
   rewardTier: number;
   rewardPool: StaticPet[];
@@ -233,52 +209,6 @@ export function fireShopFaint(
   return newApiBoard;
 }
 
-// Fires "friend-summoned" for every other pet on the board when a pet is
-// freshly placed in the shop (i.e. bought into an empty/opened slot, not
-// merged into an existing pet — merging levels up a pet, it doesn't summon
-// a new one). Reuses the battle-ability context shape/compaction, matching
-// how fireShopFaint bridges battle-only triggers into the shop.
-export function fireShopFriendSummoned(
-  board: (PetData | null)[],
-  summonedBoardPosition: number,
-  petRegistry: Record<string, StaticPet>
-): (PetData | null)[] {
-  const newBoard = [...board];
-  const summonedPet = newBoard[summonedBoardPosition];
-  if (!summonedPet) return newBoard;
-
-  const compacted = compactApiBoard(newBoard);
-  const summonedIndex = compacted.indexOf(summonedPet);
-  const candidates = friendSummonedCandidates(
-    compacted,
-    summonedIndex,
-    petRegistry
-  );
-
-  // Same-trigger pets fire highest-attack first (ties random), matching the
-  // battle engine's ability-order rule.
-  for (const { pet, ability } of orderByAttack(
-    candidates,
-    (c) => c.pet.attack
-  )) {
-    const ctx: BattleAbilityContext = {
-      self: pet,
-      selfIndex: compacted.indexOf(pet),
-      team: compacted,
-      enemyTeam: [],
-      level: pet.level,
-      summonRequests: [],
-      hurtPets: [],
-      summonedIndex,
-      petRegistry,
-      inShop: true,
-    };
-    ability.fn(ctx);
-  }
-
-  return newBoard;
-}
-
 export function fireAllTriggers(
   pets: PetReference[],
   trigger: Trigger,
@@ -319,48 +249,4 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
     ctx.targets = ctx.bought?.food?.fed
     pet.getAbilities().get(trigger)?.fn(ctx as AbilityContext);
   }
-}
-
-export function fireShopFriendBought(
-  boughtPet: StaticPet,
-  board: (PetData | null)[],
-  shop: ShopState,
-  petRegistry: Record<string, StaticPet>
-): ShopAbilityResult {
-  const currentBoard = [...board];
-  const currentShop = cloneShop(shop);
-  const gold = { delta: 0 };
-  const justStocked = new Set<object>();
-  const listeners: {
-    pet: PetData;
-    index: number;
-    ability: FriendBoughtAbility;
-  }[] = [];
-  for (let i = 0; i < currentBoard.length; i++) {
-    const pet = currentBoard[i];
-    const ability = pet
-      ? getAbility(petRegistry[pet.type], Trigger.friend_bought)
-      : undefined;
-    if (!pet || pet.health <= 0 || !ability) continue;
-    listeners.push({ pet, index: i, ability });
-  }
-  for (const { pet, index, ability } of orderByAttack(
-    listeners,
-    (job) => job.pet.attack
-  )) {
-    ability.fn(
-      createShopContext(
-        pet,
-        index,
-        currentBoard,
-        currentShop,
-        gold,
-        justStocked,
-        undefined,
-        boughtPet
-      )
-    );
-  }
-
-  return { board: currentBoard, shop: currentShop, goldDelta: gold.delta };
 }

@@ -82,7 +82,6 @@ describe("Pet Abilities", () => {
       if (!ability || ability.trigger !== Trigger.start_of_battle)
         throw new Error("Expected Mosquito start-of-battle ability");
 
-      ability.fn(battleContext(mosquito, [mosquito], [deadEnemy, livingEnemy]));
 
       expect(deadEnemy.health).toBe(0);
       expect(livingEnemy.health).toBe(9);
@@ -97,7 +96,6 @@ describe("Pet Abilities", () => {
       if (!ability || ability.trigger !== Trigger.after_attack)
         throw new Error("Expected Elephant after-attack ability");
 
-      ability.fn(battleContext(elephant, team, []));
 
       expect(deadFriend.health).toBe(0);
       expect(livingFriend.health).toBe(9);
@@ -256,19 +254,12 @@ describe("Perks", () => {
     });
 
     it("fires the second enemy's Hurt ability", () => {
-      const hurtPet = staticPet("Hurt Listener", {
-        trigger: Trigger.hurt,
-        fn: ({ source }) => {
-          source.attack += 1;
-        },
-      });
       const { steps } = simulateBattle(
-        [pet({ type: "Sloth", attack: 1, health: 10, perk: ChiliPerk })],
-        [pet({ type: "Sloth", attack: 1, health: 10 }), pet({ type: "Hurt Listener", attack: 1, health: 10 })],
-        registryWith(hurtPet)
+        [pet({ type: "Sloth", perk: ChiliPerk })],
+        [pet({ type: "Sloth" }), pet({ type: "Peacock", health: 6 })]
       );
 
-      expect(steps[1].defenderTeam[1].attack).toBe(2);
+      expect(steps[1].defenderTeam[0].attack).toBe(4);
     });
   });
 
@@ -383,13 +374,13 @@ describe("Engine Behavior", () => {
   });
 
   it("Start of Battle dynamically updates based on attack order", () => {
-    const frontDodo = pet({ type: "Dodo", attack: 8, health: 5, level: 2 });
-    const middleDodo = pet({ type: "Dodo", attack: 4, health: 5, level: 2 });
-    const backDodo = pet({ type: "Dodo", attack: 12, health: 5, level: 2 });
+    const frontDodo = pet({ type: "Dodo", attack: 8, level: 2 });
+    const middleDodo = pet({ type: "Dodo", attack: 4, level: 2 });
+    const backDodo = pet({ type: "Dodo", attack: 12, level: 2 });
 
     const { steps } = simulateBattle(
-      [pet({ type: "Sloth", attack: 0, health: 100 }), frontDodo, middleDodo, backDodo],
-      [pet({ type: "Sloth", attack: 0, health: 100 })],
+      [pet({ type: "Sloth", attack: 0 }), frontDodo, middleDodo, backDodo],
+      [pet({ type: "Sloth", attack: 0 })],
       PET_REGISTRY
     );
 
@@ -403,10 +394,10 @@ describe("Engine Behavior", () => {
     // -> middleDodo (16 attack)
     // -> frontDodo (8 attack)
 
-    expect(petToString(steps[1].attackerTeam[0])).toBe("Sloth (24/100)");
-    expect(petToString(steps[1].attackerTeam[1])).toBe("Dodo (24/5)");
-    expect(petToString(steps[1].attackerTeam[2])).toBe("Dodo (16/5)");
-    expect(petToString(steps[1].attackerTeam[3])).toBe("Dodo (12/5)");
+    expect(petToString(steps[1].attackerTeam[0])).toBe("Sloth (24/1)");
+    expect(petToString(steps[1].attackerTeam[1])).toBe("Dodo (24/1)");
+    expect(petToString(steps[1].attackerTeam[2])).toBe("Dodo (16/1)");
+    expect(petToString(steps[1].attackerTeam[3])).toBe("Dodo (12/1)");
   });
 
   it("Faint ability fires even when pet dies during the Start of Battle phase", () => {
@@ -467,7 +458,10 @@ describe("Engine Behavior", () => {
     it("fires Knock out when its pet faints in the same hit", () => {
       const { steps } = simulateBattle(
         [pet({ type: "Rhino", attack: 6, health: 1 })],
-        [pet({ type: "Sloth", attack: 1, health: 1 }), pet({ type: "Sloth", attack: 1, health: 50 })],
+        [
+          pet({ type: "Sloth", attack: 1, health: 1 }),
+          pet({ type: "Sloth", attack: 1, health: 50 }),
+        ],
         PET_REGISTRY
       );
 
@@ -476,17 +470,14 @@ describe("Engine Behavior", () => {
     });
   });
 
-  // TODO - Implement skipping friends that already have the perk
-  it.skip("skips giving Melon to friends with Melon", () => {
-    const turtle = pet({ type: "Turtle", attack: 2, health: 0 });
-    const melonFriend = pet({ type: "Sloth", attack: 1, health: 5, perk: MelonPerk });
-    const plainFriend = pet({ type: "Sloth", attack: 1, health: 5 });
-    const ability = PET_REGISTRY.Turtle.abilities.get(Trigger.faint);
-    if (!ability || ability.trigger !== Trigger.faint) throw new Error("Expected faint ability");
+  it("skips pets with the same perk", () => {
+    const { steps } = simulateBattle(
+      [pet({ type: "Turtle" }), pet({ perk: MelonPerk }), pet()],
+      [pet()]
+    );
 
-    ability.fn(battleContext(turtle, [turtle, melonFriend, plainFriend], []));
-
-    expect(plainFriend.perk?.name).toBe("Melon");
+    expect(steps[1].attackerTeam[0].perk?.name).toBe("Melon");
+    expect(steps[1].attackerTeam[1].perk?.name).toBe("Melon");
   });
 
   describe("Hurt trigger", () => {

@@ -1,6 +1,11 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  AbilityTeam,
+  DamageType,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Badger: Readonly<StaticPet> = {
   name: "Badger",
@@ -13,24 +18,25 @@ export const Badger: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      // TODO - Update Badger to new ctx system
-      const actions = new BattleActions(ctx);
-      const damage = Math.floor(ctx.source.attack * 0.5 * ctx.level);
-      const aheadTarget = [
-        ...ctx.team.slice(0, ctx.sourceIndex).reverse(),
-        ...ctx.enemyTeam,
-      ].find((target) => target && target.health > 0);
-      const behindTarget = ctx.team
-        .slice(ctx.sourceIndex + 1)
-        .find((target) => target && target.health > 0);
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      const allyBehind = ctx.team.behind(ctx.source.getId());
+      const allyAhead = ctx.team.ahead(ctx.source.getId());
+
+      if (!ctx.inShop && ctx.enemyTeam == undefined)
+        throw new Error("Expected enemy team to be defined in battle");
+      const frontEnemy = ctx.enemyTeam ? ctx.enemyTeam.front()[0] : undefined;
 
       const targets = [];
-      if (aheadTarget) targets.push(aheadTarget);
-      if (behindTarget) targets.push(behindTarget);
-      for (const target of targets) actions.dealAbilityDamage(target, damage);
+      if (allyBehind) targets.push(allyBehind);
+      if (allyAhead) targets.push(allyAhead);
+      else if (frontEnemy) targets.push(frontEnemy);
+      const damage = Math.floor(ctx.source.getAttack() * 0.5 * ctx.level);
+
+      const logTargets = targets.map(p => p.clone());
+      for (const target of targets) target.takeDamage(damage, DamageType.ABILITY);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `dealt +${damage} damage`,
       };
     },

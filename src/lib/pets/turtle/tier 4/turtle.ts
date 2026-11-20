@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, PetData, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -14,15 +14,17 @@ export const Turtle: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const friends: PetData[] = ctx.team
-        .slice(ctx.sourceIndex + 1)
-        .filter((pet) => pet !== null)
-        .filter((pet) => pet.health > 0)
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
+      const targets = ctx.team.allBehind(ctx.source.getId())
+        .filter(p => p.getPerk()?.name != MelonPerk.name)
         .slice(0, ctx.level);
-      for (const friend of friends) friend.perk = { ...MelonPerk };
+      const logTargets = targets.map(p => p.clone());
+
+      for (const target of targets) target.setPerk(MelonPerk);
 
       return {
-        target: friends,
+        target: logTargets,
         change: `gave Melon`,
       };
     },
