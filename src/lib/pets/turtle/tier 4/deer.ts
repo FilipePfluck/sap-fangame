@@ -1,7 +1,6 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, PetData, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 import { ChiliPerk } from "@/lib/perks/chili";
 import { Bus } from "@/lib/pets/turtle/token/bus";
 
@@ -16,15 +15,25 @@ export const Deer: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const bus = createPet(Bus);
-      bus.attack *= ctx.level;
-      bus.health *= ctx.level;
-      bus.perk = { ...ChiliPerk };
-      new BattleActions(ctx).summon(bus, ctx.selfIndex);
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+
+      const summonData: Partial<PetData> = {
+        type: Bus.name,
+        attack: Bus.baseAttack * ctx.level,
+        health: Bus.baseHealth * ctx.level,
+        perk: ChiliPerk,
+      }
+
+      ctx.team.pushSummonQueue({
+        pet: new PetInstance(summonData),
+        index: ctx.selfIndex,
+        sourceAttack: ctx.self.getAttack(),
+      })
 
       return {
         target: [],
-        change: `summoned ${ctx.level * Bus.baseAttack}/${ctx.level * Bus.baseHealth} Bus with Chili`,
+        change: `attempted to summon ${summonData.attack}/${summonData.health} Bus with Chili`,
       };
     },
   }),

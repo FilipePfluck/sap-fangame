@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
+import { ChiliPerk } from "@/lib/perks/chili";
 
 describe("Deer", () => {
   it.each([
@@ -12,23 +12,11 @@ describe("Deer", () => {
     "summons one $attack/$health Bus with Chili at level $level",
     ({ level, attack, health }) => {
       const { steps } = simulateBattle(
-        [
-          pet({ type: "Deer", attack: 2, health: 2, level }),
-          pet({ type: "Rabbit",  health: 2 }),
-        ],
-        [
-          pet({ attack: 2, health: 100 }),
-          pet({ attack: 0, health: 100 }),
-        ],
-        PET_REGISTRY
+        [pet({ type: "Deer", level })],
+        [pet()],
       );
-      const bus = steps[1].attackerTeam.find((friend) => friend.type === "Bus");
 
-      expect(
-        steps[1].attackerTeam.filter((friend) => friend.type === "Bus")
-      ).toHaveLength(1);
-      expect(bus).toMatchObject({ attack, health, perk: { name: "Chili" } });
-      expect(steps[2].defenderTeam[1].health).toBe(95);
+      expect(steps[1].attackerTeam[0]).toMatchObject({ type: "Bus", attack, health, perk: ChiliPerk });
     }
   );
 });

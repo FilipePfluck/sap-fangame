@@ -2,13 +2,14 @@ import {
   AbilityRelation,
   AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
+  PetData,
   StaticPet,
   Trigger,
 } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/game/pet";
 import { getMinimumXpFor } from "@/lib/game/board";
-import { BattleActions } from "@/lib/game/ability-actions";
 
 const SUMMONED_TIER = 3;
 
@@ -23,27 +24,29 @@ export const Spider: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const pool = Object.values(ctx.petRegistry).filter(
-        (pet) => pet.tier === SUMMONED_TIER && !pet.isToken
-      );
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+      const pack = Object.values(ctx.team.getPetRegistry());
+      const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
       if (pool.length === 0) return EMPTY_ABILITY_RESPONSE;
 
-      const summonType = pickRandom(pool).name;
-      new BattleActions(ctx).summon(
-        {
-          type: summonType,
-          attack: 2 * ctx.level,
-          health: 2 * ctx.level,
-          perk: null,
-          xp: getMinimumXpFor(ctx.level),
-          level: ctx.level,
-        },
-        ctx.selfIndex
-      );
+      const summonData: Partial<PetData> = {
+        type: pickRandom(pool).name,
+        attack: 2 * ctx.level,
+        health: 2 * ctx.level,
+        xp: getMinimumXpFor(ctx.level),
+        level: ctx.level,
+      }
+
+      ctx.team.pushSummonQueue({
+        pet: new PetInstance(summonData),
+        index: ctx.selfIndex,
+        sourceAttack: ctx.self.getAttack(),
+      })
 
       return {
         target: [],
-        change: `summoned a ${ctx.level * 2}/${ctx.level * 2} ${summonType}`,
+        change: `attempted to summon a ${summonData.attack}/${summonData.health} ${summonData.type}`,
       };
     },
   }),

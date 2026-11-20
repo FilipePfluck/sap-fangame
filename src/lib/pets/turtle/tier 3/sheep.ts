@@ -2,11 +2,12 @@ import {
   AbilityRelation,
   AbilityResponse,
   AbilityTeam,
+  PetData,
   StaticPet,
   Trigger,
 } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",
@@ -19,20 +20,21 @@ export const Sheep: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      for (let i = 0; i < 2; i++) {
-        actions.summon(
-          {
-            type: "Ram",
-            attack: 2 * ctx.level,
-            health: 2 * ctx.level,
-            perk: null,
-            xp: 0,
-            level: 1,
-          },
-          ctx.selfIndex
-        );
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      if (ctx.selfIndex == undefined) throw new Error("Expected selfIndex to be defined");
+      const ram: Partial<PetData> = {
+        type: "Ram",
+        attack: 2 * ctx.level,
+        health: 2 * ctx.level,
+        level: ctx.level,
       }
+
+      for (let i = 0; i < 2; i++)
+        ctx.team.pushSummonQueue({
+          pet: new PetInstance(ram),
+          sourceAttack: ctx.self.getAttack(),
+          index: ctx.selfIndex,
+        })
 
       return {
         target: [],

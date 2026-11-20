@@ -92,6 +92,7 @@ export class Board {
   getData = () =>
     this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
   clone = () => new Board([...this.getData()]);
+  getPetRegistry = () => this.petRegistry;
 
   getAbilityFor(trigger: Trigger): PetReference[] {
     const output: PetReference[] = [];

@@ -7,7 +7,7 @@ import {
 } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Rooster: Readonly<StaticPet> = {
   name: "Rooster",
@@ -20,26 +20,28 @@ export const Rooster: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      const attack = Math.floor(ctx.self.attack * 0.5);
-      if (attack === 0) return EMPTY_ABILITY_RESPONSE;
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      if (ctx.selfIndex == undefined) throw new Error("Expected index to be defined");
+      const attack = Math.floor(ctx.self.getAttack() * 0.5);
+      if (attack == 0) return EMPTY_ABILITY_RESPONSE;
+      const summon = {
+        type: "Chick",
+        attack,
+        health: 1,
+      };
+
       for (let i = 0; i < ctx.level; i++) {
-        actions.summon(
-          {
-            type: "Chick",
-            attack,
-            health: 1,
-            perk: null,
-            xp: 0,
-            level: 1,
-          },
-          ctx.selfIndex
-        );
+        const pet = new PetInstance(summon);
+        ctx.team.pushSummonQueue({
+          pet,
+          sourceAttack: ctx.self.getAttack(),
+          index: ctx.selfIndex,
+        });
       }
 
       return {
         target: [],
-        change: `summoned ${ctx.level} Chick(s)`,
+        change: `attempted to summon ${ctx.level} ${attack}/1 Chick(s)`,
       };
     },
   }),
