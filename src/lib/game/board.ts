@@ -4,6 +4,7 @@ import {
   MAX_TEAM_SIZE,
 } from "@/lib/game/rules";
 import {
+  AbilityContext,
   ApiBoard,
   BuyResponse,
   PetData,
@@ -17,6 +18,7 @@ import { PetInstance } from "@/lib/game/pet";
 import { isTriggerPerk } from "@/lib/game/perk";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import { fireTrigger } from "@/lib/game/shop-ability";
 
 export type ResolvedBoardState = {
   id: string;
@@ -193,6 +195,8 @@ export class Board {
       );
       ref.pet.logAbilityActivated(Trigger.summoned);
     }
+
+    this.march();
   }
 
   swap(from: number, to: number) {
@@ -281,11 +285,14 @@ export class Board {
     for (let i = to; i > from; i--) this.swap(i, i - 1);
   }
 
-  sell(i: number): number {
+  sell(i: number, ctx?: Partial<AbilityContext>): number {
     const pet = this.pets[i];
 
     if (pet === null) return 0;
     const sellValue = pet.getSellValue();
+
+    fireTrigger(Trigger.sell, { ...ctx, self: pet, team: this });
+
     this.pets[i] = null;
     return sellValue;
   }

@@ -1,27 +1,30 @@
 import { describe, expect, it } from "vitest";
 import {
   fireEndOfTurn,
-  fireShopAbility,
   fireShopFaint,
   fireShopFriendBought,
-  fireShopFriendSummoned, fireStartOfTurn,
+  fireShopFriendSummoned,
+  fireStartOfTurn,
+  fireTrigger,
 } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import {
   Apple,
 } from "@/lib/foods";
 import { applyFoodEffect } from "@/lib/game/food";
-import { ApiBoard, EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types";
 import { BreadPerk } from "@/lib/perks/bread";
 import { GarlicPerk } from "@/lib/perks/garlic";
 import { HoneyPerk } from "@/lib/perks/honey";
 import { staticPet, makeBoard, makeShop, pet, registryWith } from "./helpers";
 import { Board } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 
 describe("Ability-granted experience", () => {
+  // TODO - Make PetRegistry global and able to have additional pets added onto it / reset to baseline
   it("grants stats without exceeding the XP cap", () => {
-    const experienceGiver = staticPet("Experience Giver", {
+    staticPet("Experience Giver", {
       trigger: Trigger.buy,
       fn: (ctx) => {
         const target = ctx.team?.getByIndex(1);
@@ -30,20 +33,19 @@ describe("Ability-granted experience", () => {
       },
     });
 
-    const board = makeBoard([
+    const board = new Board([
       pet({ type: "Experience Giver" }),
       pet({ type: "Sloth", level: 3, attack: 2, health: 2 }),
     ]);
-    const result = fireShopAbility(
-      Trigger.buy,
-      board[0]!,
-      0,
-      board,
-      makeShop(),
-      registryWith(experienceGiver)
-    ).board;
+    const xpGiver = board.getByIndex(0) as PetInstance;
 
-    expect(result[1]).toMatchObject({
+    fireTrigger(Trigger.buy, {
+      self: xpGiver,
+      level: xpGiver.getLevel(),
+      team: board,
+    });
+
+    expect(board.getByIndex(1)?.getData()).toMatchObject({
       attack: 3,
       health: 3,
       xp: 5,
@@ -59,20 +61,21 @@ describe("Shop capacity", () => {
   it("stocking food deletes pets from the rightmost pet, keeping existing foods", () => {
     // 8 pets + 1 food = 9. Level-3 Pigeon stocks 3 Bread Crumbs: the first
     // fits, the next two each delete the rightmost pet.
-    const pigeon = pet({ type:  "Pigeon", level: 3 });
+    const board = new Board([pet({ type: "Pigeon", level: 3 })]);
+    const pigeon = board.getByIndex(0) as PetInstance;
     const shop: ShopState = {
       shopPets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
       shopFoods: [{ type: "Garlic", frozen: false }],
     };
-    const { shop: result } = fireShopAbility(
-      Trigger.sell,
-      pigeon,
-      0,
-      makeBoard([pigeon]),
+
+    fireTrigger(Trigger.sell, {
+      self: pigeon,
+      team: board,
+      level: pigeon.getLevel(),
       shop,
-      PET_REGISTRY
-    );
-    expect(result.shopPets.map((p) => p.type)).toEqual([
+    });
+
+    expect(shop.shopPets.map((p) => p.type)).toEqual([
       "P1",
       "P2",
       "P3",
@@ -80,7 +83,7 @@ describe("Shop capacity", () => {
       "P5",
       "P6",
     ]);
-    expect(result.shopFoods.map((f) => f.type)).toEqual([
+    expect(shop.shopFoods.map((f) => f.type)).toEqual([
       "Garlic",
       "Bread Crumbs",
       "Bread Crumbs",
@@ -89,7 +92,8 @@ describe("Shop capacity", () => {
   });
 
   it("deletes the rightmost pet to stock food into a completely full shop", () => {
-    const pigeon = pet({ type:  "Pigeon" });
+    const board = new Board([(pet({ type: "Pigeon" }))]);
+    const pigeon = board.getByIndex(0) as PetInstance;
     const shop: ShopState = {
       shopPets: petsNamed([
         "P1",
@@ -105,41 +109,43 @@ describe("Shop capacity", () => {
       ]),
       shopFoods: [],
     };
-    const { shop: result } = fireShopAbility(
-      Trigger.sell,
-      pigeon,
-      0,
-      makeBoard([pigeon]),
+    const ctx = {
+      self: pigeon,
+      level: pigeon.getLevel(),
+      team: board,
       shop,
-      PET_REGISTRY
-    );
-    expect(result.shopPets.map((p) => p.type)).not.toContain("P10");
-    expect(result.shopPets).toHaveLength(9);
-    expect(result.shopFoods).toHaveLength(1);
+    }
+
+    fireTrigger(Trigger.sell, ctx);
+    expect(shop.shopPets.map((p) => p.type)).not.toContain("P10");
+    expect(shop.shopPets).toHaveLength(9);
+    expect(shop.shopFoods).toHaveLength(1);
   });
 
   it("frozen pets are never deleted and win over new food", () => {
-    const pigeon = pet({ type:  "Pigeon" });
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const pigeon = board.getByIndex(0) as PetInstance;
     const shop: ShopState = {
       shopPets: Array(10)
         .fill(null)
         .map(() => ({ type: "Sloth", frozen: true })),
       shopFoods: [],
     };
-    const { shop: result } = fireShopAbility(
-      Trigger.sell,
-      pigeon,
-      0,
-      makeBoard([pigeon]),
+
+    fireTrigger(Trigger.sell, {
+      self: pigeon,
+      team: board,
+      level: pigeon.getLevel(),
       shop,
-      PET_REGISTRY
-    );
-    expect(result.shopPets).toHaveLength(10);
-    expect(result.shopFoods).toHaveLength(0);
+    });
+
+    expect(shop.shopPets).toHaveLength(10);
+    expect(shop.shopFoods).toHaveLength(0);
   });
 
   it("skips frozen pets and deletes the rightmost unfrozen one", () => {
-    const pigeon = pet({ type:  "Pigeon" });
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const pigeon = board.getByIndex(0) as PetInstance;
     const shop: ShopState = {
       shopPets: [
         { type: "Ant", frozen: false },
@@ -150,21 +156,21 @@ describe("Shop capacity", () => {
       ],
       shopFoods: [],
     };
-    const { shop: result } = fireShopAbility(
-      Trigger.sell,
-      pigeon,
-      0,
-      makeBoard([pigeon]),
+
+    fireTrigger(Trigger.sell, {
+      self: pigeon,
+      team: board,
+      level: pigeon.getLevel(),
       shop,
-      PET_REGISTRY
-    );
-    expect(result.shopPets.map((p) => p.type)).not.toContain("Duck");
-    expect(result.shopPets.map((p) => p.type)).toContain("Ant");
-    expect(result.shopFoods).toHaveLength(1);
+    });
+    expect(shop.shopPets.map((p) => p.type)).not.toContain("Duck");
+    expect(shop.shopPets.map((p) => p.type)).toContain("Ant");
+    expect(shop.shopFoods).toHaveLength(1);
   });
 
   it("frozen pets block stocking even when unfrozen foods exist", () => {
-    const pigeon = pet({ type:  "Pigeon" });
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const pigeon = board.getByIndex(0) as PetInstance;
     const shop: ShopState = {
       shopPets: Array(8)
         .fill(null)
@@ -174,20 +180,19 @@ describe("Shop capacity", () => {
         { type: "Honey", frozen: false },
       ],
     };
-    const { shop: result } = fireShopAbility(
-      Trigger.sell,
-      pigeon,
-      0,
-      makeBoard([pigeon]),
+
+    fireTrigger(Trigger.sell, {
+      self: pigeon,
+      level: pigeon.getLevel(),
+      team: board,
       shop,
-      PET_REGISTRY
-    );
+    });
     // falls back to the oldest food so the new one still fits
-    expect(result.shopFoods.map((f) => f.type)).toEqual([
+    expect(shop.shopFoods.map((f) => f.type)).toEqual([
       "Honey",
       "Bread Crumbs",
     ]);
-    expect(result.shopPets).toHaveLength(8);
+    expect(shop.shopPets).toHaveLength(8);
   });
 });
 

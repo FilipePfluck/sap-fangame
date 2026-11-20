@@ -1,13 +1,13 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
+import { Board, getLastBoardState } from "@/lib/game/board";
 import { mergePets, mergeError, levelUpRewardEarned } from "@/lib/game/merge";
 import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { resolveLevelUp } from "@/lib/game/shop-ability";
 import { z } from "zod";
-import { ApiBoard, ShopState } from "@/lib/types";
+import { AbilityContext, ApiBoard, ShopState } from "@/lib/types";
 
 const MergeSchema = z.object({
   from: z.number().int().min(0).max(4),
@@ -15,6 +15,7 @@ const MergeSchema = z.object({
   ...FrozenPositionsShape,
 });
 
+// TODO - Overhaul this -- too much internal logic, rather than referencing external methods
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ gameId: string }> }
@@ -67,18 +68,26 @@ export async function POST(
   const merged = mergePets(petFrom, petTo);
   const didLevelUp = merged.level > preMergeLevel;
 
-  let currentBoard: ApiBoard = [...state.board];
+  const currentBoard: ApiBoard = [...state.board];
   currentBoard[to] = merged;
   currentBoard[from] = null;
-  let currentShop: ShopState = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
-  let extraGold = 0;
+  const currentShop: ShopState = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
 
+  const board = new Board(currentBoard);
+  const pet = board.getByIndex(to);
+  if (pet == null) throw new Error("Pet not found");
+  
+  const ctx: AbilityContext = {
+    self: pet,
+    selfIndex: to,
+    level: pet.getLevel(),
+    team: board,
+    shop: currentShop,
+  };
+  
   if (didLevelUp) {
-    const result = resolveLevelUp(
-      currentBoard,
-      currentShop,
-      to,
-      preMergeLevel,
+    resolveLevelUp(
+      ctx,
       {
         rewardTier: getRewardTier(state.turn.turnNumber),
         rewardPool: SHOP_PET_POOL,
@@ -86,18 +95,15 @@ export async function POST(
         earnsReward: levelUpRewardEarned(petFrom, petTo),
       }
     );
-    currentBoard = result.board;
-    currentShop = result.shop;
-    extraGold = result.goldDelta;
   }
 
   const boardState = await prisma.boardState.create({
     data: {
       gameId,
       turnId: state.turnId,
-      boardState: toPrismaJson(currentBoard),
-      shopState: currentShop,
-      goldRemaining: state.goldRemaining + extraGold,
+      boardState: toPrismaJson(board.getData()),
+      shopState: ctx.shop!,
+      goldRemaining: state.goldRemaining + (ctx.gold?.delta ?? 0),
     },
   });
 

@@ -1,54 +1,62 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import { fireShopAbility } from "@/lib/game/shop-ability";
-import { ApiBoard, PetData, Trigger } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { fireTrigger } from "@/lib/game/shop-ability";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 describe("Otter", () => {
   // TODO - Doesn't require ability to be random to pass
   it.each([
-    { level: 1, expectedHpDifference: 1 },
-    { level: 2, expectedHpDifference: 2 },
-    { level: 3, expectedHpDifference: 3 },
+    { level: 1, expectedDiff: 1 },
+    { level: 2, expectedDiff: 2 },
+    { level: 3, expectedDiff: 3 },
   ])(
     "gives +1 health to $level random friend at level $level",
-    ({ level, expectedHpDifference }) => {
-      const otter = pet({ type: "Otter", level });
-      const board: ApiBoard = [otter, pet(), pet(), pet(), pet()];
+    ({ level, expectedDiff }) => {
+      const board = new Board([
+        pet({ type: "Otter", level }),
+        pet(),
+        pet(),
+        pet(),
+        pet(),
+      ]);
+      const otter = board.getByIndex(0) as PetInstance;
 
-      const initialTotalHealth = board
+      const initialHP = board
+        .getData()
         .map((pet) => pet!.health)
         .reduce((sum = 0, hp) => sum + hp);
 
-      const { board: result } = fireShopAbility(
-        Trigger.buy,
-        otter,
-        0,
-        board,
-        makeShop(),
-        PET_REGISTRY
-      );
+      const ctx: AbilityContext = {
+        self: otter,
+        level: otter.getLevel(),
+        team: board,
+      };
 
-      const finalTotalHealth = result
+      fireTrigger(Trigger.buy, ctx);
+
+      const finalHP = board
+        .getData()
         .map((pet) => pet!.health)
         .reduce((sum = 0, hp) => sum + hp);
 
-      expect(expectedHpDifference).toBe(finalTotalHealth - initialTotalHealth);
+      expect(expectedDiff).toBe(finalHP - initialHP);
     }
   );
 
   it("no-op when no friends on board", () => {
-    const otter = pet({ type: "Otter" });
-    const board = makeBoard([otter]);
+    const board = new Board([pet({ type: "Otter" })]);
+    const otter = board.getByIndex(0) as PetInstance;
 
-    const { board: result } = fireShopAbility(
-      Trigger.buy,
-      otter,
-      0,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
-    expect((result[0] as PetData).health).toBe(1); // Otter unchanged
+    const ctx: AbilityContext = {
+      self: otter,
+      level: otter.getLevel(),
+      team: board,
+    }
+
+    fireTrigger(Trigger.buy, ctx);
+
+    expect(board.getByIndex(0)?.getHealth()).toBe(1);
   });
 });

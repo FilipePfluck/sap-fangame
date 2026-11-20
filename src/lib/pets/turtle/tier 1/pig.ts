@@ -1,6 +1,5 @@
 import { StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { ShopActions } from "@/lib/game/ability-actions";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
@@ -12,7 +11,9 @@ export const Pig: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.sell,
     fn: (ctx) => {
-      new ShopActions(ctx).goldGain(ctx.level);
+      console.log("Activated");
+      if (ctx.gold == undefined) ctx.gold = { delta: 0 }
+      ctx.gold.delta += ctx.level;
 
       return {
         target: [],

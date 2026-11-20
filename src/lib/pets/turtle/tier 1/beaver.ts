@@ -1,4 +1,4 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -12,22 +12,14 @@ export const Beaver: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.sell,
     fn: (ctx) => {
-      const friends: { pet: PetData; idx: number }[] = [];
-      // TODO - Look into cleaning this up.  This seems unusually complicated.
-      for (let i = 0; i < ctx.board.length; i++) {
-        const p = ctx.board[i];
-        if (p !== null && i !== ctx.selfIndex) {
-          friends.push({ pet: p, idx: i });
-        }
-      }
+      if (ctx.team == undefined) return EMPTY_ABILITY_RESPONSE;
+      const friends = ctx.team.getOther(ctx.self);
       const targets = pickN(friends, 2);
-
-      for (const { pet, idx } of targets) {
-        ctx.board[idx] = { ...pet, attack: pet.attack + ctx.level };
-      }
+      const logTargets = targets.map(p => p.clone())
+      for (const target of targets) target.addAttack(ctx.level);
 
       return {
-        target: targets.map(({ pet }) => pet),
+        target: logTargets,
         change: `gave +${ctx.level} attack`,
       };
     },

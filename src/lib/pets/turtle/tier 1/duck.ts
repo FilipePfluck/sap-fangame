@@ -11,9 +11,8 @@ export const Duck: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.sell,
     fn: (ctx) => {
-      for (const shopPet of ctx.shop.shopPets) {
-        shopPet.tempHealthBonus = (shopPet.tempHealthBonus ?? 0) + ctx.level;
-      }
+      if (ctx.shop == undefined) throw new Error("Shop undefined");
+      for (const shopPet of ctx.shop.shopPets) shopPet.tempHealthBonus = (shopPet.tempHealthBonus ?? 0) + ctx.level;
 
       return {
         target: [],

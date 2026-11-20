@@ -15,24 +15,14 @@ export const Fish: Readonly<StaticPet> = {
     // lvl1 fish levels up → ctx.level=1 → +1/+1 to 2 friends
     // lvl2 fish levels up → ctx.level=2 → +2/+2 to 2 friends
     fn: (ctx) => {
-      const friends: { pet: PetData; idx: number }[] = [];
-      for (let i = 0; i < ctx.board.length; i++) {
-        const p = ctx.board[i];
-        if (p !== null && i !== ctx.selfIndex) {
-          friends.push({ pet: p, idx: i });
-        }
-      }
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      const friends = ctx.team.getOther(ctx.self);
       const targets = pickN(friends, 2);
-      for (const { pet, idx } of targets) {
-        ctx.board[idx] = {
-          ...pet,
-          attack: pet.attack + ctx.level,
-          health: pet.health + ctx.level,
-        };
-      }
+      const logTargets = targets.map(p => p.clone());
+      for (const target of targets) target.addStats([ctx.level, ctx.level]);
 
       return {
-        target: targets.map(({ pet }) => pet),
+        target: logTargets,
         change: `gave +${ctx.level}/+${ctx.level}`,
       };
     },

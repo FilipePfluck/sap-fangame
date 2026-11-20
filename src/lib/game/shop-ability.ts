@@ -16,6 +16,8 @@ import { addLevelUpReward } from "@/lib/game/shop";
 import { isTriggerPerk } from "@/lib/game/perk";
 import { Board, PetReference } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
+import { EMPTY_SHOP } from "@/__tests__/helpers";
+import { MAX_TEAM_SIZE } from "@/lib/game/rules";
 
 // TODO - Order shop abilities through a shared queue manager (supporting dynamic
 // updates) and remove the per-function orderByAttack sorting below.
@@ -90,32 +92,20 @@ export type LevelUpOptions = {
   earnsReward?: boolean;
 };
 
-// The one place a shop level-up is resolved (buying into a merge, merging,
-// food experience): the pet fires its level-up ability at its old level,
-// then a level-up reward is stocked unless `earnsReward` is false.
 export function resolveLevelUp(
-  board: (PetData | null)[],
-  shop: ShopState,
-  index: number,
-  oldLevel: number,
-  { rewardTier, rewardPool, petRegistry, earnsReward = true }: LevelUpOptions
-): ShopAbilityResult {
-  const result = fireShopAbility(
-    Trigger.level_up,
-    { ...board[index]!, level: oldLevel },
-    index,
-    board,
-    shop,
-    petRegistry
-  );
-  if (earnsReward) {
-    result.shop = addLevelUpReward(result.shop, rewardTier, rewardPool);
-  }
-  return result;
+  ctx: AbilityContext,
+  { rewardTier, rewardPool, earnsReward = true }: LevelUpOptions
+) {
+  // Reference the previous level for level-up abilities
+  ctx.level -= 1;
+  fireTrigger(Trigger.level_up, ctx);
+  ctx.shop = ctx.shop ?? EMPTY_SHOP;
+  if (earnsReward) ctx.shop = addLevelUpReward(ctx.shop, rewardTier, rewardPool);
 }
 
 // Resolves every pet that leveled up from experience between `before` and
 // `after` (food, Flounder), matching pets by board position.
+// TODO - Move this to be on PetInstance as part of "leveling" and logged, rather than handled in this odd manner
 export function resolveExperienceLevelUps(
   before: (PetData | null)[],
   after: (PetData | null)[],
@@ -305,7 +295,6 @@ export function fireAllTriggers(
       ...ctx,
       self: pet,
       level: pet.getLevel(),
-      faintedIndex: locatedPet.index,
     };
     if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(fullCtx);
 
@@ -325,13 +314,10 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   for (const { pet } of orderByAttack(petReference, (job) =>
     job.pet.getAttack()
   )) {
-    const fullCtx: AbilityContext = {
-      ...ctx,
-      self: pet,
-      level: pet.getLevel(),
-      targets: ctx.bought?.food?.fed,
-    };
-    pet.getAbilities().get(trigger)?.fn(fullCtx);
+    ctx.self = pet;
+    ctx.level = pet.getLevel();
+    ctx.targets = ctx.bought?.food?.fed
+    pet.getAbilities().get(trigger)?.fn(ctx as AbilityContext);
   }
 }
 

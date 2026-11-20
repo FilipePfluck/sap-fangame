@@ -5,8 +5,10 @@ import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFoodEffect } from "@/lib/game/food";
 import { resolveExperienceLevelUps, resolveLevelUp } from "@/lib/game/shop-ability";
 import { Chocolate } from "@/lib/foods/chocolate";
-import type { ApiBoard, ShopState } from "@/lib/types";
+import type { AbilityContext, ApiBoard, ShopState } from "@/lib/types";
 import { EMPTY_SHOP, pet } from "./helpers";
+import { Board } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 describe("getRewardTier", () => {
   it("is one above the highest unlocked tier", () => {
@@ -118,30 +120,52 @@ const OPTIONS = { rewardTier: 3, rewardPool: SHOP_PET_POOL, petRegistry: PET_REG
 
 describe("resolveLevelUp", () => {
   it("stocks a level-up reward by default", () => {
-    const board: ApiBoard = [pet({ type: "Ant", level: 2 })];
-    const { shop } = resolveLevelUp(board, EMPTY_SHOP, 0, 1, OPTIONS);
-    expect(shop.shopPets).toHaveLength(2);
+    const board = new Board([pet({ type: "Ant", level: 2 })]);
+    const ant = board.getByIndex(0) as PetInstance;
+    const shop = { ...EMPTY_SHOP };
+
+    const ctx: AbilityContext = {
+      self: ant,
+      selfIndex: 0,
+      level: ant.getLevel(),
+      team: board,
+      shop,
+    };
+
+    resolveLevelUp(ctx, OPTIONS);
+    expect(ctx.shop?.shopPets).toHaveLength(2);
   });
 
   it("stocks nothing when earnsReward is false", () => {
-    const board: ApiBoard = [pet({ type: "Ant", level: 3 })];
-    const { shop } = resolveLevelUp(board, EMPTY_SHOP, 0, 2, { ...OPTIONS, earnsReward: false });
-    expect(shop.shopPets).toEqual([]);
+    const board = new Board([pet({ type: "Ant", level: 3 })]);
+    const ant = board.getByIndex(0) as PetInstance;
+    const shop = { ...EMPTY_SHOP };
+
+    const ctx: AbilityContext = {
+      self: ant,
+      selfIndex: 0,
+      level: ant.getLevel(),
+      team: board,
+      shop,
+    };
+
+    resolveLevelUp(ctx, { ...OPTIONS, earnsReward: false });
+    expect(ctx.shop?.shopPets).toEqual([]);
   });
 });
 
 describe("resolveExperienceLevelUps", () => {
   it("stocks a level-up reward when food experience levels a pet up", () => {
-    const before: ApiBoard = [pet({ type: "Ant", xp: 1 })];
+    const before = new Board([pet({ type: "Ant", xp: 1 })]);
     const after = applyFoodEffect(Chocolate, before, 0, PET_REGISTRY);
-    const { shop } = resolveExperienceLevelUps(before, after, EMPTY_SHOP, OPTIONS);
+    const { shop } = resolveExperienceLevelUps(before.getData(), after.getData(), EMPTY_SHOP, OPTIONS);
     expect(shop.shopPets.length).toBeGreaterThan(0);
   });
 
   it("stocks nothing without a level-up", () => {
-    const before: ApiBoard = [pet({ type: "Ant" })];
+    const before = new Board([pet({ type: "Ant" })]);
     const after = applyFoodEffect(Chocolate, before, 0, PET_REGISTRY);
-    const { shop } = resolveExperienceLevelUps(before, after, EMPTY_SHOP, OPTIONS);
+    const { shop } = resolveExperienceLevelUps(before.getData(), after.getData(), EMPTY_SHOP, OPTIONS);
     expect(shop.shopPets).toEqual([]);
   });
 });

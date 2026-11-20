@@ -5,16 +5,17 @@ import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import {
-  fireShopAbility,
   fireShopFriendBought,
   fireShopFriendSummoned,
+  fireTrigger,
   resolveLevelUp,
 } from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/game/pet";
 import { z } from "zod";
-import { ApiBoard, ShopState, Trigger } from "@/lib/types";
+import { AbilityContext, ApiBoard, ShopState, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
+import { EMPTY_SHOP } from "@/__tests__/helpers";
 
 const BuyPetSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -81,7 +82,7 @@ export async function POST(
 
   const freshPet = createPet(petDef, shopPet.tempHealthBonus);
 
-  const board = new Board(state.board);
+  let board = new Board(state.board);
   const response = board.buy(freshPet, boardPosition);
 
   if (response.error)
@@ -100,7 +101,7 @@ export async function POST(
   let extraGold = 0;
 
   // Buying pets directly onto the board also counts as summoning
-  let newBoardData: ApiBoard = board.pets;
+  let newBoardData = board.getData();
   // TODO - Move abilities to  fire with more generic context to allow creating a queue of triggers to loop through and fire as needed
   if (response.wasSummoned)
     newBoardData = fireShopFriendSummoned(
@@ -109,18 +110,10 @@ export async function POST(
       PET_REGISTRY
     );
 
+  const boughtPet = board.getByIndex(boardPosition);
+  if (!boughtPet) throw new Error("Pet bought but not added to Board");
   // Fires Buy trigger on new pet
-  const buyResult = fireShopAbility(
-    Trigger.buy,
-    newBoardData[boardPosition]!,
-    boardPosition,
-    newBoardData,
-    currentShop,
-    PET_REGISTRY
-  );
-  newBoardData = buyResult.board;
-  currentShop = buyResult.shop;
-  extraGold += buyResult.goldDelta;
+  fireTrigger(Trigger.buy, { self: boughtPet, level: boughtPet.getLevel(), team: board, shop: currentShop });
 
   // Fires Friend Bought trigger
   const friendBoughtResult = fireShopFriendBought(
@@ -133,22 +126,29 @@ export async function POST(
   currentShop = friendBoughtResult.shop;
   extraGold += friendBoughtResult.goldDelta;
 
+  // TODO - Remove remaking Board as this gets rewritten to mutate the original data by each function; and ideally abstract into a class
+  // where the input is the initial state and then the updated state is provided along with changes instead of this logic ALL being in route
+  board = new Board(newBoardData);
+  const pet = board.getByIndex(boardPosition);
+  if (pet == null) throw new Error("Expected pet to be defined");
+
   if (response.levelUpReward) {
-    const levelUpResult = resolveLevelUp(
-      newBoardData,
-      currentShop,
-      boardPosition,
-      // The level of the pet it merged into.
-      state.board[boardPosition]!.level,
+    const ctx: AbilityContext = {
+      team: board,
+      shop: currentShop,
+      self: pet,
+      level: pet.getLevel()
+    }
+    resolveLevelUp(ctx,
       {
         rewardTier: getRewardTier(state.turn.turnNumber),
         rewardPool: SHOP_PET_POOL,
         petRegistry: PET_REGISTRY,
       }
     );
-    newBoardData = levelUpResult.board;
-    currentShop = levelUpResult.shop;
-    extraGold += levelUpResult.goldDelta;
+    newBoardData = ctx.team!.getData();
+    currentShop = ctx.shop ?? EMPTY_SHOP;
+    extraGold += ctx.gold?.delta ?? 0;
   }
 
   const boardState = await prisma.boardState.create({

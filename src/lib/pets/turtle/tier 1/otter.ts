@@ -1,6 +1,5 @@
 import {
   EMPTY_ABILITY_RESPONSE,
-  PetData,
   StaticPet,
   Trigger,
 } from "@/lib/types";
@@ -18,22 +17,14 @@ export const Otter: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.buy,
     fn: (ctx) => {
-      const friends: { pet: PetData; idx: number }[] = [];
-      for (let i = 0; i < ctx.board.length; i++) {
-        const p = ctx.board[i];
-        if (p !== null && i !== ctx.selfIndex) {
-          friends.push({ pet: p, idx: i });
-        }
-      }
-      if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;
+      const friends = ctx.team?.getOther(ctx.self);
+      if (friends == undefined || friends.length === 0) return EMPTY_ABILITY_RESPONSE;
       const targets = pickN(friends, ctx.level);
-
-      for (const target of targets) {
-        target.pet.health += 1;
-      }
+      const logTargets = targets.map(p => p.clone());
+      for (const target of targets) target.addHealth(1);
 
       return {
-        target: targets.map(({ pet }) => pet),
+        target: logTargets,
         change: "gave +1 health",
       };
     },
