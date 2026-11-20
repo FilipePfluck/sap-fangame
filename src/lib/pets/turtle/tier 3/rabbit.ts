@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
 
@@ -15,22 +15,25 @@ export const Rabbit: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
+    source: { relation: AbilityRelation.FRIENDLY, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (!ctx.targets) throw new Error("Target not found");
 
-      const timesActivated = ctx.self.getAbilityActivation(Trigger.friend_ate_food);
+      const timesActivated = ctx.self.getAbilityActivation(
+        Trigger.ate_food
+      );
       if (timesActivated >= TRIGGER_LIMIT) return EMPTY_ABILITY_RESPONSE;
 
       const targets = pickN(ctx.targets, TRIGGER_LIMIT - timesActivated);
-      const logTargets = targets.map(p => p.clone());
+      const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addHealth(ctx.level);
-      ctx.self.logAbilityActivated(Trigger.friend_ate_food, targets.length);
+      ctx.self.logAbilityActivated(Trigger.ate_food, targets.length);
 
       return {
         target: logTargets,
         change: `gave +${ctx.level} health`,
-      }
+      };
     },
   }),
   description: (level: number) =>

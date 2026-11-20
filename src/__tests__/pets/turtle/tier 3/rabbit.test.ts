@@ -27,7 +27,7 @@ describe("Rabbit", () => {
     }
     expect(board.getByIndex(1)?.getHealth()).toBe(8);
     expect(
-      board.getByIndex(0)?.getAbilityActivation(Trigger.friend_ate_food)
+      board.getByIndex(0)?.getAbilityActivation(Trigger.ate_food)
     ).toEqual(3);
 
     const reset = fireStartOfTurn(
@@ -51,7 +51,7 @@ describe("Rabbit", () => {
     const result = applyFoodEffect(Pill, board, 1, PET_REGISTRY);
 
     expect(result.getByIndex(0)?.getHealth()).toBe(1);
-    expect(result.getByIndex(0)?.getAbilityActivation(Trigger.friend_ate_food)).toBe(0);
+    expect(result.getByIndex(0)?.getAbilityActivation(Trigger.ate_food)).toBe(0);
     expect(result.getByIndex(1)).toBeNull();
 
     const fedFish = applyFoodEffect(Apple, result, 2, PET_REGISTRY);
@@ -84,7 +84,7 @@ describe("Rabbit", () => {
           pet({ type: "Triple Feeder" }),
           pet({
             type: "Rabbit",
-            abilityActivationsThisTurn: { [Trigger.friend_ate_food]: 1 },
+            abilityActivationsThisTurn: { [Trigger.ate_food]: 1 },
           }),
         ],
         [pet()],
@@ -98,7 +98,7 @@ describe("Rabbit", () => {
     it.skip("does not carry battle triggers back to the shop", () => {
       const rabbit = pet({
         type: "Rabbit",
-        abilityActivationsThisTurn: { [Trigger.friend_ate_food]: 1 },
+        abilityActivationsThisTurn: { [Trigger.ate_food]: 1 },
       });
       simulateBattle(
         [pet({ type: "Triple Feeder" }), rabbit],
@@ -106,7 +106,7 @@ describe("Rabbit", () => {
         registryWith(tripleFeeder)
       );
 
-      expect(rabbit.abilityActivationsThisTurn?.[Trigger.friend_ate_food]).toBe(1);
+      expect(rabbit.abilityActivationsThisTurn?.[Trigger.ate_food]).toBe(1);
     });
 
     it("triggers when a battle ability gives a friend a perk", () => {

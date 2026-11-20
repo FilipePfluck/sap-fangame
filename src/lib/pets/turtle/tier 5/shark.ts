@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const STATS_PER_LEVEL = 2;
@@ -11,7 +11,8 @@ export const Shark: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_faints,
+    trigger: Trigger.faint,
+    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       ctx.self.addStats([
         STATS_PER_LEVEL * ctx.level,
@@ -21,7 +22,7 @@ export const Shark: Readonly<StaticPet> = {
       return {
         target: [ctx.self],
         change: `gained +${ctx.level * STATS_PER_LEVEL}/${ctx.level * STATS_PER_LEVEL}`,
-      }
+      };
     },
   }),
   description: (level: number) =>

@@ -288,7 +288,7 @@ describe("Ability order", () => {
     const order: string[] = [];
     const listener = (name: string) =>
       staticPet(name, {
-        trigger: Trigger.friend_ate_food,
+        trigger: Trigger.ate_food,
         fn: ({ self }) => {
           order.push(self.getType());
           return EMPTY_ABILITY_RESPONSE;

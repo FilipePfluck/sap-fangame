@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
@@ -13,6 +13,7 @@ export const Cat: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.food_bought,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (!ctx.bought || !ctx.bought.food) return EMPTY_ABILITY_RESPONSE;
       const effect = ctx.bought?.food?.type.effect;
@@ -24,7 +25,7 @@ export const Cat: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `added x${ctx.level + 1} multiplier to ${ctx.bought.food.type.name}`
+        change: `added x${ctx.level + 1} multiplier to ${ctx.bought.food.type.name}`,
       };
     },
   }),

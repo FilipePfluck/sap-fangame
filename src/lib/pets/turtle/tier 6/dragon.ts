@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
 
@@ -15,7 +15,8 @@ export const Dragon: Readonly<StaticPet> = {
   baseHealth: 8,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_bought,
+    trigger: Trigger.buy,
+    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.boughtPet?.tier !== 1) return EMPTY_ABILITY_RESPONSE;
       if (
@@ -24,7 +25,8 @@ export const Dragon: Readonly<StaticPet> = {
           Trigger.friend_bought,
           TRIGGER_LIMIT
         )
-      ) return EMPTY_ABILITY_RESPONSE;
+      )
+        return EMPTY_ABILITY_RESPONSE;
 
       const targets = ctx.board.slice(ctx.selfIndex).filter((p) => p !== null);
       for (const target of targets) {
@@ -34,8 +36,8 @@ export const Dragon: Readonly<StaticPet> = {
 
       return {
         target: targets,
-        change: `gave +${ctx.level}/${ctx.level}`
-      }
+        change: `gave +${ctx.level}/${ctx.level}`,
+      };
     },
   }),
   description: (level: number) =>

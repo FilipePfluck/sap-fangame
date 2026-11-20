@@ -1,4 +1,4 @@
-import { DamageType, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/game/pet";
 
@@ -11,8 +11,9 @@ export const Crocodile: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const targets: PetInstance[] = []
+      const targets: PetInstance[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.enemyTeam.back()[0];
         if (!target) break;
@@ -22,8 +23,8 @@ export const Crocodile: Readonly<StaticPet> = {
 
       return {
         target: targets,
-        change: 'dealt 8 damage',
-      }
+        change: "dealt 8 damage",
+      };
     },
   }),
   description: (level: number) =>

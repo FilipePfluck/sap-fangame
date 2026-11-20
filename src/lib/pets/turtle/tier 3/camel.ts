@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Camel: Readonly<StaticPet> = {
@@ -10,7 +10,9 @@ export const Camel: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
       const friend = ctx.team.behind(ctx.self.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
@@ -19,7 +21,7 @@ export const Camel: Readonly<StaticPet> = {
       return {
         target: [target],
         change: `gave +${ctx.level}/${ctx.level * 2}`,
-      }
+      };
     },
   }),
   description: (level: number) =>

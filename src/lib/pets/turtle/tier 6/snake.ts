@@ -1,4 +1,5 @@
 import {
+  AbilityRelation, AbilityTeam,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
@@ -17,7 +18,8 @@ export const Snake: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ahead_attacks,
+    trigger: Trigger.after_attack,
+    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
         ctx.self.logAndVerifyAbilityLimit(
@@ -34,7 +36,7 @@ export const Snake: Readonly<StaticPet> = {
       return {
         target: [target],
         change: `dealt ${ctx.level * 5}`,
-      }
+      };
     },
   }),
   description: (level: number) =>

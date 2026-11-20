@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Dog: Readonly<StaticPet> = {
@@ -10,6 +10,7 @@ export const Dog: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.friend_summoned,
+    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       ctx.self.addTempStats([2 * ctx.level, ctx.level]);
 

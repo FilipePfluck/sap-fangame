@@ -1,4 +1,10 @@
-import { AbilityResponse, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  AbilityResponse,
+  AbilityTeam,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 
@@ -11,6 +17,7 @@ export const Sheep: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
       for (let i = 0; i < 2; i++) {

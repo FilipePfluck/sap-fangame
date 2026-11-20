@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { createPet } from "@/lib/game/pet";
@@ -14,6 +14,7 @@ export const Rat: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
       for (let i = 0; i < ctx.level; i++) {

@@ -1,4 +1,10 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  AbilityTeam,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
@@ -12,6 +18,7 @@ export const Rooster: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const actions = new BattleActions(ctx);
       const attack = Math.floor(ctx.self.attack * 0.5);

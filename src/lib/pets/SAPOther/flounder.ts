@@ -17,10 +17,10 @@ export const Flounder: Readonly<StaticPet> = {
   baseHealth: 4,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
     fn: (ctx) => {
       if (ctx.self !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
-      const eaten = incrementTriggerCount(ctx.self, Trigger.friend_ate_food);
+      const eaten = incrementTriggerCount(ctx.self, Trigger.ate_food);
       if (eaten < FOODS_TO_TRANSFORM) return EMPTY_ABILITY_RESPONSE;
       transformPet(
         ctx.self,

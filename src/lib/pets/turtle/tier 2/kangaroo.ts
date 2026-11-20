@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Kangaroo: Readonly<StaticPet> = {
@@ -9,15 +9,15 @@ export const Kangaroo: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ahead_attacks,
+    trigger: Trigger.after_attack,
+    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      ctx.self.attack += ctx.level;
-      ctx.self.health += ctx.level;
+      ctx.self.addStats([ctx.level, ctx.level]);
 
       return {
         target: [ctx.self],
         change: `gained +${ctx.level}/${ctx.level}`,
-      }
+      };
     },
   }),
   description: (level: number) =>

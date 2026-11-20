@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/game/pet";
 
@@ -11,6 +11,7 @@ export const Cricket: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.selfIndex == undefined) throw new Error("Expected pet index");
 
@@ -22,7 +23,7 @@ export const Cricket: Readonly<StaticPet> = {
         }),
         index: ctx.selfIndex,
         sourceAttack: ctx.self.getAttack(),
-      })
+      });
 
       return {
         target: [],
@@ -30,5 +31,6 @@ export const Cricket: Readonly<StaticPet> = {
       };
     },
   }),
-  description: (level: number) => `Faint: Summon one ${level}/${level} Zombie Cricket.`
+  description: (level: number) =>
+    `Faint: Summon one ${level}/${level} Zombie Cricket.`,
 };

@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -14,7 +14,8 @@ export const Ox: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ahead_faints,
+    trigger: Trigger.faint,
+    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
         ctx.self.logAndVerifyAbilityLimit(
@@ -30,7 +31,7 @@ export const Ox: Readonly<StaticPet> = {
       return {
         target: [ctx.self],
         change: `gained +1 attack and Melon`,
-      }
+      };
     },
   }),
   description: (level: number) =>

@@ -1,7 +1,5 @@
-import { DamageType, PetData, StaticPet, Trigger } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
+import { AbilityRelation, AbilityTeam, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
 import { PetInstance } from "@/lib/game/pet";
 
 export const Dolphin: Readonly<StaticPet> = {
@@ -13,7 +11,9 @@ export const Dolphin: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
       const targets: PetInstance[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const alive = ctx.enemyTeam.getLiving();
@@ -27,8 +27,8 @@ export const Dolphin: Readonly<StaticPet> = {
 
       return {
         target: targets,
-        change: 'dealt 4 damage'
-      }
+        change: "dealt 4 damage",
+      };
     },
   }),
   description: (level: number) =>

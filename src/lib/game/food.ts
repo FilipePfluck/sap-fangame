@@ -31,7 +31,7 @@ export function applyFoodEffect(
   bought.fed = pickTargets(bought, board, index);
 
   if (!bought.type.skipsFriendAteFood) {
-    fireTrigger(Trigger.friend_ate_food, {
+    fireTrigger(Trigger.ate_food, {
       team: board,
       bought: { food: bought },
     });

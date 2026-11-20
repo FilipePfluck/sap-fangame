@@ -12,13 +12,13 @@ export const Jerboa: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
     fn: (ctx) => {
       if (ctx.foodGroup !== "apple") return EMPTY_ABILITY_RESPONSE;
       if (
         !tryIncrementTriggerCount(
           ctx.self,
-          Trigger.friend_ate_food,
+          Trigger.ate_food,
           TRIGGER_LIMIT
         )
       ) return EMPTY_ABILITY_RESPONSE;

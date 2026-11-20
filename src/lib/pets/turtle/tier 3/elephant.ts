@@ -1,4 +1,12 @@
-import { AbilityResponse, DamageType, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  AbilityResponse,
+  AbilityTeam,
+  DamageType,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Elephant: Readonly<StaticPet> = {
@@ -10,16 +18,18 @@ export const Elephant: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
       const response: AbilityResponse = {
         target: [],
-        change: 'dealt 1 damage',
-      }
+        change: "dealt 1 damage",
+      };
 
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.team.behind(ctx.self.getId());
         if (!target) return response;
-        response.target.push(target);
+        response.target.push(target.clone());
         target.takeDamage(1, DamageType.ABILITY);
       }
 

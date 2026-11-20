@@ -111,32 +111,49 @@ export type AbilityContext = {
 
 export enum Trigger {
   sell,
+  // TODO - Verify if buy refers to pets, foods, or both
   buy,
   faint,
   start_of_battle,
   level_up,
-  friend_summoned,
   start_of_turn,
   end_turn,
   before_attack,
   after_attack,
   knock_out,
   hurt,
-  friend_ahead_attacks,
-  friend_ate_food,
-  friend_bought,
-  friend_ahead_faints,
-  friend_hurt,
-  friend_faints,
+  ate_food,
   food_bought,
   transformed,
   summoned,
 }
 
-export type Ability = {
-  trigger: Trigger,
-  fn: (ctx: AbilityContext) => AbilityResponse,
+export enum AbilityRelation {
+  SELF,
+  FRIENDLY,
+  FRIEND,
+  BEHIND,
+  AHEAD,
+  ADJACENT,
+  ANY_BEHIND,
+  ANY_AHEAD,
 }
+
+export enum AbilityTeam {
+  ANY,
+  PLAYER,
+  ENEMY,
+}
+
+export type Ability = {
+  trigger: Trigger;
+  // Which team and related pets should activate the ability
+  // Ex: Hedgehog (team: player, relation: self) - Activates when it itself faints
+  // Ex: Turkey (team: player, relation: friend) - Activates on another pet summoning
+  // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
+  source: { team: AbilityTeam; relation: AbilityRelation };
+  fn: (ctx: AbilityContext) => AbilityResponse;
+};
 
 export type AbilityResponse = {
   target: PetInstance[],

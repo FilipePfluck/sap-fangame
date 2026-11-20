@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Pig: Readonly<StaticPet> = {
@@ -10,9 +10,10 @@ export const Pig: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       console.log("Activated");
-      if (ctx.gold == undefined) ctx.gold = { delta: 0 }
+      if (ctx.gold == undefined) ctx.gold = { delta: 0 };
       ctx.gold.delta += ctx.level;
 
       return {

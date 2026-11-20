@@ -1,4 +1,5 @@
 import {
+  AbilityRelation, AbilityTeam,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
@@ -15,6 +16,7 @@ export const Rhino: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const target = ctx.enemyTeam.front()[0];
       if (!target) return EMPTY_ABILITY_RESPONSE;
@@ -24,10 +26,10 @@ export const Rhino: Readonly<StaticPet> = {
 
       return {
         target: [logTarget],
-        change: `dealt ${isTier1 ? ctx.level * 8 : ctx.level * 4} damage`
-      }
+        change: `dealt ${isTier1 ? ctx.level * 8 : ctx.level * 4} damage`,
+      };
     },
   }),
-  description:
-    (level: number) => `Knock out: Deal ${4 * level} damage to the first enemy. Double against Tier 1 Pets.`,
+  description: (level: number) =>
+    `Knock out: Deal ${4 * level} damage to the first enemy. Double against Tier 1 Pets.`,
 };

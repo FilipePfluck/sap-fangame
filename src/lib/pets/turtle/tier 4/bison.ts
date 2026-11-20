@@ -1,4 +1,5 @@
 import {
+  AbilityRelation, AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -14,12 +15,15 @@ export const Bison: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const firstBison = ctx.team?.getLiving()
-        .filter(p => p.getType() === "Bison")[0];
+      const firstBison = ctx.team
+        ?.getLiving()
+        .filter((p) => p.getType() === "Bison")[0];
 
-      if (!firstBison) return EMPTY_ABILITY_RESPONSE
-      if (firstBison.getId() !== ctx.self.getId()) return EMPTY_ABILITY_RESPONSE;
+      if (!firstBison) return EMPTY_ABILITY_RESPONSE;
+      if (firstBison.getId() !== ctx.self.getId())
+        return EMPTY_ABILITY_RESPONSE;
 
       const hasLevel3Friend = ctx.team
         ?.getOther(ctx.self)

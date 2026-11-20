@@ -1,4 +1,5 @@
 import {
+  AbilityRelation, AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -16,11 +17,13 @@ export const Otter: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.buy,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.self);
-      if (friends == undefined || friends.length === 0) return EMPTY_ABILITY_RESPONSE;
+      if (friends == undefined || friends.length === 0)
+        return EMPTY_ABILITY_RESPONSE;
       const targets = pickN(friends, ctx.level);
-      const logTargets = targets.map(p => p.clone());
+      const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addHealth(1);
 
       return {
@@ -29,5 +32,6 @@ export const Otter: Readonly<StaticPet> = {
       };
     },
   }),
-  description: (level: number) => `Buy: Give ${numberToText[level]} random friend +1 health.`,
+  description: (level: number) =>
+    `Buy: Give ${numberToText[level]} random friend +1 health.`,
 };

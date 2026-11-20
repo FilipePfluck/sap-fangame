@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { livingPets } from "@/lib/utils/combat";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,18 +11,17 @@ export const Mammoth: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const targets = livingPets(ctx.team)
-      for (const friend of targets) {
-        if (friend === ctx.self) continue;
-        friend.attack += 2 * ctx.level;
-        friend.health += 2 * ctx.level;
-      }
+      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+      const targets = ctx.team.getOther(ctx.self);
+      const logTargets = targets.map(p => p.clone());
+      for (const friend of targets) friend.addStats([ 2 * ctx.level, 2 * ctx.level ]);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
-      }
+      };
     },
   }),
   description: (level: number) =>

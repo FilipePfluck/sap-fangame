@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { CoconutPerk } from "@/lib/perks/coconut";
 
@@ -11,6 +11,7 @@ export const Gorilla: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.self.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
@@ -20,8 +21,8 @@ export const Gorilla: Readonly<StaticPet> = {
 
       return {
         target: [ctx.self],
-        change: 'gained Coconut',
-      }
+        change: "gained Coconut",
+      };
     },
   }),
   description: (level: number) =>

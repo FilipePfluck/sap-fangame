@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
@@ -12,13 +12,9 @@ export const Hippo: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      if (
-        ctx.self.logAndVerifyAbilityLimit(
-          Trigger.knock_out,
-          TRIGGER_LIMIT
-        )
-      )
+      if (ctx.self.logAndVerifyAbilityLimit(Trigger.knock_out, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
       ctx.self.addStats([3 * ctx.level, 3 * ctx.level]);
 
@@ -28,7 +24,6 @@ export const Hippo: Readonly<StaticPet> = {
       };
     },
   }),
-  description:
-    (level: number) =>
+  description: (level: number) =>
     `Knock out: Gain +${3 * level} attack and +${3 * level} health. Works 3 times per battle.`,
 };

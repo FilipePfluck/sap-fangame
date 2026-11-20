@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,11 +11,12 @@ export const Beaver: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.team == undefined) return EMPTY_ABILITY_RESPONSE;
       const friends = ctx.team.getOther(ctx.self);
       const targets = pickN(friends, 2);
-      const logTargets = targets.map(p => p.clone())
+      const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addAttack(ctx.level);
 
       return {

@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { Milk } from "@/lib/foods/milk";
@@ -17,13 +17,14 @@ export const Cow: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.buy,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       const milk = MILK_BY_LEVEL[ctx.level - 1];
       new ShopActions(ctx).replaceShopFood(Array(MILKS_STOCKED).fill(milk));
 
       return {
         target: [],
-        change: `replaced shop with two ${MILK_BY_LEVEL[ctx.level-1].name}`,
+        change: `replaced shop with two ${MILK_BY_LEVEL[ctx.level - 1].name}`,
       };
     },
   }),

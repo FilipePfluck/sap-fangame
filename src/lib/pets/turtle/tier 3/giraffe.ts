@@ -1,4 +1,5 @@
 import {
+  AbilityRelation, AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   PetData,
   StaticPet,
@@ -15,20 +16,20 @@ export const Giraffe: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
-      const friends = ctx.team?.allAhead(ctx.self.getId())
-        .slice(-ctx.level)
+      const friends = ctx.team?.allAhead(ctx.self.getId()).slice(-ctx.level);
 
       if (!friends) return EMPTY_ABILITY_RESPONSE;
       if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;
 
-      const target = friends.map(p => p.clone());
+      const target = friends.map((p) => p.clone());
       for (const friend of friends) friend.addStats([1, 1]);
 
       return {
         target: target,
-        change: 'gave +1/+1',
-      }
+        change: "gave +1/+1",
+      };
     },
   }),
   description: (level: number) =>

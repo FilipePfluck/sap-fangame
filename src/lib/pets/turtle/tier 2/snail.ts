@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Snail: Readonly<StaticPet> = {
@@ -10,12 +10,13 @@ export const Snail: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
+    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (ctx.lastBattleResult !== "LOSS") return EMPTY_ABILITY_RESPONSE;
 
       const targets = ctx.team?.allAhead(ctx.self.getId()).slice(-3);
       if (!targets) return EMPTY_ABILITY_RESPONSE;
-      const logTargets = targets.map(p => p.clone());
+      const logTargets = targets.map((p) => p.clone());
 
       for (const target of targets) target.addAttack(ctx.level);
 

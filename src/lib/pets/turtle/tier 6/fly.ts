@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { createPet } from "@/lib/game/pet";
 import { BattleActions } from "@/lib/game/ability-actions";
@@ -14,7 +14,8 @@ export const Fly: Readonly<StaticPet> = {
   baseHealth: 4,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_faints,
+    trigger: Trigger.faint,
+    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
     fn: (ctx) => {
       if (
         ctx.self.logAndVerifyAbilityLimit(Trigger.friend_faints, TRIGGER_LIMIT)
@@ -29,11 +30,11 @@ export const Fly: Readonly<StaticPet> = {
         zombieFly,
         ctx.faintedIndex ?? ctx.selfIndex
       );
-      
+
       return {
         target: [],
         change: `summoned ${ctx.level * 4}/${ctx.level * 4} Zombie Fly`,
-      }
+      };
     },
   }),
   doesNotActivate: [ZombieFly.name],
