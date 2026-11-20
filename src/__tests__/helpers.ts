@@ -3,7 +3,6 @@ import { getMinimumXpFor } from "@/lib/game/board";
 import {
   Ability,
   ApiBoard,
-  BattleAbilityContext,
   PetData,
   ShopState,
   StaticPet,
@@ -13,7 +12,7 @@ import { PetInstance } from "@/lib/game/pet";
 
 export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 
-export function pet(petData: Partial<PetData> = {}): PetData {
+export function pet(petData: Partial<PetData> & { level?: number } = {}): PetData {
   const data = structuredClone(petData);
   const level = data.level ?? 1;
   return {
@@ -22,7 +21,6 @@ export function pet(petData: Partial<PetData> = {}): PetData {
     attack: data.attack ?? 1,
     health: data.health ?? 1,
     perk: data.perk ?? null,
-    level,
     xp: data.xp ?? getMinimumXpFor(level),
     abilityActivationsThisTurn: {} as Record<Trigger, number>,
   };

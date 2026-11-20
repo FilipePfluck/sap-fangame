@@ -15,7 +15,6 @@ export type PetData = {
   maxHealth?: number;
   perk: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
   xp: number;
-  level: number;
   // TODO - Retrofit tests to remove "optional" tag
   sellValue?: number;
   // Portions of attack/health already included above that are removed at the

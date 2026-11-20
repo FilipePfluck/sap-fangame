@@ -130,7 +130,11 @@ export class PetInstance {
   getMaxStats = () => [this.data.maxAttack, this.data.maxHealth];
   getXp = () => this.data.xp;
   // TODO: Remove Lvl from PetData
-  getLevel = () => this.data.level;
+  getLevel = () => {
+    if (this.data.xp >= 5) return 3;
+    if (this.data.xp >= 2) return 2;
+    return 1;
+  };
   getPerk = () => this.data.perk;
   setPerk = (perk: BasePerkType) => (this.data.perk = { ...perk });
   // TODO: Implement sell value to update based on level-up
@@ -309,10 +313,7 @@ export class PetInstance {
     return value;
   }
 
-  logAndVerifyAbilityLimit(
-    trigger: Trigger,
-    triggerLimit: number
-  ): boolean {
+  logAndVerifyAbilityLimit(trigger: Trigger, triggerLimit: number): boolean {
     const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
     this.logAbilityActivated(trigger);
     return count >= triggerLimit;
