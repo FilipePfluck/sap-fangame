@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { battleContext, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
-import { Trigger } from "@/lib/types";
 import { petToString } from "@/lib/utils/flavor-text";
 import { simulateBattle } from "@/lib/game/battle";
 

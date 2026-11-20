@@ -67,20 +67,3 @@ export function makeShop(
     shopFoods: foodTypes.map((t) => ({ type: t, frozen: false })),
   };
 }
-
-export function battleContext(
-  self: PetData,
-  team: PetData[],
-  enemyTeam: PetData[]
-): BattleAbilityContext {
-  return {
-    self,
-    selfIndex: team.indexOf(self),
-    team,
-    enemyTeam,
-    level: self.level,
-    summonRequests: [],
-    hurtPets: [],
-    petRegistry: PET_REGISTRY,
-  };
-}

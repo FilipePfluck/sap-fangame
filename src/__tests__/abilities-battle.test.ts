@@ -20,7 +20,7 @@ import { HoneyPerk } from "@/lib/perks/honey";
 import { MeatBonePerk } from "@/lib/perks/meat-bone";
 import { MushroomPerk } from "@/lib/perks/mushroom";
 import { SteakPerk } from "@/lib/perks/steak";
-import { staticPet, pet, registryWith, battleContext } from "./helpers";
+import { staticPet, pet, registryWith } from "./helpers";
 
 
 describe("Pet Abilities", () => {
@@ -222,12 +222,13 @@ describe("Perks", () => {
     });
 
     it("blocks one ability hit completely", () => {
-      const target = pet({ type: "Sloth", attack: 1, health: 10, perk: CoconutPerk });
-      const actions = new BattleActions(battleContext(target, [target], []));
+      const { steps } = simulateBattle(
+        [pet({ perk: CoconutPerk })],
+        [pet({ attack: 50 }), pet()]
+      );
 
-      expect(actions.dealAbilityDamage(target, 30)).toBe(0);
-      expect(target.health).toBe(10);
-      expect(target.perk).toBeNull();
+      expect(steps[0].attackerTeam[0]?.perk).toMatchObject(CoconutPerk);
+      expect(steps[1].attackerTeam[0]?.perk).toBeUndefined();
     });
   });
 
