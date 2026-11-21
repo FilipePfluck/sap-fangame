@@ -1,8 +1,4 @@
-import {
-  PetData,
-  Trigger,
-
-} from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/game/perk";
 
 export const BreadPerk: TriggerPerk = {
@@ -13,15 +9,7 @@ export const BreadPerk: TriggerPerk = {
   trigger: Trigger.end_turn,
 };
 
-export function breadEffect({ self }: { self: PetData }) {
+export function breadEffect(ctx: AbilityContext) {
   const BREAD_STRENGTH = 7;
-
-  self.tempHealth = self.tempHealth ?? 0;
-
-  // TODO - Extract temporary stat logic to a dedicate location - and likely decouple "real" stats from "temp" stats (i.e. don't increase HP based on tempHP)
-  const distanceFromStatCap = 50 - self.health;
-  const breadContribution = Math.min(distanceFromStatCap, BREAD_STRENGTH);
-
-  self.tempHealth += breadContribution;
-  self.health += breadContribution;
+  ctx.self.addTempStats([0, BREAD_STRENGTH]);
 }

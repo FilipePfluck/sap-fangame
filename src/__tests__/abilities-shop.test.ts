@@ -16,7 +16,7 @@ import { EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types
 import { BreadPerk } from "@/lib/perks/bread";
 import { GarlicPerk } from "@/lib/perks/garlic";
 import { HoneyPerk } from "@/lib/perks/honey";
-import { staticPet, makeBoard, makeShop, pet, registryWith } from "./helpers";
+import { staticPet, makeShop, pet, registryWith } from "./helpers";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/game/pet";
 
@@ -274,7 +274,7 @@ describe("Ability order", () => {
     const low = listener("Low Dragon");
     const high = listener("High Dragon");
     const registry = registryWith(low, high);
-    const board = makeBoard([
+    const board = new Board([
       pet({ type:  "Low Dragon" }),
       pet({ type:  "High Dragon", attack: 9 }),
     ]);
@@ -356,14 +356,14 @@ describe("Bread perk", () => {
 describe("fireShopFaint", () => {
   it("fires the target's faint ability, landing any summon in the same slot", () => {
     const cricket = pet({ type:  "Cricket" });
-    const board = makeBoard([cricket]);
+    const board = new Board([cricket]);
     const result = fireShopFaint(board, 0, PET_REGISTRY);
     expect(result[0]?.type).toBe("Zombie Cricket");
   });
 
   it("flings later summons when the Pill opens only one slot", () => {
     const cricket = pet({ type:  "Cricket", perk: HoneyPerk });
-    const board = makeBoard([cricket]);
+    const board = new Board([cricket]);
     const result = fireShopFaint(board, 0, PET_REGISTRY);
 
     expect(result[0]?.type).toBe("Zombie Cricket");
@@ -371,7 +371,7 @@ describe("fireShopFaint", () => {
   });
 
   it("flings the second Ram when Sheep faints in a full shop board", () => {
-    const board = makeBoard([
+    const board = new Board([
       pet({ type:  "Sheep" }),
       pet(),
       pet(),
@@ -384,7 +384,7 @@ describe("fireShopFaint", () => {
   });
 
   it("fires Friend ahead faints for the pet behind", () => {
-    const board = makeBoard([pet(), pet({ type:  "Ox" })]);
+    const board = new Board([pet(), pet({ type:  "Ox" })]);
     const result = fireShopFaint(board, 0, PET_REGISTRY);
 
     expect(result[1]).toMatchObject({ attack: 2, health: 1 });
@@ -392,7 +392,7 @@ describe("fireShopFaint", () => {
   });
 
   it("fires Friend ahead faints once per turn", () => {
-    const board = makeBoard([
+    const board = new Board([
       pet(),
       pet(),
       pet({ type:  "Ox" }),
@@ -419,14 +419,14 @@ describe("fireShopFaint", () => {
 
   it("summons a Bee when a Honey pet is pilled", () => {
     const honeySloth = pet({ perk: HoneyPerk });
-    const result = fireShopFaint(makeBoard([honeySloth]), 0, PET_REGISTRY);
+    const result = fireShopFaint(new Board([honeySloth]), 0, PET_REGISTRY);
 
     expect(result[0]?.type).toBe("Bee");
   });
 
   it("just removes a pet with no faint ability", () => {
     const sloth = pet();
-    const board = makeBoard([sloth]);
+    const board = new Board([sloth]);
     const result = fireShopFaint(board, 0, PET_REGISTRY);
     expect(result[0]).toBeNull();
   });
@@ -435,7 +435,7 @@ describe("fireShopFaint", () => {
     const sloth1 = pet();
     const badger = pet({ type: "Badger", attack: 6 })
     const sloth2 = pet();
-    const board = makeBoard([sloth1, badger, sloth2]);
+    const board = new Board([sloth1, badger, sloth2]);
     const result = fireShopFaint(board, 1, PET_REGISTRY);
     // Badger's faint deals 50% of its attack (3) to both compacted neighbors.
     expect((result[0] as PetData).health).toBe(-2); // 1 - 3
@@ -454,7 +454,7 @@ describe("fireShopFriendSummoned", () => {
     ({ level, expected }) => {
       const horse = pet({ type: "Horse", level });
       const sloth = pet();
-      const board = makeBoard([horse, sloth]);
+      const board = new Board([horse, sloth]);
       const result = fireShopFriendSummoned(board, 1, PET_REGISTRY);
 
       expect((result[1] as PetData).attack).toBe(expected);
@@ -463,7 +463,7 @@ describe("fireShopFriendSummoned", () => {
 
   it("does not fire on itself when bought", () => {
     const horse = pet({ type: "Horse" });
-    const board = makeBoard([horse]);
+    const board = new Board([horse]);
     const result = fireShopFriendSummoned(board, 0, PET_REGISTRY);
 
     expect((result[0] as PetData).attack).toBe(1);
@@ -473,7 +473,7 @@ describe("fireShopFriendSummoned", () => {
   it("no-op when no pet has a friend-summoned ability", () => {
     const sloth1 = pet();
     const sloth2 = pet();
-    const board = makeBoard([sloth1, sloth2]);
+    const board = new Board([sloth1, sloth2]);
     const result = fireShopFriendSummoned(board, 1, PET_REGISTRY);
 
     expect((result[0] as PetData).attack).toBe(1);
@@ -508,7 +508,7 @@ describe("fireShopFriendSummoned", () => {
     "grants +1 experience up to $expectedCount times at level $level",
     ({ level, expectedCount }) => {
       const alpaca = pet({ type:  "Alpaca", level });
-      let board = makeBoard([
+      let board = new Board([
         alpaca,
         pet(),
         pet(),
@@ -537,7 +537,7 @@ describe("fireShopFriendSummoned", () => {
 
 describe("fireShopFaint", () => {
   it("summons nothing in the shop, where there is no opposing team", () => {
-    const board = makeBoard([pet({ type:  "Rat", level: 3 }), pet({ type:  "Horse" })]);
+    const board = new Board([pet({ type:  "Rat", level: 3 }), pet({ type:  "Horse" })]);
     const result = fireShopFaint(board, 0, PET_REGISTRY);
 
     expect(result[0]).toBeNull();

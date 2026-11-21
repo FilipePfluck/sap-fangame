@@ -50,14 +50,6 @@ export function registryWith(...pets: StaticPet[]): Record<string, StaticPet> {
   };
 }
 
-export function makeBoard(pets: (PetData | null)[]): ApiBoard {
-  const board: ApiBoard = [null, null, null, null, null];
-  pets.forEach((p, i) => {
-    board[i] = p;
-  });
-  return board;
-}
-
 export function makeShop(
   petType: string[] = [],
   foodTypes: string[] = []
