@@ -10,7 +10,7 @@ describe("Duck", () => {
     "increments shop health for all current shop pets by $level at level $level",
     ({ level }) => {
       const board = new Board([pet({ type: "Duck", level })]);
-      const duck = board.getByIndex(0) as PetInstance;
+      const duck = board.get(0) as PetInstance;
       const shop = makeShop(["Sloth", "Ant", "Beaver", "Badger", "Bison"]);
 
       const ctx = {

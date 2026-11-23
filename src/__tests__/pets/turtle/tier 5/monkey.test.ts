@@ -18,8 +18,8 @@ describe("Monkey", () => {
         "WIN",
       );
 
-      expect(result.getByIndex(0)?.getStats()).toMatchObject([expected, expected]);
-      expect(result.getByIndex(1)?.getStats()).toMatchObject([1, 1]);
+      expect(result.get(0)?.getStats()).toMatchObject([expected, expected]);
+      expect(result.get(1)?.getStats()).toMatchObject([1, 1]);
     }
   );
 });

@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const STATS_PER_LEVEL = 2;
@@ -12,7 +12,7 @@ export const Shark: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
       ctx.source.addStats([
         STATS_PER_LEVEL * ctx.level,

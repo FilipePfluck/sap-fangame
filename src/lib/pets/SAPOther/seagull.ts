@@ -13,7 +13,7 @@ export const Seagull: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
 
-      const summoned = ctx.team.getByIndex(ctx.summonedIndex);
+      const summoned = ctx.team.get(ctx.summonedIndex);
       const perk = ctx.source.getPerk();
       if (summoned == null) return EMPTY_ABILITY_RESPONSE;
       if (!perk || summoned.getPerk()?.name === perk.name)

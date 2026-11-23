@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, PetData, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, PetData, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/game/pet";
 import { ChiliPerk } from "@/lib/perks/chili";
@@ -13,9 +13,9 @@ export const Deer: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
 
       const summonData: Partial<PetData> = {
@@ -29,6 +29,7 @@ export const Deer: Readonly<StaticPet> = {
         pet: new PetInstance(summonData),
         index: ctx.sourceIndex,
         sourceAttack: ctx.source.getAttack(),
+        skipsFriendSummoned: false,
       })
 
       return {

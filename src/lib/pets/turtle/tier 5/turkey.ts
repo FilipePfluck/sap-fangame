@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Turkey: Readonly<StaticPet> = {
@@ -10,17 +10,18 @@ export const Turkey: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const index = ctx.summonedIndex;
-      if (index === undefined) return EMPTY_ABILITY_RESPONSE;
-      const summoned = ctx.team[index];
-      if (!summoned || summoned.health <= 0) return EMPTY_ABILITY_RESPONSE;
-      summoned.attack += 3 * ctx.level;
-      summoned.health += ctx.level;
+      const index = ctx.sourceIndex;
+      if (index === undefined) throw new Error("Expected sourceIndex to be defined");
+
+      const summoned = ctx.team.get(index);
+      if (!summoned || summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
+      const target = [summoned.clone()];
+      summoned.addStats([3 * ctx.level, ctx.level]);
 
       return {
-        target: [ctx.team[index]!],
+        target,
         change: `gave +${3 * ctx.level}/${ctx.level}`,
       };
     },

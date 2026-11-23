@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,7 +11,7 @@ export const Seal: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const fedPets = ctx.bought?.food?.fed;
       if (!fedPets) return EMPTY_ABILITY_RESPONSE;

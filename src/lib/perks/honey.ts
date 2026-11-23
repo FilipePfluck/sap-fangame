@@ -11,11 +11,12 @@ export const HoneyPerk: TriggerPerk = {
 };
 
 export function honeyEffect(ctx: AbilityContext) {
-  if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
 
   ctx.team.pushSummonQueue({
     index: 0,
     pet: new PetInstance({ type: "Bee", attack: 1, health: 1 }),
     sourceAttack: ctx.self.getAttack(),
+    skipsFriendSummoned: false,
   });
 }

@@ -26,8 +26,8 @@ describe("Penguin", () => {
 
       fireTrigger(Trigger.start_of_turn, ctx);
 
-      expect(board.getByIndex(1)?.getStats()).toMatchObject([ expected, expected ]);
-      expect(board.getByIndex(2)?.getStats()).toMatchObject([ expected, expected ]);
+      expect(board.get(1)?.getStats()).toMatchObject([ expected, expected ]);
+      expect(board.get(2)?.getStats()).toMatchObject([ expected, expected ]);
     }
   );
 
@@ -40,7 +40,7 @@ describe("Penguin", () => {
     ]);
     fireStartOfTurn(board, makeShop());
 
-    const friends = board.allBehind(board.getByIndex(0)!.getId());
+    const friends = board.allBehind(board.get(0)!.getId());
     expect(friends.reduce((sum, friend) => sum + friend.getAttack(), 0)).toBe(5);
     expect(friends.reduce((sum, friend) => sum + friend.getHealth(), 0)).toBe(5);
   });
@@ -49,13 +49,13 @@ describe("Penguin", () => {
     const board = new Board([pet({ type: "Penguin" }), pet({ level: 1 })]);
     fireStartOfTurn(board, makeShop());
 
-    expect(board.getByIndex(1)?.getStats()).toMatchObject([ 1, 1 ]);
+    expect(board.get(1)?.getStats()).toMatchObject([ 1, 1 ]);
   });
 
   it("never buffs itself", () => {
     const board = new Board([pet({ type: "Penguin", level: 2 })]);
     fireStartOfTurn(board, makeShop());
 
-    expect(board.getByIndex(0)?.getStats()).toMatchObject([ 1, 1 ]);
+    expect(board.get(0)?.getStats()).toMatchObject([ 1, 1 ]);
   });
 });

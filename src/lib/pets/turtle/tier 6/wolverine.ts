@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const FRIENDS_HURT_PER_ACTIVATION = 4;
@@ -12,15 +12,19 @@ export const Wolverine: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
       // Every hurt counts, including several on the same friend. Only a Tiger
       // repeat skips counting: it replays the hurt that was just counted.
       const friendsHurt = ctx.externallyActivated
-        ? ctx.source.getAbilityActivation(Trigger.friend_hurt)
-        : ctx.source.logAbilityActivated(Trigger.friend_hurt);
+        ? ctx.source.getAbilityActivation(Trigger.hurt)
+        : ctx.source.logAbilityActivated(Trigger.hurt);
+
       if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0)
         return EMPTY_ABILITY_RESPONSE;
+
+      // If hurt in shop, the triggers increment but the enemy does not exist
+      if (ctx.enemyTeam == undefined) return EMPTY_ABILITY_RESPONSE;
 
       const targets = ctx.enemyTeam.getLiving();
       const logTargets = targets.map((p) => p.clone());

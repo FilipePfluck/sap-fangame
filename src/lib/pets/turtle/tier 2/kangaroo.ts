@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Kangaroo: Readonly<StaticPet> = {
@@ -10,7 +10,7 @@ export const Kangaroo: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
-    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
       ctx.source.addStats([ctx.level, ctx.level]);
 

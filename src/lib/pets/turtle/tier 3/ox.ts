@@ -1,11 +1,9 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
 
-// TODO - The real ability is "Gain Melon perk and +1 attack. Works 1 / 2 / 3
-// times per turn"; this one scales the attack with level instead.
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
   sprite: "/sap/Ox.webp",
@@ -15,14 +13,9 @@ export const Ox: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      if (
-        ctx.source.logAndVerifyAbilityLimit(
-          Trigger.friend_ahead_faints,
-          TRIGGER_LIMIT
-        )
-      )
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.faint, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
 
       ctx.source.addAttack(1);

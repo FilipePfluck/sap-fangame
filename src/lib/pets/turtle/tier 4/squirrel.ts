@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Squirrel: Readonly<StaticPet> = {
@@ -10,8 +10,9 @@ export const Squirrel: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
+      if (ctx.shop == undefined) throw new Error("Expected shop to be defined");
       for (const food of ctx.shop.shopFoods)
         food.discount = (food.discount ?? 0) + ctx.level;
 

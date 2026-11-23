@@ -74,7 +74,7 @@ export async function POST(
   const currentShop: ShopState = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
 
   const board = new Board(currentBoard);
-  const pet = board.getByIndex(to);
+  const pet = board.get(to);
   if (pet == null) throw new Error("Pet not found");
   
   const ctx: AbilityContext = {

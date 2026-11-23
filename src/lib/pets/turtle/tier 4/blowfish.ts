@@ -1,5 +1,5 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
@@ -17,7 +17,7 @@ export const Blowfish: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
       const enemy = pickRandom(ctx.enemyTeam.getLiving());

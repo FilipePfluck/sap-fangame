@@ -21,7 +21,7 @@ describe("Bison", () => {
         "WIN"
       );
 
-      expect(result.getByIndex(0)?.getStats()).toEqual([expected, expected]);
+      expect(result.get(0)?.getStats()).toEqual([expected, expected]);
     }
   );
 
@@ -35,7 +35,7 @@ describe("Bison", () => {
       "WIN"
     );
 
-    expect(result.getByIndex(0)?.getStats()).toEqual([1, 1]);
+    expect(result.get(0)?.getStats()).toEqual([1, 1]);
   });
 
   it("no-op if it is the level-3 friend", () => {
@@ -46,7 +46,7 @@ describe("Bison", () => {
       "WIN"
     );
 
-    expect(result.getByIndex(0)?.getStats()).toEqual([1, 1]);
+    expect(result.get(0)?.getStats()).toEqual([1, 1]);
   });
 
   it("only the first Bison on the board applies the buff", () => {
@@ -61,7 +61,7 @@ describe("Bison", () => {
       "WIN"
     );
 
-    expect(result.getByIndex(0)?.getStats()).toEqual([3, 3]);
-    expect(result.getByIndex(1)?.getStats()).toEqual([1, 1]);
+    expect(result.get(0)?.getStats()).toEqual([3, 3]);
+    expect(result.get(1)?.getStats()).toEqual([1, 1]);
   });
 });

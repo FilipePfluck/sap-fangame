@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   PetData,
   StaticPet,
@@ -22,9 +21,9 @@ export const Spider: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
       const pack = Object.values(ctx.team.getPetRegistry());
       const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
@@ -35,13 +34,13 @@ export const Spider: Readonly<StaticPet> = {
         attack: 2 * ctx.level,
         health: 2 * ctx.level,
         xp: getMinimumXpFor(ctx.level),
-        level: ctx.level,
       }
 
       ctx.team.pushSummonQueue({
         pet: new PetInstance(summonData),
         index: ctx.sourceIndex,
         sourceAttack: ctx.source.getAttack(),
+        skipsFriendSummoned: false,
       })
 
       return {

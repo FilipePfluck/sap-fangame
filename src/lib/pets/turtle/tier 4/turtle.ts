@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -12,9 +12,9 @@ export const Turtle: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
 
       const targets = ctx.team.allBehind(ctx.source.getId())
         .filter(p => p.getPerk()?.name != MelonPerk.name)

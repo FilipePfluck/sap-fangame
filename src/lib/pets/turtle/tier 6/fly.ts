@@ -1,8 +1,8 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { PetInstance } from "@/lib/game/pet";
 import { ZombieFly } from "@/lib/pets/turtle/token/zombie-fly";
+import { getMinimumXpFor } from "@/lib/game/board";
 
 const TRIGGER_LIMIT = 3;
 
@@ -15,21 +15,27 @@ export const Fly: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (
-        ctx.source.logAndVerifyAbilityLimit(Trigger.friend_faints, TRIGGER_LIMIT)
-      )
+      if (ctx.sourceIndex == undefined)
+        throw new Error("Expected sourceIndex to be defined");
+      if (ctx.source.logAndVerifyAbilityLimit(Trigger.faint, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
 
-      const zombieFly = createPet(ZombieFly);
-      zombieFly.attack *= ctx.level;
-      zombieFly.health *= ctx.level;
+      const zombieFly = new PetInstance({
+        type: "Zombie Fly",
+        attack: ctx.level * 4,
+        health: ctx.level * 4,
+        xp: getMinimumXpFor(ctx.level),
+      });
 
-      new BattleActions(ctx).summon(
-        zombieFly,
-        ctx.faintedIndex ?? ctx.sourceIndex
-      );
+      ctx.team.pushSummonQueue({
+        index: ctx.sourceIndex,
+        pet: zombieFly,
+        sourceAttack: ctx.self.getAttack(),
+        skipsFriendSummoned: false,
+      });
+
 
       return {
         target: [],

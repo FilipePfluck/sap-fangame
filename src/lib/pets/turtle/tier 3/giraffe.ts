@@ -1,7 +1,6 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   EMPTY_ABILITY_RESPONSE,
-  PetData,
   StaticPet,
   Trigger,
 } from "@/lib/types";
@@ -16,7 +15,7 @@ export const Giraffe: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.allAhead(ctx.source.getId()).slice(-ctx.level);
 

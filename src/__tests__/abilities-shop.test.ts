@@ -27,7 +27,7 @@ describe("Ability-granted experience", () => {
     staticPet("Experience Giver", {
       trigger: Trigger.pet_buy,
       fn: (ctx) => {
-        const target = ctx.team?.getByIndex(1);
+        const target = ctx.team?.get(1);
         if (target) target.addXp(1);
         return EMPTY_ABILITY_RESPONSE;
       },
@@ -37,7 +37,7 @@ describe("Ability-granted experience", () => {
       pet({ type: "Experience Giver" }),
       pet({ type: "Sloth", level: 3, attack: 2, health: 2 }),
     ]);
-    const xpGiver = board.getByIndex(0) as PetInstance;
+    const xpGiver = board.get(0) as PetInstance;
 
     fireTrigger(Trigger.pet_buy, {
       source: xpGiver,
@@ -45,7 +45,7 @@ describe("Ability-granted experience", () => {
       team: board,
     });
 
-    expect(board.getByIndex(1)?.getData()).toMatchObject({
+    expect(board.get(1)?.getData()).toMatchObject({
       attack: 3,
       health: 3,
       xp: 5,
@@ -62,7 +62,7 @@ describe("Shop capacity", () => {
     // 8 pets + 1 food = 9. Level-3 Pigeon stocks 3 Bread Crumbs: the first
     // fits, the next two each delete the rightmost pet.
     const board = new Board([pet({ type: "Pigeon", level: 3 })]);
-    const pigeon = board.getByIndex(0) as PetInstance;
+    const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
       shopPets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
       shopFoods: [{ type: "Garlic", frozen: false }],
@@ -93,7 +93,7 @@ describe("Shop capacity", () => {
 
   it("deletes the rightmost pet to stock food into a completely full shop", () => {
     const board = new Board([(pet({ type: "Pigeon" }))]);
-    const pigeon = board.getByIndex(0) as PetInstance;
+    const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
       shopPets: petsNamed([
         "P1",
@@ -124,7 +124,7 @@ describe("Shop capacity", () => {
 
   it("frozen pets are never deleted and win over new food", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
-    const pigeon = board.getByIndex(0) as PetInstance;
+    const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
       shopPets: Array(10)
         .fill(null)
@@ -145,7 +145,7 @@ describe("Shop capacity", () => {
 
   it("skips frozen pets and deletes the rightmost unfrozen one", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
-    const pigeon = board.getByIndex(0) as PetInstance;
+    const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
       shopPets: [
         { type: "Ant", frozen: false },
@@ -170,7 +170,7 @@ describe("Shop capacity", () => {
 
   it("frozen pets block stocking even when unfrozen foods exist", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
-    const pigeon = board.getByIndex(0) as PetInstance;
+    const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
       shopPets: Array(8)
         .fill(null)
@@ -206,7 +206,7 @@ describe("Pending faints", () => {
     const killer = staticPet("Killer", {
       trigger: Trigger.end_turn,
       fn: (ctx) => {
-        const friend = ctx.team?.getByIndex(1);
+        const friend = ctx.team?.get(1);
         if (friend) friend.dealDamage(100);
         return EMPTY_ABILITY_RESPONSE;
       },
@@ -316,8 +316,8 @@ describe("Bread perk", () => {
       "WIN",
     );
 
-    expect(result.getByIndex(0)?.getHealth()).toBe(12);
-    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 7]);
+    expect(result.get(0)?.getHealth()).toBe(12);
+    expect(result.get(0)?.getTempStats()).toBe([0, 7]);
   });
 
   it("removes the +7 at start-of-turn", () => {
@@ -326,8 +326,8 @@ describe("Bread perk", () => {
       board,
       makeShop(),
     );
-    expect(result.getByIndex(0)?.getHealth()).toBe(5);
-    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 0]);
+    expect(result.get(0)?.getHealth()).toBe(5);
+    expect(result.get(0)?.getTempStats()).toBe([0, 0]);
   });
 
   it("temporary health does not exceed stat caps", () => {
@@ -338,8 +338,8 @@ describe("Bread perk", () => {
       "WIN"
     );
 
-    expect(result.getByIndex(0)?.getHealth()).toBe(50);
-    expect(result.getByIndex(0)?.getTempStats()).toBe([0, 0]);
+    expect(result.get(0)?.getHealth()).toBe(50);
+    expect(result.get(0)?.getTempStats()).toBe([0, 0]);
   });
 
   it("still removes the +7 at start-of-turn after the perk was replaced", () => {
@@ -349,7 +349,7 @@ describe("Bread perk", () => {
       makeShop()
     );
     
-    expect(result.getByIndex(0)?.getHealth()).toBe(5);
+    expect(result.get(0)?.getHealth()).toBe(5);
   });
 });
 
@@ -485,7 +485,7 @@ describe("Temporary stats", () => {
     const buffed: PetData = pet({ tempAttack: 2, tempHealth: 3 });
     const { board } = fireEndOfTurn(new Board([buffed]), makeShop(), "WIN");
 
-    expect(board.getByIndex(0)?.getTempStats()).toEqual([2, 3]);
+    expect(board.get(0)?.getTempStats()).toEqual([2, 3]);
   });
 
   it("removes temporary stats at start of turn", () => {
@@ -495,7 +495,7 @@ describe("Temporary stats", () => {
       makeShop(),
     ).board;
 
-    expect(nextTurn.getByIndex(0)?.getTempStats()).toEqual([0, 0]);
+    expect(nextTurn.get(0)?.getTempStats()).toEqual([0, 0]);
   });
 });
 

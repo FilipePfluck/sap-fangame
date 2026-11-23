@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Camel: Readonly<StaticPet> = {
@@ -10,9 +10,9 @@ export const Camel: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const friend = ctx.team.behind(ctx.source.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();

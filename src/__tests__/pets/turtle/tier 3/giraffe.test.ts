@@ -31,9 +31,9 @@ describe("Giraffe", () => {
         makeShop()
       );
 
-      expect(result.getByIndex(0)?.getData()).toMatchObject(expected[0]);
-      expect(result.getByIndex(1)?.getData()).toMatchObject(expected[1]);
-      expect(result.getByIndex(2)?.getData()).toMatchObject(expected[2]);
+      expect(result.get(0)?.getData()).toMatchObject(expected[0]);
+      expect(result.get(1)?.getData()).toMatchObject(expected[1]);
+      expect(result.get(2)?.getData()).toMatchObject(expected[2]);
     }
   );
 
@@ -44,6 +44,6 @@ describe("Giraffe", () => {
       makeShop()
     );
 
-    expect(result.getByIndex(1)?.getStats()).toEqual([1, 1]);
+    expect(result.get(1)?.getStats()).toEqual([1, 1]);
   });
 });

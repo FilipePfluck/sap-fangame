@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,9 +11,9 @@ export const Penguin: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to exist");
+
       const validTargets = ctx.team
         .getOther(ctx.source)
         .filter((p) => p.getLevel() > 1);

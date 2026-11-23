@@ -1,8 +1,5 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import {
-  createAbilityMap,
-
-} from "@/lib/pets/ability";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap } from "@/lib/pets/ability";
 import { pickN } from "@/lib/utils/random";
 
 const TRIGGER_LIMIT = 3;
@@ -16,7 +13,7 @@ export const Rabbit: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
-    source: { relation: AbilityRelation.FRIENDLY, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIENDLY,
     fn: (ctx) => {
       if (!ctx.targets) throw new Error("Target not found");
 

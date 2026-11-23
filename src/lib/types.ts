@@ -11,16 +11,16 @@ export type PetData = {
   type: string;
   attack: number;
   health: number;
-  maxAttack?: number;
-  maxHealth?: number;
+  maxAttack: number;
+  maxHealth: number;
   perk: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
   xp: number;
   // TODO - Retrofit tests to remove "optional" tag
-  sellValue?: number;
+  sellValue: number;
   // Portions of attack/health already included above that are removed at the
   // start of the next turn (e.g. Horse's shop buff).
-  tempAttack?: number;
-  tempHealth?: number;
+  tempAttack: number;
+  tempHealth: number;
   abilityActivationsThisTurn: Partial<Record<Trigger, number>>;
   // Friends swallowed this battle (Whale), each already at the level it will
   // be released at.
@@ -92,9 +92,10 @@ export type AbilityContext = {
   level: number;
 
   // Pet activating an ability
-  self?: PetInstance;
+  self: PetInstance;
+  selfIndex: number;
   // Teams relative to the pet activating an ability
-  team?: Board;
+  team: Board;
   enemyTeam?: Board;
 
   targets?: PetInstance[];
@@ -141,17 +142,15 @@ export enum AbilityRelation {
   SELF,
   FRIENDLY,
   FRIEND,
+  FRIENDLY_AHEAD,
   BEHIND,
-  AHEAD,
   ADJACENT,
-  ANY_BEHIND,
-  ANY_AHEAD,
-}
-
-export enum AbilityTeam {
   ANY,
-  PLAYER,
   ENEMY,
+  ANY_AHEAD,
+  ANY_FRIENDLY_AHEAD,
+  ANY_BEHIND,
+  OPPOSITE,
 }
 
 export type Ability = {
@@ -160,20 +159,20 @@ export type Ability = {
   // Ex: Hedgehog (team: player, relation: self) - Activates when it itself faints
   // Ex: Turkey (team: player, relation: friend) - Activates on another pet summoning
   // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
-  source: { team: AbilityTeam; relation: AbilityRelation };
+  relation: AbilityRelation;
   fn: (ctx: AbilityContext) => AbilityResponse;
 };
 
 export type AbilityResponse = {
-  target: PetInstance[],
+  target: PetInstance[];
   // TODO - This should be updated to perform more than logging
-  change: string,
-}
+  change: string;
+};
 
 export const EMPTY_ABILITY_RESPONSE: AbilityResponse = {
   target: [],
   change: "No-op ability",
-}
+};
 
 export type AbilityData = Pick<Ability, "trigger">;
 
@@ -240,4 +239,9 @@ export enum DamageType {
   UNDEFINED,
   DIRECT,
   ABILITY,
+}
+
+export enum Team {
+  PLAYER,
+  ENEMY,
 }

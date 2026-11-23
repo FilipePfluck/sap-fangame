@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -17,7 +16,7 @@ export const Ant: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.source);
       if (!friends || friends.length === 0) return EMPTY_ABILITY_RESPONSE;

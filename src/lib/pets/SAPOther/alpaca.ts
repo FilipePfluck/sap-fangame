@@ -16,7 +16,7 @@ export const Alpaca: Readonly<StaticPet> = {
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
       if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
-      const summoned = ctx.team.getByIndex(ctx.summonedIndex);
+      const summoned = ctx.team.get(ctx.summonedIndex);
       if (summoned == null) return EMPTY_ABILITY_RESPONSE
       if (summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
       if (ctx.source.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))

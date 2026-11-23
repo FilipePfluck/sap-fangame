@@ -1,5 +1,5 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -15,7 +15,7 @@ export const Bison: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const firstBison = ctx.team
         ?.getLiving()

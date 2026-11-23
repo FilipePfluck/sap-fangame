@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,7 +11,7 @@ export const Skunk: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const potentialTargets = ctx.enemyTeam.getLiving();

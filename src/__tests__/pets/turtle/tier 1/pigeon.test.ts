@@ -10,7 +10,7 @@ describe("Pigeon", () => {
     "adds $level Bread Crumbs to shop at level $level",
     ({ level }) => {
       const board = new Board([pet({ type: "Pigeon", level })]);
-      const pigeon = board.getByIndex(0) as PetInstance;
+      const pigeon = board.get(0) as PetInstance;
       const shop = makeShop();
 
       const ctx: AbilityContext = {

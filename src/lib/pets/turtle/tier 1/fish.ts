@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, PetData, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
@@ -11,12 +11,10 @@ export const Fish: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.level_up,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
-    // ctx.level is the OLD level (before level-up) — see fireShopAbility call sites.
-    // lvl1 fish levels up → ctx.level=1 → +1/+1 to 2 friends
-    // lvl2 fish levels up → ctx.level=2 → +2/+2 to 2 friends
+    relation: AbilityRelation.SELF,
+    // ctx.level is the OLD level (before level-up)
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const friends = ctx.team.getOther(ctx.source);
       const targets = pickN(friends, 2);
       const logTargets = targets.map((p) => p.clone());

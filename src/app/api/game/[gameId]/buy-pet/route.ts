@@ -110,7 +110,7 @@ export async function POST(
       PET_REGISTRY
     );
 
-  const boughtPet = board.getByIndex(boardPosition);
+  const boughtPet = board.get(boardPosition);
   if (!boughtPet) throw new Error("Pet bought but not added to Board");
   // Fires Buy trigger on new pet
   fireTrigger(Trigger.pet_buy, { source: boughtPet, level: boughtPet.getLevel(), team: board, shop: currentShop });
@@ -129,7 +129,7 @@ export async function POST(
   // TODO - Remove remaking Board as this gets rewritten to mutate the original data by each function; and ideally abstract into a class
   // where the input is the initial state and then the updated state is provided along with changes instead of this logic ALL being in route
   board = new Board(newBoardData);
-  const pet = board.getByIndex(boardPosition);
+  const pet = board.get(boardPosition);
   if (pet == null) throw new Error("Expected pet to be defined");
 
   if (response.levelUpReward) {

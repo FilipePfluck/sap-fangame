@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyFoodEffect } from "@/lib/game/food";
-import { fireBoardShopAbility, fireStartOfTurn } from "@/lib/game/shop-ability";
+import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/chocolate";
@@ -17,7 +17,7 @@ describe("Cat", () => {
   ])("multiplies shop food stats at level $level", ({ level, expected }) => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Cat", level })]);
     const result = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
-    expect(result.getByIndex(0)?.getStats()).toMatchObject([expected, expected]);
+    expect(result.get(0)?.getStats()).toMatchObject([expected, expected]);
   });
 
   it("stacks levels across Cats", () => {
@@ -27,14 +27,14 @@ describe("Cat", () => {
       pet({ type: "Cat", level: 3 }),
     ]);
     const result = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
-    expect(result.getByIndex(0)?.getStats()).toMatchObject([6, 6]);
+    expect(result.get(0)?.getStats()).toMatchObject([6, 6]);
   });
 
   it("works 2 times per turn", () => {
     let board = new Board([pet({ type: "Ant" }), pet({ type: "Cat" })]);
     for (let i = 0; i < 3; i++) board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
-    expect(board.getByIndex(0)?.getStats()).toMatchObject([6, 6]);
+    expect(board.get(0)?.getStats()).toMatchObject([6, 6]);
   });
 
   it("resets its uses at start of turn", () => {
@@ -48,29 +48,29 @@ describe("Cat", () => {
     ).board;
     board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
-    expect(board.getByIndex(0)?.getStats()).toMatchObject([3, 3]);
+    expect(board.get(0)?.getStats()).toMatchObject([3, 3]);
   });
 
   it("multiplies every pet Sushi feeds", () => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Fish" }), pet({ type: "Cat" })]);
     const result = applyFoodEffect(Sushi, board, undefined, PET_REGISTRY);
 
-    expect(result.getByIndex(0)?.getStats()).toMatchObject([3, 3]);
-    expect(result.getByIndex(1)?.getStats()).toMatchObject([3, 3]);
+    expect(result.get(0)?.getStats()).toMatchObject([3, 3]);
+    expect(result.get(1)?.getStats()).toMatchObject([3, 3]);
   });
 
   it("spends one use on Sushi", () => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Fish" }), pet({ type: "Cat" })]);
     const result = applyFoodEffect(Sushi, board, undefined, PET_REGISTRY);
 
-    expect(result.getByIndex(2)?.getData().abilityActivationsThisTurn).toEqual({ [Trigger.food_buy]: 1 });
+    expect(result.get(2)?.getData().abilityActivationsThisTurn).toEqual({ [Trigger.food_buy]: 1 });
   });
 
   it("does not multiply Chocolate", () => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Cat" })]);
     const result = applyFoodEffect(Chocolate, board, 0, PET_REGISTRY);
 
-    expect(result.getByIndex(0)?.getData()).toMatchObject({ attack: 2, health: 2, xp: 1 });
+    expect(result.get(0)?.getData()).toMatchObject({ attack: 2, health: 2, xp: 1 });
   });
 
   it.each([
@@ -80,7 +80,7 @@ describe("Cat", () => {
     const board = new Board([pet({ type: "Ant" }), pet({ type: "Cat" })]);
     const result = applyFoodEffect(food, board, 0, PET_REGISTRY);
 
-    expect(result.getByIndex(1)?.getData().abilityActivationsThisTurn).toEqual({});
+    expect(result.get(1)?.getData().abilityActivationsThisTurn).toEqual({});
   });
 
   // TODO - Nothing feeds food outside the shop yet (in battle or from other pets)

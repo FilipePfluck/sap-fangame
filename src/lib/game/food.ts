@@ -67,7 +67,7 @@ export function feedError(
   index?: number
 ): string | null {
   if (isFoodTargeted(food)) {
-    const target = index == undefined ? null : board.getByIndex(index);
+    const target = index == undefined ? null : board.get(index);
     if (!target) return "Select a pet to feed";
     if (isMaxXP(target) && givesXP(food))
       return "Pet has reached max experience";
@@ -84,7 +84,7 @@ function pickTargets(
 ): PetInstance[] {
   if (!boughtFood.type.targeting) {
     if (boardPosition == undefined) return [];
-    const target = board.getByIndex(boardPosition);
+    const target = board.get(boardPosition);
     return target ? [target] : [];
   }
 

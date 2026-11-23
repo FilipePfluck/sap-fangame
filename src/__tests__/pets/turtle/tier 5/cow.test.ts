@@ -16,7 +16,7 @@ describe("Cow", () => {
     "replaces shop food with two free $food at level $level",
     ({ level, food }) => {
       const board = new Board([pet({ type: "Cow", level })]);
-      const cow = board.getByIndex(0) as PetInstance;
+      const cow = board.get(0) as PetInstance;
       const shop = makeShop();
 
       const ctx: AbilityContext = {

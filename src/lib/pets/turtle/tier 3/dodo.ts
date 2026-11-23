@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -16,9 +15,9 @@ export const Dodo: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const friend = ctx.team.ahead(ctx.source.getId());
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();

@@ -11,7 +11,7 @@ export const MushroomPerk: TriggerPerk = {
 };
 
 export function mushroomEffect(ctx: AbilityContext) {
-  if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
 
   ctx.team.pushSummonQueue({
     pet: new PetInstance({
@@ -22,5 +22,6 @@ export function mushroomEffect(ctx: AbilityContext) {
     }),
     sourceAttack: ctx.self.getAttack(),
     index: ctx.selfIndex,
+    skipsFriendSummoned: false,
   })
 }

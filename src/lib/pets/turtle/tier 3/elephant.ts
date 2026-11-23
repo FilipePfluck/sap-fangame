@@ -1,9 +1,7 @@
 import {
   AbilityRelation,
   AbilityResponse,
-  AbilityTeam,
   DamageType,
-  EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
 } from "@/lib/types";
@@ -18,9 +16,9 @@ export const Elephant: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const response: AbilityResponse = {
         target: [],
         change: "dealt 1 damage",

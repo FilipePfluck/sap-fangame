@@ -7,7 +7,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { getAbility, getTriggerCount } from "@/lib/pets/ability";
-import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets";
 import { MAX_PET_EXPERIENCE } from "@/lib/game/rules";
 import { BasePerkType, decayPerk, isDefensivePerk, isOffensivePerk, isPerkUsed, } from "@/lib/game/perk";
@@ -15,44 +15,36 @@ import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
 let nextId = 0;
 
+type OptionalConstructor = {
+  type?: StaticPet,
+  id?: number,
+}
+
 export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
   private triggerStack: Map<Trigger, number> = new Map();
-  private readonly petRegistry;
+  private readonly type: StaticPet;
 
-  static fromType(
-    type: string,
-    petRegistry?: Record<string, StaticPet>
-  ): PetInstance {
-    const staticPet = petRegistry ? petRegistry[type] : PET_REGISTRY[type];
+  static fromType(type: StaticPet): PetInstance {
     return new PetInstance(
       {
-        type,
-
-        attack: staticPet.baseAttack,
-        health: staticPet.baseHealth,
+        attack: type.baseAttack,
+        health: type.baseHealth,
         tempAttack: 0,
         tempHealth: 0,
         maxAttack: 50,
         maxHealth: 50,
-
-        // TODO: Move level to be purely derived from XP
-        level: 1,
         xp: 0,
 
         perk: null,
         abilityActivationsThisTurn: {} as Record<Trigger, number>,
       },
-      petRegistry
+      { type }
     );
   }
 
-  static fromMerge(
-    a: PetInstance,
-    b: PetInstance,
-    petRegistry?: Record<string, StaticPet>
-  ): PetInstance {
+  static fromMerge(a: PetInstance, b: PetInstance): PetInstance {
     const [aBaseAttack, aBaseHealth] = a.getBaseStats();
     const [bBaseAttack, bBaseHealth] = b.getBaseStats();
     const mergedAttack = Math.max(aBaseAttack, bBaseAttack) + 1;
@@ -65,44 +57,41 @@ export class PetInstance {
 
     const mergedXp = Math.min(MAX_PET_EXPERIENCE, a.getXp() + b.getXp() + 1);
 
-    return new PetInstance(
-      {
-        type: a.getType(),
-        attack: mergedAttack,
-        health: mergedHealth,
-        perk: a.getPerk() ?? b.getPerk(),
-        xp: mergedXp,
-        level: computeLevel(mergedXp),
-        tempAttack: mergedTempAttack,
-        tempHealth: mergedTempHealth,
-        abilityActivationsThisTurn: {} as Record<Trigger, number>,
-      },
-      petRegistry
-    );
+    return new PetInstance({
+      type: a.getType(),
+      attack: mergedAttack,
+      health: mergedHealth,
+      perk: a.getPerk() ?? b.getPerk(),
+      xp: mergedXp,
+      tempAttack: mergedTempAttack,
+      tempHealth: mergedTempHealth,
+      abilityActivationsThisTurn: {} as Record<Trigger, number>,
+    });
   }
 
-  constructor(
-    data: Partial<PetData>,
-    petRegistry?: Record<string, StaticPet>,
-    id?: number
-  ) {
-    this.petRegistry = petRegistry ?? PET_REGISTRY;
+  constructor(data: Partial<PetData>, args?: OptionalConstructor) {
+    if ((data.type == undefined) && (args?.type == undefined))
+      throw new Error("Expected type to exist in PetRegistry or be supplied");
+
+    if (args?.type) this.type = args.type;
+    else this.type = PET_REGISTRY[data.type!];
+
     this.data = {
       attack: 1,
       health: 1,
-      type: "Sloth",
+      type: this.type.name,
       perk: null,
       xp: 0,
-      level: 1,
       abilityActivationsThisTurn: {},
       tempAttack: 0,
       tempHealth: 0,
       maxAttack: 50,
       maxHealth: 50,
+      sellValue: 1,
       ...data,
     };
 
-    this.id = id ?? nextId;
+    this.id = args?.id ?? nextId;
     // TODO - Consider setting ID by Board since all PetInstances should be owned by a Board anyways
     // Modulus is to prevent this from incrementing infinitely, since nextId is
     // not restricted to one battle simulation
@@ -112,35 +101,39 @@ export class PetInstance {
   }
 
   clone = () => {
-    return new PetInstance(this.getData(), this.petRegistry, this.getId());
+    return new PetInstance(this.getData(), {
+      type: this.type,
+      id: this.getId(),
+    });
   };
 
   getData = () => {
     return { ...this.data } as PetData;
   };
   getId = () => this.id;
-  getType = () => this.data.type;
+  getType = () => this.type.name;
 
-  getAttack = () => this.data.attack + (this.data.tempAttack ?? 0);
-  getHealth = () => this.data.health + (this.data.tempHealth ?? 0);
+  getAttack = () => this.data.attack + this.data.tempAttack;
+  getHealth = () => this.data.health + this.data.tempHealth;
   getStats = () => [this.getAttack(), this.getHealth()];
   getBaseStats = () => [this.data.attack, this.data.health];
-  // TODO: Remove coalescing after making tempAttack / tempHealth a required field
-  getTempStats = () => [this.data.tempAttack ?? 0, this.data.tempHealth ?? 0];
+  getTempStats = () => [this.data.tempAttack, this.data.tempHealth];
   getMaxStats = () => [this.data.maxAttack, this.data.maxHealth];
   getXp = () => this.data.xp;
-  // TODO: Remove Lvl from PetData
   getLevel = () => {
     if (this.data.xp >= 5) return 3;
     if (this.data.xp >= 2) return 2;
     return 1;
   };
   getPerk = () => this.data.perk;
-  setPerk = (perk: BasePerkType) => (this.data.perk = { ...perk });
-  // TODO: Implement sell value to update based on level-up
-  getSellValue = () => this.data.sellValue ?? this.data.level;
+  setPerk = (perk: BasePerkType) => {
+    this.data.perk = { ...perk };
+    this.logTrigger(Trigger.ate_food);
+  };
+  incrementSellValue = (amount = 1) => this.data.sellValue + amount;
+  getSellValue = () => this.data.sellValue;
 
-  getStatic = () => this.petRegistry[this.data.type];
+  getStatic = () => this.type;
   getAbilityDescription = () => {
     const desc = this.getStatic().description;
     if (typeof desc === "function") return desc(this.getLevel());
@@ -191,13 +184,11 @@ export class PetInstance {
   }
 
   addTempAttack(value: number) {
-    this.data.tempAttack = this.data.tempAttack ?? 0; // TODO: Remove after making tempAttack a required field
     this.data.tempAttack += value;
     this.clampStats();
   }
 
   addTempHealth(value: number) {
-    this.data.tempHealth = this.data.tempHealth ?? 0; // TODO: Remove after making tempHealth a required field
     this.data.tempHealth += value;
     this.clampStats();
   }
@@ -205,7 +196,12 @@ export class PetInstance {
   // Returns the amount of XP successfully added
   addXp(value: number): number {
     const toAdd = Math.min(MAX_PET_EXPERIENCE - this.data.xp, value);
+    const initialLevel = this.getLevel();
+
     this.data.xp += toAdd;
+    const finalLevel = this.getLevel();
+
+    this.incrementSellValue(finalLevel - initialLevel);
 
     // Always add full stats provided by XP, even if all XP cannot be granted
     this.addStats([value, value]);
@@ -224,11 +220,6 @@ export class PetInstance {
   }
 
   clampStats() {
-    this.data.maxAttack = this.data.maxAttack ?? 50; // TODO: Remove after making maxAttack a required field
-    this.data.maxHealth = this.data.maxHealth ?? 50; // TODO: Remove after making maxHealth a required field
-    this.data.tempAttack = this.data.tempAttack ?? 0; // TODO: Remove after making tempAttack a required field
-    this.data.tempHealth = this.data.tempHealth ?? 0; // TODO: Remove after making tempHealth a required field
-
     this.data.attack = Math.min(this.data.attack, this.data.maxAttack);
     const overflowAttack =
       this.data.maxAttack - (this.data.attack + this.data.tempAttack);
@@ -355,12 +346,16 @@ export function getTooltip(pet: StaticPet, level: number): PetTooltip {
 // client's optimistic preview so the preview matches what the server places.
 export function createPet(def: StaticPet, tempHealthBonus = 0): PetData {
   return {
+    maxAttack: 50,
+    maxHealth: 50,
+    tempAttack: 0,
+    tempHealth: 0,
     type: def.name,
     attack: def.baseAttack,
     health: def.baseHealth + tempHealthBonus,
     perk: def.innatePerk ?? null,
     xp: 0,
-    level: 1,
+    sellValue: 1,
     abilityActivationsThisTurn: {} as Record<Trigger, number>,
   };
 }

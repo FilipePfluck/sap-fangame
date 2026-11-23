@@ -238,7 +238,7 @@ export function fireAllTriggers(
 }
 
 export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
-  if (ctx.team == undefined) throw new Error("Board not found");
+
   const petReference = ctx.team.getAbilityFor(trigger);
 
   for (const { pet } of orderByAttack(petReference, (job) =>

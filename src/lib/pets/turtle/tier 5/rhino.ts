@@ -1,5 +1,5 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
@@ -16,7 +16,7 @@ export const Rhino: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const target = ctx.enemyTeam.front()[0];

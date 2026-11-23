@@ -21,7 +21,7 @@ describe("Otter", () => {
         pet(),
         pet(),
       ]);
-      const otter = board.getByIndex(0) as PetInstance;
+      const otter = board.get(0) as PetInstance;
 
       const initialHP = board
         .getData()
@@ -47,7 +47,7 @@ describe("Otter", () => {
 
   it("no-op when no friends on board", () => {
     const board = new Board([pet({ type: "Otter" })]);
-    const otter = board.getByIndex(0) as PetInstance;
+    const otter = board.get(0) as PetInstance;
 
     const ctx: AbilityContext = {
       source: otter,
@@ -57,6 +57,6 @@ describe("Otter", () => {
 
     fireTrigger(Trigger.pet_buy, ctx);
 
-    expect(board.getByIndex(0)?.getHealth()).toBe(1);
+    expect(board.get(0)?.getHealth()).toBe(1);
   });
 });

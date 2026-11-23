@@ -5,7 +5,7 @@ import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFoodEffect } from "@/lib/game/food";
 import { resolveExperienceLevelUps, resolveLevelUp } from "@/lib/game/shop-ability";
 import { Chocolate } from "@/lib/foods/chocolate";
-import type { AbilityContext, ApiBoard, ShopState } from "@/lib/types";
+import type { AbilityContext, ShopState } from "@/lib/types";
 import { EMPTY_SHOP, pet } from "./helpers";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/game/pet";
@@ -121,7 +121,7 @@ const OPTIONS = { rewardTier: 3, rewardPool: SHOP_PET_POOL, petRegistry: PET_REG
 describe("resolveLevelUp", () => {
   it("stocks a level-up reward by default", () => {
     const board = new Board([pet({ type: "Ant", level: 2 })]);
-    const ant = board.getByIndex(0) as PetInstance;
+    const ant = board.get(0) as PetInstance;
     const shop = { ...EMPTY_SHOP };
 
     const ctx: AbilityContext = {
@@ -138,7 +138,7 @@ describe("resolveLevelUp", () => {
 
   it("stocks nothing when earnsReward is false", () => {
     const board = new Board([pet({ type: "Ant", level: 3 })]);
-    const ant = board.getByIndex(0) as PetInstance;
+    const ant = board.get(0) as PetInstance;
     const shop = { ...EMPTY_SHOP };
 
     const ctx: AbilityContext = {

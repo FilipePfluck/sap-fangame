@@ -1,5 +1,5 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -17,7 +17,7 @@ export const Otter: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.pet_buy,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.source);
       if (friends == undefined || friends.length === 0)

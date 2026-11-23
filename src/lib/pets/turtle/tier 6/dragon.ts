@@ -1,9 +1,5 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import {
-  createAbilityMap,
-
-} from "@/lib/pets/ability";
-import { tryIncrementTriggerCount } from "@/lib/game/pet";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 4;
 
@@ -16,26 +12,25 @@ export const Dragon: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.pet_buy,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.boughtPet?.tier !== 1) return EMPTY_ABILITY_RESPONSE;
-      if (
-        !tryIncrementTriggerCount(
-          ctx.source,
-          Trigger.friend_bought,
-          TRIGGER_LIMIT
-        )
-      )
-        return EMPTY_ABILITY_RESPONSE;
+      if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
 
-      const targets = ctx.board.slice(ctx.sourceIndex).filter((p) => p !== null);
-      for (const target of targets) {
-        target.attack += ctx.level;
-        target.health += ctx.level;
-      }
+      const tier = ctx.bought.pet.tier;
+      if (tier != 1) return EMPTY_ABILITY_RESPONSE;
+
+      const outOfTriggers = ctx.self.logAndVerifyAbilityLimit(
+        Trigger.pet_buy,
+        TRIGGER_LIMIT
+      );
+      if (outOfTriggers) return EMPTY_ABILITY_RESPONSE;
+
+      const buffTargets = ctx.team.getOther(ctx.self)
+      const logTargets = buffTargets.map((p) => p.clone());
+      buffTargets.forEach((target) => target.addStats([ctx.level, ctx.level]));
 
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level}/${ctx.level}`,
       };
     },

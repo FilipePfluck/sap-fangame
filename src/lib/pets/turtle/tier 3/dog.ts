@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Dog: Readonly<StaticPet> = {
@@ -9,13 +9,14 @@ export const Dog: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      ctx.source.addTempStats([2 * ctx.level, ctx.level]);
+      if (ctx.self == undefined) throw new Error("Expected self to be defined");
+      ctx.self.addTempStats([2 * ctx.level, ctx.level]);
 
       return {
-        target: [ctx.source],
+        target: [ctx.self],
         change: `gained +${ctx.level * 2}/${ctx.level} temporary stats`,
       };
     },

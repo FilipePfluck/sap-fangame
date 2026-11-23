@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -18,24 +17,20 @@ export const Rooster: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       if (ctx.sourceIndex == undefined) throw new Error("Expected index to be defined");
       const attack = Math.floor(ctx.source.getAttack() * 0.5);
       if (attack == 0) return EMPTY_ABILITY_RESPONSE;
-      const summon = {
-        type: "Chick",
-        attack,
-        health: 1,
-      };
 
       for (let i = 0; i < ctx.level; i++) {
-        const pet = new PetInstance(summon);
+        const pet = new PetInstance({ type: "Chick", attack, health: 1 });
         ctx.team.pushSummonQueue({
           pet,
           sourceAttack: ctx.source.getAttack(),
           index: ctx.sourceIndex,
+          skipsFriendSummoned: false,
         });
       }
 

@@ -21,7 +21,7 @@ describe("Beaver", () => {
         pet(),
         pet(),
       ]);
-      const beaver = board.getByIndex(0) as PetInstance;
+      const beaver = board.get(0) as PetInstance;
       const ctx: Partial<AbilityContext> = {
         source: beaver,
         team: board,
@@ -43,19 +43,19 @@ describe("Beaver", () => {
 
   it("buffs only available friend when only one exists", () => {
     const board = new Board([pet({ type: "Beaver" }), pet()]);
-    const beaver = board.getByIndex(0) as PetInstance;
+    const beaver = board.get(0) as PetInstance;
     const ctx: Partial<AbilityContext> = {
       source: beaver,
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
 
-    expect(board.getByIndex(1)?.getAttack()).toBe(2);
+    expect(board.get(1)?.getAttack()).toBe(2);
   });
 
   it("no-op when no friends on board", () => {
     const board = new Board([pet({ type: "Beaver" })]);
-    const beaver = board.getByIndex(0) as PetInstance;
+    const beaver = board.get(0) as PetInstance;
     const initialBeaver = beaver.clone();
     const ctx: Partial<AbilityContext> = {
       source: beaver,
@@ -63,7 +63,7 @@ describe("Beaver", () => {
     };
     fireTrigger(Trigger.sell, ctx);
 
-    expect(board.getByIndex(0)?.getData()).toMatchObject(
+    expect(board.get(0)?.getData()).toMatchObject(
       initialBeaver.getData()
     );
   });

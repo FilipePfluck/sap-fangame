@@ -1,13 +1,13 @@
 import {
   AbilityRelation,
   AbilityResponse,
-  AbilityTeam,
   PetData,
   StaticPet,
   Trigger,
 } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/game/pet";
+import { getMinimumXpFor } from "@/lib/game/board";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",
@@ -18,15 +18,15 @@ export const Sheep: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
       const ram: Partial<PetData> = {
         type: "Ram",
         attack: 2 * ctx.level,
         health: 2 * ctx.level,
-        level: ctx.level,
+        xp: getMinimumXpFor(ctx.level),
       }
 
       for (let i = 0; i < 2; i++)
@@ -34,6 +34,7 @@ export const Sheep: Readonly<StaticPet> = {
           pet: new PetInstance(ram),
           sourceAttack: ctx.source.getAttack(),
           index: ctx.sourceIndex,
+          skipsFriendSummoned: false,
         })
 
       return {

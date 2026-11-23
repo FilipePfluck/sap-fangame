@@ -2,7 +2,6 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { getMinimumXpFor } from "@/lib/game/board";
 import {
   Ability,
-  ApiBoard,
   PetData,
   ShopState,
   StaticPet,
@@ -20,6 +19,11 @@ export function pet(petData: Partial<PetData> & { level?: number } = {}): PetDat
     type: data.type ?? "Sloth",
     attack: data.attack ?? 1,
     health: data.health ?? 1,
+    maxAttack: data.maxAttack ?? 50,
+    maxHealth: data.maxHealth ?? 50,
+    sellValue: data.sellValue ?? 1,
+    tempAttack: data.tempAttack ?? 0,
+    tempHealth: data.tempHealth ?? 0,
     perk: data.perk ?? null,
     xp: data.xp ?? getMinimumXpFor(level),
     abilityActivationsThisTurn: {} as Record<Trigger, number>,

@@ -1,7 +1,12 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
+import { createPet, PetInstance } from "@/lib/game/pet";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { DirtyRat } from "@/lib/pets/turtle/token/dirty-rat";
 
@@ -14,12 +19,14 @@ export const Rat: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
+      if (ctx.enemyTeam == undefined) return EMPTY_ABILITY_RESPONSE;
       for (let i = 0; i < ctx.level; i++) {
-        actions.summon(createPet(DirtyRat), 0, {
-          onEnemyTeam: true,
+        ctx.enemyTeam.pushSummonQueue({
+          pet: new PetInstance({ type: "Dirty Rat", attack: 1, health: 1 }),
+          sourceAttack: ctx.self.getAttack(),
+          index: 0,
           skipsFriendSummoned: true,
         });
       }

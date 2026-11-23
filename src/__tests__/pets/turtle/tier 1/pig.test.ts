@@ -10,7 +10,7 @@ describe("Pig", () => {
     "level $level gives +$level gold",
     ({ level }) => {
       const board = new Board([pet({ type: "Pig", level })]);
-      const pig = board.getByIndex(0) as PetInstance;
+      const pig = board.get(0) as PetInstance;
       const ctx: AbilityContext = {
         source: pig,
         level: pig.getLevel(),

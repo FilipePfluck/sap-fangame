@@ -1,5 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Mammoth: Readonly<StaticPet> = {
@@ -11,9 +10,9 @@ export const Mammoth: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const targets = ctx.team.getOther(ctx.source);
       const logTargets = targets.map(p => p.clone());
       for (const friend of targets) friend.addStats([ 2 * ctx.level, 2 * ctx.level ]);

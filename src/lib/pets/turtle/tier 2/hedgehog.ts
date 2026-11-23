@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   DamageType,
   StaticPet,
   Trigger,
@@ -16,9 +15,9 @@ export const Hedgehog: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if(ctx.team == undefined) throw new Error("Expected player team");
+
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
 
       const targets = [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]

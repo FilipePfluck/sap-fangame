@@ -1,5 +1,5 @@
 import {
-  AbilityRelation, AbilityTeam,
+  AbilityRelation,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
@@ -19,13 +19,13 @@ export const Snake: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
-    source: { relation: AbilityRelation.AHEAD, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+      if (ctx.enemyTeam.getLiving().length == 0) return EMPTY_ABILITY_RESPONSE;
+
       if (
-        ctx.source.logAndVerifyAbilityLimit(
-          Trigger.friend_ahead_attacks,
-          TRIGGER_LIMIT
-        )
+        ctx.self.logAndVerifyAbilityLimit(Trigger.after_attack, TRIGGER_LIMIT)
       )
         return EMPTY_ABILITY_RESPONSE;
 

@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Armadillo: Readonly<StaticPet> = {
@@ -10,8 +10,9 @@ export const Armadillo: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
       const targets = [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()];
       for (const target of targets) target.addHealth(8 * ctx.level);
 

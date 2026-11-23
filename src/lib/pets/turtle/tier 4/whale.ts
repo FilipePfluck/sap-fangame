@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { getMinimumXpFor } from "@/lib/game/board";
@@ -14,7 +14,7 @@ export const Whale: Readonly<StaticPet> = {
   abilities: createAbilityMap(
     {
       trigger: Trigger.start_of_battle,
-      source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+      relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const selfIndex = ctx.team.indexOf(ctx.source);
         const friend = ctx.team
@@ -45,7 +45,7 @@ export const Whale: Readonly<StaticPet> = {
     },
     {
       trigger: Trigger.faint,
-      source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+      relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const [released, ...remaining] = ctx.source.swallowedPets ?? [];
         if (!released) return EMPTY_ABILITY_RESPONSE;

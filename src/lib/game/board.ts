@@ -71,6 +71,7 @@ export type SummonReference = {
   pet: PetInstance;
   index: number;
   sourceAttack: number;
+  skipsFriendSummoned: boolean;
 };
 
 export class Board {
@@ -149,11 +150,10 @@ export class Board {
   back = (count = 1) => this.getLiving().slice(-count).reverse();
   front = (count = 1) => this.getLiving().slice(0, count);
 
+  get = (idx: number) => this.pets[idx];
   getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
-  getByIndex = (idx: number) => this.pets[idx];
   ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
   allAhead = (id: number) => this.getLiving().slice(0, this.getIndexOf(id));
-  get = (id: number) => this.getLiving().slice(this.getIndexOf(id))[0];
   behind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1)[0];
   allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
 
@@ -190,11 +190,8 @@ export class Board {
       if (!ref) break;
       if (!this.openSlot(ref.index)) break;
       this.pets[ref.index] = ref.pet;
-      logFor(
-        LOG_LEVEL.STANDARD,
-        `Summoned ${ref.pet.toString()} at index ${ref.index}`
-      );
-      ref.pet.logAbilityActivated(Trigger.summoned);
+      logFor(LOG_LEVEL.STANDARD, `Summoned ${ref.pet.toString()} at index ${ref.index}`);
+      if (!ref.skipsFriendSummoned) ref.pet.logAbilityActivated(Trigger.summoned);
     }
 
     this.march();

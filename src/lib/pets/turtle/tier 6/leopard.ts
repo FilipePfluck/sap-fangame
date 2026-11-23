@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, DamageType, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -12,7 +12,7 @@ export const Leopard: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined")
       const damage = Math.floor(ctx.source.getAttack() * 0.5);

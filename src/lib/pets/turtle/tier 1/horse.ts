@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
@@ -16,13 +15,13 @@ export const Horse: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
-    source: { relation: AbilityRelation.FRIEND, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const target = ctx.team[ctx.summonedIndex!];
+      if (ctx.sourceIndex == undefined) throw new Error("Expected sourceIndex to be defined");
+      const target = ctx.team.get(ctx.sourceIndex);
+      if (!target || target.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
 
-      if (!target || target.health <= 0) return EMPTY_ABILITY_RESPONSE;
-      target.attack += ctx.level;
-      target.tempAttack = (target.tempAttack ?? 0) + ctx.level;
+      target.addTempAttack(ctx.level);
 
       return {
         target: [target],

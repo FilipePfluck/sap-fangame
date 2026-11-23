@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
-import { makeBoard, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
-import { fireShopFriendSummoned } from "@/lib/game/shop-ability";
-import { PetData } from "@/lib/types";
+import { AbilityContext, PetData, Trigger } from "@/lib/types";
+import { fireTrigger } from "@/lib/game/shop-ability";
+import { Board } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 describe("Horse", () => {
   it.each([
@@ -17,28 +19,30 @@ describe("Horse", () => {
       // NOTE: Test can fail due to Cricket being incorrectly implemented
       // Sloth kills Cricket, Cricket summons 1/1 Zombie Cricket, test confirms Horse provides an appropriate buff
       const { steps } = simulateBattle(
-        [
-          pet({ type: "Cricket" }),
-          pet({ type: "Horse", attack: 2,  level }),
-        ],
-        [pet({ attack: 2, health: 10 })],
-        PET_REGISTRY
+        [pet({ type: "Cricket" }), pet({ type: "Horse", attack: 2, level })],
+        [pet({ attack: 2, health: 10 })]
       );
 
-      const stepAfterRound1 = steps[1];
-      expect(petToString(stepAfterRound1.attackerTeam[0])).toBe(result);
+      expect(petToString(steps[1].attackerTeam[0])).toBe(result);
     }
   );
 
   it("records Horse's shop buff as temporary attack", () => {
-    const horse = pet({ type: "Horse", level: 2 });
-    const sloth = pet();
-    const result = fireShopFriendSummoned(
-      makeBoard([horse, sloth]),
-      1,
-      PET_REGISTRY
-    );
-    expect((result[1] as PetData).attack).toBe(3);
-    expect((result[1] as PetData).tempAttack).toBe(2);
+    const board = new Board([pet({ type: "Horse", level: 2 }), pet()]);
+    const horse = board.get(0) as PetInstance;
+
+    const ctx: AbilityContext = {
+      source: board.get(1)!,
+      sourceIndex: 1,
+      self: horse,
+      selfIndex: 0,
+      level: horse.getLevel(),
+      team: board,
+    };
+
+    fireTrigger(Trigger.summoned, ctx);
+
+    expect(board.get(1)?.getAttack()).toBe(3);
+    expect(board.get(1)?.getTempStats()).toEqual([2, 0]);
   });
 });

@@ -1,4 +1,4 @@
-import { AbilityRelation, AbilityTeam, DamageType, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/game/pet";
 
@@ -11,8 +11,10 @@ export const Crocodile: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+
       const targets: PetInstance[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.enemyTeam.back()[0];

@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   DamageType,
   StaticPet,
   Trigger,
@@ -18,7 +17,7 @@ export const Mosquito: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);

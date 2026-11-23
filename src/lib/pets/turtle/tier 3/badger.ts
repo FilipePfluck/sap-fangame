@@ -1,6 +1,5 @@
 import {
   AbilityRelation,
-  AbilityTeam,
   DamageType,
   StaticPet,
   Trigger,
@@ -16,9 +15,9 @@ export const Badger: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
-    source: { relation: AbilityRelation.SELF, team: AbilityTeam.PLAYER },
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) throw new Error("Expected team to be defined");
+
       const allyBehind = ctx.team.behind(ctx.source.getId());
       const allyAhead = ctx.team.ahead(ctx.source.getId());
 

@@ -1,11 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import {
-  fireBoardShopAbility,
-  fireShopFriendBought,
-} from "@/lib/game/shop-ability";
-import { Trigger } from "@/lib/types";
+import { makeShop, pet } from "@/__tests__/helpers";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
+import { fireStartOfTurn, fireTrigger } from "@/lib/game/shop-ability";
 
 describe("Dragon", () => {
   it.each([
@@ -13,80 +10,78 @@ describe("Dragon", () => {
     { level: 2, expected: 3 },
     { level: 3, expected: 4 },
   ])("gives friends +$level/+$level at level $level", ({ level, expected }) => {
-    const board = makeBoard([pet({ type: "Dragon", level }), pet()]);
-    const { board: result } = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
+    const board = new Board([pet({ type: "Dragon", level }), pet()]);
+    const ctx: AbilityContext = {
+      team: board,
+      self: board.get(0)!,
+      selfIndex: 0,
+      bought: {
+        pet: board.get(1)!.getStatic(),
+      },
+      source: board.get(1)!,
+      sourceIndex: 1,
+      level: board.get(0)!.getLevel(),
+    };
+    fireTrigger(Trigger.pet_buy, ctx);
 
-    expect(result[1]).toMatchObject({ attack: expected, health: expected });
-    expect(result[0]).toMatchObject({ attack: 1, health: 1 });
+    expect(board.get(1)?.getStats()).toMatchObject([expected, expected]);
   });
 
   it("works at most four times per turn", () => {
-    const shop = makeShop();
-    let board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    for (let i = 0; i < 4; i++) {
-      board = fireShopFriendBought(
-        PET_REGISTRY.Sloth,
-        board,
-        shop,
-        PET_REGISTRY
-      ).board;
-    }
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
-    expect(board[0]?.abilityActivationsThisTurn).toEqual({
-      [Trigger.friend_bought]: 4,
-    });
+    const board = new Board([pet({ type: "Dragon" }), pet()]);
+    const ctx: AbilityContext = {
+      team: board,
+      self: board.get(0)!,
+      selfIndex: 0,
+      bought: {
+        pet: board.get(1)!.getStatic(),
+      },
+      source: board.get(1)!,
+      sourceIndex: 1,
+      level: board.get(0)!.getLevel(),
+    };
+    for (let i = 0; i < 10; i++) fireTrigger(Trigger.pet_buy, ctx);
 
-    board = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
+    expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
   });
 
   it("no-ops for buying non-tier 1 pets", () => {
-    const board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    expect(board[1]).toMatchObject({ attack: 1, health: 1 });
+    const board = new Board([pet({ type: "Dragon" }), pet({ type: "Hedgehog" })]);
+    const ctx: AbilityContext = {
+      team: board,
+      self: board.get(0)!,
+      selfIndex: 0,
+      bought: {
+        pet: board.get(1)?.getStatic()
+      },
+      source: board.get(1)!,
+      sourceIndex: 1,
+      level: board.get(0)!.getLevel(),
+    };
 
-    const { board: result } = fireShopFriendBought(
-      PET_REGISTRY.Hedgehog,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
-    expect(result[1]).toMatchObject({ attack: 1, health: 1 });
+    fireTrigger(Trigger.pet_buy, ctx);
+    expect(board.get(1)?.getStats()).toMatchObject([1, 1]);
   });
 
   it("resets the four-per-turn limit at start of turn", () => {
-    const shop = makeShop();
-    let board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    for (let i = 0; i < 4; i++) {
-      board = fireShopFriendBought(
-        PET_REGISTRY.Sloth,
-        board,
-        shop,
-        PET_REGISTRY
-      ).board;
-    }
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
+    const board = new Board([pet({ type: "Dragon" }), pet()]);
+    const ctx: AbilityContext = {
+      team: board,
+      self: board.get(0)!,
+      selfIndex: 0,
+      bought: {
+        pet: board.get(1)!.getStatic(),
+      },
+      source: board.get(1)!,
+      sourceIndex: 1,
+      level: board.get(0)!.getLevel(),
+    };
 
-    board = fireStartOfTurn(
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    board = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    expect(board[1]).toMatchObject({ attack: 6, health: 6 });
+    for (let i = 0; i < 10; i++) fireTrigger(Trigger.pet_buy, ctx);
+    expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
+
+    fireStartOfTurn(board, makeShop());
+    fireTrigger(Trigger.pet_buy, ctx);
+    expect(board.get(1)?.getStats()).toMatchObject([6, 6]);
   });
 });

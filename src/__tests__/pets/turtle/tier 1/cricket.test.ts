@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
 
 describe("Cricket", () => {
@@ -14,8 +13,7 @@ describe("Cricket", () => {
     ({ level, result }) => {
       const { steps } = simulateBattle(
         [pet({ type: "Cricket", level })],
-        [pet()],
-        PET_REGISTRY
+        [pet()]
       );
 
       expect(petToString(steps[1].attackerTeam[0])).toBe(result);

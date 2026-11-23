@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
 
 describe("Sheep", () => {
   it.each([
@@ -23,15 +22,8 @@ describe("Sheep", () => {
 
   it("flings the second Ram when the team has room for only one summon", () => {
     const { steps } = simulateBattle(
-      [
-        pet({ type: "Sheep", attack: 2}),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-      ],
-      [pet({ attack: 2, health: 10 })],
-      PET_REGISTRY
+      [pet({ type: "Sheep" }), pet(), pet(), pet(), pet()],
+      [pet()]
     );
 
     expect(

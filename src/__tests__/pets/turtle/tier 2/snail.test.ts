@@ -18,10 +18,10 @@ describe("Snail", () => {
         "LOSS"
       );
 
-      expect(result.getByIndex(0)?.getAttack()).toBe(1);
-      expect(result.getByIndex(1)?.getAttack()).toBe(expected);
-      expect(result.getByIndex(2)?.getAttack()).toBe(expected);
-      expect(result.getByIndex(3)?.getAttack()).toBe(expected);
+      expect(result.get(0)?.getAttack()).toBe(1);
+      expect(result.get(1)?.getAttack()).toBe(expected);
+      expect(result.get(2)?.getAttack()).toBe(expected);
+      expect(result.get(3)?.getAttack()).toBe(expected);
     }
   );
 
@@ -34,7 +34,7 @@ describe("Snail", () => {
       makeShop(),
       "WIN"
     );
-    expect(result.getByIndex(0)?.getAttack()).toBe(1);
+    expect(result.get(0)?.getAttack()).toBe(1);
   });
 
   it("buffs only the friends that exist when fewer than 3 are ahead", () => {
@@ -47,6 +47,6 @@ describe("Snail", () => {
       "LOSS"
     );
 
-    expect(result.getByIndex(0)?.getAttack()).toBe(2);
+    expect(result.get(0)?.getAttack()).toBe(2);
   });
 });
