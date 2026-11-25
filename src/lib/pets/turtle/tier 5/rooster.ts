@@ -28,9 +28,8 @@ export const Rooster: Readonly<StaticPet> = {
         const pet = new PetInstance({ type: "Chick", attack, health: 1 });
         ctx.team.pushSummonQueue({
           pet,
-          sourceAttack: ctx.source.getAttack(),
+          source: ctx.source,
           index: ctx.sourceIndex,
-          skipsFriendSummoned: false,
         });
       }
 

@@ -6,9 +6,7 @@ import {
 } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet, PetInstance } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
-import { DirtyRat } from "@/lib/pets/turtle/token/dirty-rat";
+import { PetInstance } from "@/lib/game/pet";
 
 export const Rat: Readonly<StaticPet> = {
   name: "Rat",
@@ -25,7 +23,7 @@ export const Rat: Readonly<StaticPet> = {
       for (let i = 0; i < ctx.level; i++) {
         ctx.enemyTeam.pushSummonQueue({
           pet: new PetInstance({ type: "Dirty Rat", attack: 1, health: 1 }),
-          sourceAttack: ctx.self.getAttack(),
+          source: ctx.self,
           index: 0,
           skipsFriendSummoned: true,
         });

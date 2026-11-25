@@ -20,8 +20,7 @@ export function mushroomEffect(ctx: AbilityContext) {
       health: 1,
       xp: ctx.self.getXp(),
     }),
-    sourceAttack: ctx.self.getAttack(),
+    source: ctx.self,
     index: ctx.selfIndex,
-    skipsFriendSummoned: false,
   })
 }

@@ -316,6 +316,12 @@ export class PetInstance {
     return count;
   }
 
+  refundAbilityActivated(trigger: Trigger, refund = 1) {
+    const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
+    if (count > 0)
+      this.data.abilityActivationsThisTurn[trigger] = Math.max(count - refund, 0);
+  }
+
   getAbilityActivation = (trigger: Trigger) =>
     this.data.abilityActivationsThisTurn[trigger] ?? 0;
 

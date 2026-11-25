@@ -3,7 +3,6 @@ import {
   PetData,
   ShopState,
   StaticPet,
-  SummonRequest,
   Trigger,
 } from "@/lib/types";
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
@@ -130,7 +129,6 @@ export function fireShopFaint(
   const selfIndex = compacted.indexOf(pet);
 
   newApiBoard[boardPosition] = null;
-  const summonRequests: SummonRequest[] = [];
 
   const context = (self: PetData): BattleAbilityContext => ({
     self,

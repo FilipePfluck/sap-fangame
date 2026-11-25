@@ -70,8 +70,9 @@ export type PetReference = {
 export type SummonReference = {
   pet: PetInstance;
   index: number;
-  sourceAttack: number;
-  skipsFriendSummoned: boolean;
+  source: PetInstance;
+  skipsFriendSummoned?: boolean;
+  waitsForSpace?: boolean;
 };
 
 export class Board {
@@ -188,24 +189,52 @@ export class Board {
   clearFaintQueue = () => (this.faintQueue = []);
   pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
   resolveSummonQueue() {
-    while (this.summonQueue.length > 0) {
-      this.summonQueue.sort((a, b) =>
-        sortAscending(a.sourceAttack, b.sourceAttack)
-      );
-
-      const ref = this.summonQueue.pop();
-      if (!ref) break;
-      if (!this.openSlot(ref.index)) break;
-      this.pets[ref.index] = ref.pet;
-      logFor(
-        LOG_LEVEL.STANDARD,
-        `Summoned ${ref.pet.toString()} at index ${ref.index}`
-      );
-      if (!ref.skipsFriendSummoned)
-        ref.pet.logAbilityActivated(Trigger.summoned);
+    for (const ref of this.summonQueue) {
+      ref.skipsFriendSummoned = ref.skipsFriendSummoned ?? false;
+      ref.waitsForSpace = ref.waitsForSpace ?? false;
     }
 
+    const defaultPriority = this.summonQueue.filter(r => !r.waitsForSpace);
+    const lowPriority = this.summonQueue.filter(r => r.waitsForSpace);
+
+    this.attemptSummonForAll(defaultPriority);
+    const refundFailure = this.attemptSummonForAll(lowPriority);
+
+    for (const ref of refundFailure)
+      ref.pet.refundAbilityActivated(Trigger.faint);
+
     this.march();
+  }
+
+  // Returns any unsuccessful summons
+  private attemptSummonForAll(pool: SummonReference[]) {
+    while (pool.length > 0) {
+      pool.sort((a, b) =>
+        sortAscending(a.source.getAttack(), b.source.getAttack())
+      );
+
+      const ref = pool.pop();
+      if (!ref) break;
+      if (!this.attemptSummon(ref)) {
+        pool.push(ref);
+        break;
+      }
+    }
+
+    return pool;
+  }
+
+  // Returns true on successful summon
+  private attemptSummon(ref: SummonReference): boolean {
+    if (!this.openSlot(ref.index)) return false;
+    this.pets[ref.index] = ref.pet;
+    logFor(
+      LOG_LEVEL.STANDARD,
+      `Summoned ${ref.pet.toString()} at index ${ref.index}`
+    );
+
+    if (!ref.skipsFriendSummoned) ref.pet.logAbilityActivated(Trigger.summoned);
+    return true;
   }
 
   swap(from: number, to: number) {

@@ -20,8 +20,7 @@ export const Cricket: Readonly<StaticPet> = {
           health: ctx.level,
         }),
         index: ctx.selfIndex,
-        sourceAttack: ctx.self.getAttack(),
-        skipsFriendSummoned: false,
+        source: ctx.self,
       });
 
       return {

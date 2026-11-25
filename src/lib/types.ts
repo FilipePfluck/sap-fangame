@@ -66,20 +66,6 @@ export type BattleStep = {
   description: string;
 };
 
-export type SummonOptions = {
-  // Summon at the front of the opposing team instead of the summoner's own.
-  onEnemyTeam?: boolean;
-  // Skip friends' "friend summoned" abilities for this summon.
-  skipsFriendSummoned?: boolean;
-  // Keep the summon queued until its team has room, instead of flinging it.
-  waitsForSpace?: boolean;
-};
-
-export type SummonRequest = SummonOptions & {
-  pet: PetData;
-  afterIndex: number;
-};
-
 // Ability contexts carry only data. Anything an ability *does* with that data
 // lives on BattleActions / ShopActions (lib/game/ability-actions), which are
 // instantiated from the context.

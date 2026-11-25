@@ -32,8 +32,8 @@ export const Fly: Readonly<StaticPet> = {
       ctx.team.pushSummonQueue({
         index: ctx.sourceIndex,
         pet: zombieFly,
-        sourceAttack: ctx.self.getAttack(),
-        skipsFriendSummoned: false,
+        source: ctx.self,
+        waitsForSpace: true,
       });
 
 
