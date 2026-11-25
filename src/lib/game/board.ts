@@ -164,6 +164,7 @@ export class Board {
   allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
 
   march = () => {
+    logFor(LOG_LEVEL.VERBOSE, "\tAdvancing pets forward");
     this.pets = this.pets.filter((p) => p != null);
     while (this.pets.length > MAX_TEAM_SIZE) this.pets.push(null);
   };
@@ -196,8 +197,12 @@ export class Board {
       if (!ref) break;
       if (!this.openSlot(ref.index)) break;
       this.pets[ref.index] = ref.pet;
-      logFor(LOG_LEVEL.STANDARD, `Summoned ${ref.pet.toString()} at index ${ref.index}`);
-      if (!ref.skipsFriendSummoned) ref.pet.logAbilityActivated(Trigger.summoned);
+      logFor(
+        LOG_LEVEL.STANDARD,
+        `Summoned ${ref.pet.toString()} at index ${ref.index}`
+      );
+      if (!ref.skipsFriendSummoned)
+        ref.pet.logAbilityActivated(Trigger.summoned);
     }
 
     this.march();
@@ -332,9 +337,7 @@ export class Board {
   }
 
   toString() {
-    return this.getData()
-      .map((p) => (p ? new PetInstance(p).toString() : "null"))
-      .join("\t");
+    return this.pets.map((p) => (p ? p.toString() : "null")).join("\t");
   }
 }
 

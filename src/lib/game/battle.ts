@@ -73,12 +73,15 @@ export class Battle {
       const playerFront = this.playerTeam.front()[0];
       const enemyFront = this.opponentTeam.front()[0];
 
-      this.logAndFireFront(Trigger.before_attack);
+      playerFront.logTrigger(Trigger.before_attack);
+      enemyFront.logTrigger(Trigger.before_attack);
+
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
-      logFor(LOG_LEVEL.STANDARD, description);
+      logFor(LOG_LEVEL.STANDARD, "\t" + description);
       const { dmgToPlayer, dmgToOpponent } = playerFront.attack(enemyFront);
 
-      this.logAndFireFront(Trigger.after_attack);
+      playerFront.logTrigger(Trigger.after_attack);
+      enemyFront.logTrigger(Trigger.after_attack);
 
       this.fireAllStoredTriggers();
       this.resolveFaint();
@@ -181,7 +184,7 @@ export class Battle {
   // Fire all stored triggers present on both boards, including triggers generated
   // while resolving existing triggers (ex: Blowfish sniping Blowfish)
   private fireAllStoredTriggers() {
-    const triggerOrder: Trigger[] = [Trigger.hurt, Trigger.knock_out];
+    const triggerOrder: Trigger[] = [Trigger.after_attack, Trigger.hurt, Trigger.knock_out];
     let allTriggersResolved = false;
 
     while (!allTriggersResolved) {
@@ -205,7 +208,7 @@ export class Battle {
     if (potentiallyActivated.length > 0)
       logFor(
         LOG_LEVEL.VERBOSE,
-        `Firing ${Trigger[trigger]} for:\t${potentiallyActivated.map((p) => p.pet.toString()).join(",\t")}`
+        `\tFiring ${Trigger[trigger]} for:\t${potentiallyActivated.map((p) => p.pet.toString()).join(",\t")}`
       );
 
     this.fireFor(trigger, this.getLocatedPairs(trigger, potentiallyActivated));

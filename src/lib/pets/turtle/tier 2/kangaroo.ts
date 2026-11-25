@@ -12,10 +12,11 @@ export const Kangaroo: Readonly<StaticPet> = {
     trigger: Trigger.after_attack,
     relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      ctx.source.addStats([ctx.level, ctx.level]);
+      const logTarget = ctx.self.clone();
+      ctx.self.addStats([ctx.level, ctx.level]);
 
       return {
-        target: [ctx.source],
+        target: [logTarget],
         change: `gained +${ctx.level}/${ctx.level}`,
       };
     },
