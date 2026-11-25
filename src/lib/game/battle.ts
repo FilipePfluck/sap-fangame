@@ -1,5 +1,6 @@
 import {
   AbilityContext,
+  AbilityRelation,
   AbilityResponse,
   ApiBoard,
   BattleStep,
@@ -173,6 +174,7 @@ export class Battle {
         ),
     ];
 
+    for (const activated of potentiallyActivated) activated.pet.logTrigger(trigger);
     this.fireFor(trigger, this.getLocatedPairs(trigger, potentiallyActivated));
   }
 

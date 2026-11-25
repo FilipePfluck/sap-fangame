@@ -80,6 +80,12 @@ export class Board {
   private faintQueue: PetReference[] = [];
   private summonQueue: SummonReference[] = [];
 
+  static fromPetInstance(pets: PetInstance[]): Board {
+    const board = new Board([]);
+    board.pets = pets;
+    return board;
+  }
+
   constructor(
     pets: (PetData | null)[],
     petRegistry?: Record<string, StaticPet>

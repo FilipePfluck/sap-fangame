@@ -7,8 +7,8 @@ export class LocatedPet {
   team: Team;
   index: number;
 
-  private readonly AHEAD = -1;
-  private readonly BEHIND = 1;
+  private readonly AHEAD = 1;
+  private readonly BEHIND = -1;
 
   constructor(pet: PetInstance, team: Team, index: number) {
     this.pet = pet;
@@ -19,6 +19,7 @@ export class LocatedPet {
   isActivatedBy(trigger: Trigger, pet: LocatedPet) {
     const ability = this.pet.getAbilities().get(trigger);
     if (ability == undefined) return false;
+
     switch (ability.relation) {
       case AbilityRelation.SELF:
         return this.isSelf(pet);
@@ -47,8 +48,8 @@ export class LocatedPet {
       case AbilityRelation.ANY_BEHIND:
         return this.isAnyBehind(pet);
 
-      case AbilityRelation.ADJACENT:
-        return this.isAdjacent(pet);
+      case AbilityRelation.FRIENDLY_ADJACENT:
+        return this.isFriendlyAdjacent(pet);
 
       case AbilityRelation.OPPOSITE:
         return this.isOpposite(pet);
@@ -71,19 +72,19 @@ export class LocatedPet {
   private isBehind = (to: LocatedPet) =>
     this.isFriendly(to) && this.index - to.index == this.BEHIND;
 
-  private isAdjacent = (pet: LocatedPet) =>
-    Math.abs(this.index - pet.index) == 1;
+  private isFriendlyAdjacent = (pet: LocatedPet) =>
+    this.team == pet.team && Math.abs(this.index - pet.index) == 1;
 
   private isEnemy = (to: LocatedPet) => !this.isFriendly(to);
 
   private isAnyAhead = (to: LocatedPet) =>
-    this.isEnemy(to) || this.index < to.index;
+    this.isEnemy(to) || this.index > to.index;
 
   private isAnyFriendlyAhead = (to: LocatedPet) =>
     this.isAnyAhead(to) && this.isFriendly(to);
 
   private isAnyBehind = (to: LocatedPet) =>
-    this.isFriendly(to) && this.index > to.index;
+    this.isFriendly(to) && this.index < to.index;
 
   private isOpposite = (to: LocatedPet) =>
     this.isEnemy(to) && this.index == to.index;

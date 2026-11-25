@@ -144,7 +144,7 @@ export enum AbilityRelation {
   FRIEND,
   FRIENDLY_AHEAD,
   BEHIND,
-  ADJACENT,
+  FRIENDLY_ADJACENT,
   ANY,
   ENEMY,
   ANY_AHEAD,

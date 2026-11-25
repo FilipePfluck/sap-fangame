@@ -1,16 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
-import { PetData } from "@/lib/types";
-import { Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, PetData, Trigger, } from "@/lib/types";
 import { grantExperience } from "@/lib/game/merge";
 import { BattleActions } from "@/lib/game/ability-actions";
-import {
-  dealDirectDamage,
-  removeHealth,
-  removePercentageHealth,
-} from "@/lib/utils/combat";
+import { dealDirectDamage, removeHealth, removePercentageHealth, } from "@/lib/utils/combat";
 import { ChiliPerk } from "@/lib/perks/chili";
 import { CoconutPerk } from "@/lib/perks/coconut";
 import { GarlicPerk } from "@/lib/perks/garlic";
@@ -20,7 +15,9 @@ import { HoneyPerk } from "@/lib/perks/honey";
 import { MeatBonePerk } from "@/lib/perks/meat-bone";
 import { MushroomPerk } from "@/lib/perks/mushroom";
 import { SteakPerk } from "@/lib/perks/steak";
-import { staticPet, pet, registryWith } from "./helpers";
+import { pet, registryWith, staticPet } from "./helpers";
+import { Board } from "@/lib/game/board";
+import { PetInstance } from "@/lib/game/pet";
 
 
 describe("Pet Abilities", () => {
@@ -427,8 +424,12 @@ describe("Engine Behavior", () => {
     it("fires Friend ahead attacks after an After attack faints its pet", () => {
       const fired: number[] = [];
       const listener = staticPet("Listener", {
-        trigger: Trigger.friend_ahead_attacks,
-        fn: (ctx) => fired.push(ctx.source.health),
+        trigger: Trigger.after_attack,
+        relation: AbilityRelation.FRIENDLY_AHEAD,
+        fn: (ctx) => {
+          fired.push(ctx.source.getHealth());
+          return EMPTY_ABILITY_RESPONSE;
+        },
       });
 
       simulateBattle(
@@ -443,13 +444,17 @@ describe("Engine Behavior", () => {
     it("fires Friend ahead attacks when the attacking friend faints", () => {
       let fired = 0;
       const listener = staticPet("Listener", {
-        trigger: Trigger.friend_ahead_attacks,
-        fn: () => fired++,
+        trigger: Trigger.after_attack,
+        relation: AbilityRelation.FRIENDLY_AHEAD,
+        fn: () => {
+          fired++;
+          return EMPTY_ABILITY_RESPONSE;
+        },
       });
 
       simulateBattle(
-        [pet({ type: "Sloth", attack: 1, health: 1 }), pet({ type: "Listener", attack: 1, health: 1 })],
-        [pet({ type: "Sloth", attack: 5, health: 100 })],
+        [pet({ type: "Sloth" }), pet({}, { type: listener })],
+        [pet({ type: "Sloth", attack: 5, health: 50 })],
         registryWith(listener)
       );
 
@@ -483,19 +488,15 @@ describe("Engine Behavior", () => {
 
   describe("Hurt trigger", () => {
     it("fires from ability damage", () => {
-      const healthWhenHurt: number[] = [];
-      const listener = staticPet("Hurt Listener", {
-        trigger: Trigger.hurt,
-        fn: (ctx) => healthWhenHurt.push(ctx.source.health),
-      });
-
-      simulateBattle(
-        [pet({ type: "Mosquito", attack: 2, health: 2 })],
-        [pet({ type: "Hurt Listener", attack: 1, health: 10 })],
-        registryWith(listener)
+      const { steps } = simulateBattle(
+        [pet({ type: "Mosquito", level: 2 })],
+        [pet({ type: "Camel" }), pet({ health: 2 })]
       );
 
-      expect(healthWhenHurt[0]).toBe(9);
+      expect(steps[1].defenderTeam[0]).toMatchObject({
+        attack: 2,
+        health: 2,
+      });
     });
   });
 

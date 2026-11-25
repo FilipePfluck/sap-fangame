@@ -34,7 +34,11 @@ export function petInstance(petData: Partial<PetData> = {}): PetInstance {
   return new PetInstance(pet(petData));
 }
 
-export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
+export function staticPet(
+  name: string,
+  ability: Ability,
+  { tier, description } = { tier: 1, description: "" }
+): StaticPet {
   return {
     name,
     sprite: "/sap/sloth.webp",
@@ -43,7 +47,7 @@ export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
     baseHealth: 1,
     isToken: false,
     abilities: new Map([[ability.trigger, ability]]),
-    description: "",
+    description,
   };
 }
 

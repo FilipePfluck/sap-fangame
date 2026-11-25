@@ -9,11 +9,7 @@ describe("Crocodile", () => {
     (level) => {
       const { steps } = simulateBattle(
         [pet({ type: "Crocodile", attack: 8, health: 4, level })],
-        [
-          pet({  health: 30 }),
-          pet({  health: 30 }),
-        ],
-        PET_REGISTRY
+        [pet({ health: 30 }), pet({ health: 30 })]
       );
 
       expect(steps[1].defenderTeam[1].health).toBe(30 - level * 8);
@@ -23,10 +19,7 @@ describe("Crocodile", () => {
   it("deals repeated damage separately", () => {
     const { steps } = simulateBattle(
       [pet({ type: "Crocodile", attack: 8, health: 4, level: 2 })],
-      [
-        pet({  health: 20 }),
-        pet({  health: 8 }),
-      ],
+      [pet({ health: 20 }), pet({ health: 8 })],
       PET_REGISTRY
     );
 

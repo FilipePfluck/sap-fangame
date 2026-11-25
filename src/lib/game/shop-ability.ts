@@ -1,5 +1,4 @@
 import {
-  Ability,
   AbilityContext,
   PetData,
   ShopState,
@@ -9,7 +8,6 @@ import {
 } from "@/lib/types";
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
-import { friendSummonedCandidates } from "@/lib/game/friend-summoned";
 import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { addLevelUpReward } from "@/lib/game/shop";
@@ -17,10 +15,6 @@ import { isTriggerPerk } from "@/lib/game/perk";
 import { Board, PetReference } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
-import { MAX_TEAM_SIZE } from "@/lib/game/rules";
-
-// TODO - Order shop abilities through a shared queue manager (supporting dynamic
-// updates) and remove the per-function orderByAttack sorting below.
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];
@@ -28,35 +22,10 @@ export type ShopAbilityResult = {
   goldDelta: number;
 };
 
-type FriendBoughtAbility = Extract<Ability, { trigger: Trigger.friend_bought }>;
-
 function cloneShop(shop: ShopState): ShopState {
   return {
     shopPets: shop.shopPets.map((p) => ({ ...p })),
     shopFoods: shop.shopFoods.map((f) => ({ ...f })),
-  };
-}
-
-function createShopContext(
-  self: PetData,
-  selfIndex: number,
-  board: (PetData | null)[],
-  shop: ShopState,
-  gold: { delta: number },
-  justStocked: Set<object>,
-  lastBattleResult?: "WIN" | "DRAW" | "LOSS",
-  boughtPet?: StaticPet
-): ShopAbilityContext {
-  return {
-    self,
-    selfIndex,
-    board,
-    shop,
-    level: self.level,
-    gold,
-    justStocked,
-    lastBattleResult,
-    boughtPet,
   };
 }
 
@@ -237,8 +206,7 @@ export function fireAllTriggers(
   }
 }
 
-export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
-
+export function fireTrigger(trigger: Trigger, ctx: AbilityContext) {
   const petReference = ctx.team.getAbilityFor(trigger);
 
   for (const { pet } of orderByAttack(petReference, (job) =>

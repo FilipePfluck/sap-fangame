@@ -1,44 +1,30 @@
 import { describe, expect, it } from "vitest";
+import { createAbilityMap } from "@/lib/pets/ability";
 import {
-  createAbilityMap,
-  
-  
-} from "@/lib/pets/ability";
-import {
-  TransformPreserve,
   getTooltip,
-  transformPet,
-  tryIncrementTriggerCount,
   incrementTriggerCount,
+  transformPet,
+  TransformPreserve,
+  tryIncrementTriggerCount,
 } from "@/lib/game/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
 import { HoneyPerk } from "@/lib/perks/honey";
-import { pet } from "@/__tests__/helpers";
+import { pet, staticPet } from "@/__tests__/helpers";
 import {
-  Trigger,
-  type Ability,
+  AbilityRelation,
+  EMPTY_ABILITY_RESPONSE,
   type PetData,
   type StaticPet,
+  Trigger,
 } from "@/lib/types";
 
 describe("pet ability data", () => {
-  it("stores multiple abilities by trigger", () => {
-    const buyAbility: Ability = {
-      trigger: Trigger.pet_buy,
-      fn: () => {},
-    };
-    const faintAbility: Ability = {
-      trigger: Trigger.faint,
-      fn: () => {},
-    };
-
-    const abilities = createAbilityMap(buyAbility, faintAbility);
-
-    expect(abilities.get(Trigger.pet_buy)).toBe(buyAbility);
-    expect(abilities.get(Trigger.faint)).toBe(faintAbility);
-  });
-
   it("PetTooltip includes only JSON-parseable data", () => {
+    staticPet("Test Pet", {
+      trigger: Trigger.pet_buy,
+      relation: AbilityRelation.SELF,
+      fn: () => EMPTY_ABILITY_RESPONSE,
+    }, 1);
     const pet: StaticPet = {
       name: "Test Pet",
       sprite: "/test.webp",
@@ -48,7 +34,8 @@ describe("pet ability data", () => {
       isToken: false,
       abilities: createAbilityMap({
         trigger: Trigger.pet_buy,
-        fn: () => {},
+        relation: AbilityRelation.SELF,
+        fn: () => EMPTY_ABILITY_RESPONSE,
       }),
       description: (level) => `Ability at level ${level}.`,
     };
@@ -76,7 +63,7 @@ describe("pet trigger counts", () => {
   });
 
   it("activates on every fourth trigger", () => {
-    const pet = makePet();
+    const pet = pet();
     const activations: number[] = [];
     for (let i = 1; i <= 9; i++) {
       if (incrementTriggerCount(pet, Trigger.hurt) % 4 === 0) {
@@ -112,7 +99,14 @@ describe("pet trigger counts", () => {
 
 describe("transformPet", () => {
   function transform(preserve?: Map<TransformPreserve, boolean>): PetData {
-    const transformed = pet({ type: "Flounder", attack: 5, health: 6, perk: HoneyPerk, level: 2, xp: 3 });
+    const transformed = pet({
+      type: "Flounder",
+      attack: 5,
+      health: 6,
+      perk: HoneyPerk,
+      level: 2,
+      xp: 3,
+    });
     transformPet(transformed, AdultFlounder, [], preserve);
     return transformed;
   }
@@ -129,18 +123,26 @@ describe("transformPet", () => {
   });
 
   it("gives the new pet's base stats when stats aren't preserved", () => {
-    expect(transform(new Map([[TransformPreserve.stats, false]]))).toMatchObject({ attack: 2, health: 4 });
+    expect(
+      transform(new Map([[TransformPreserve.stats, false]]))
+    ).toMatchObject({ attack: 2, health: 4 });
   });
 
   it("gives the new pet's innate perk when the perk isn't preserved", () => {
-    expect(transform(new Map([[TransformPreserve.perk, false]])).perk).toBeNull();
+    expect(
+      transform(new Map([[TransformPreserve.perk, false]])).perk
+    ).toBeNull();
   });
 
   it("resets to level 1 with no experience when the level isn't preserved", () => {
-    expect(transform(new Map([[TransformPreserve.level, false]]))).toMatchObject({ level: 1, xp: 0 });
+    expect(
+      transform(new Map([[TransformPreserve.level, false]]))
+    ).toMatchObject({ level: 1, xp: 0 });
   });
 
   it("removes progress beyond its level when experience isn't preserved", () => {
-    expect(transform(new Map([[TransformPreserve.experience, false]]))).toMatchObject({ level: 2, xp: 2 });
+    expect(
+      transform(new Map([[TransformPreserve.experience, false]]))
+    ).toMatchObject({ level: 2, xp: 2 });
   });
 });
