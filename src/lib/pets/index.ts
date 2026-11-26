@@ -145,7 +145,7 @@ import { Jerboa } from "./SAPOther/jerboa";
 import { SugarGlider } from "./SAPOther/sugar-glider";
 import { Flounder } from "./SAPOther/flounder";
 import { AdultFlounder } from "./SAPOther/adult-flounder";
-import { MAX_PET_LEVEL } from "@/lib/game/rules";
+import { MAX_PET_LEVEL } from "@/lib/rules";
 import type { StaticPet } from "@/lib/types";
 
 export const TURTLE_PACK_PETS = [

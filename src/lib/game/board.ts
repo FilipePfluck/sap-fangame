@@ -2,7 +2,7 @@ import {
   MAX_PET_EXPERIENCE,
   MAX_PET_LEVEL,
   MAX_TEAM_SIZE,
-} from "@/lib/game/rules";
+} from "@/lib/rules";
 import {
   AbilityContext,
   ApiBoard,
@@ -14,8 +14,8 @@ import {
 } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
-import { PetInstance } from "@/lib/game/pet";
-import { isTriggerPerk } from "@/lib/game/perk";
+import { PetInstance } from "@/lib/pets/pet";
+import { isTriggerPerk } from "@/lib/perks/perk";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { fireTrigger } from "@/lib/game/shop-ability";

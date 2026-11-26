@@ -8,9 +8,9 @@ import {
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
 import { getAbility } from "@/lib/pets/ability";
-import { triggerEffect } from "@/lib/perks/trigger-functions";
+import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
-import { isTriggerPerk } from "@/lib/game/perk";
+import { isTriggerPerk } from "@/lib/perks/perk";
 import { Board, PetReference } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";

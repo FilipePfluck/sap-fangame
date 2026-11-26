@@ -9,15 +9,15 @@ import {
   Team,
   Trigger,
 } from "@/lib/types";
-import { PetInstance } from "@/lib/game/pet";
-import { triggerEffect } from "@/lib/perks/trigger-functions";
+import { PetInstance } from "@/lib/pets/pet";
+import { triggerEffect } from "@/lib/perks";
 import { PET_REGISTRY } from "@/lib/pets";
-import { MAX_ROUNDS } from "@/lib/game/rules";
-import { isTriggerPerk } from "@/lib/game/perk";
+import { MAX_ROUNDS } from "@/lib/rules";
+import { isTriggerPerk } from "@/lib/perks/perk";
 import { Board } from "@/lib/game/board";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import { LocatedPet } from "@/lib/game/locatedPet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
 

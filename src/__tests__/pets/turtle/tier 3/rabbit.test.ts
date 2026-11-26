@@ -4,10 +4,10 @@ import { staticPet, makeShop, pet, registryWith } from "@/__tests__/helpers";
 import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { ApiBoard, EMPTY_ABILITY_RESPONSE, Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
-import { applyFoodEffect } from "@/lib/game/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple, Cupcake, Pill } from "@/lib/foods";
 import { BattleActions } from "@/lib/game/ability-actions";
-import { MelonPerk } from "@/lib/perks/melon";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Board } from "@/lib/game/board";
 
 describe("Rabbit", () => {

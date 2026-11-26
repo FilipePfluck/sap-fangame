@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { pet, registryWith, staticPet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
-import { MelonPerk } from "@/lib/perks/melon";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { simulateBattle } from "@/lib/game/battle";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { grantExperience } from "@/lib/game/merge";

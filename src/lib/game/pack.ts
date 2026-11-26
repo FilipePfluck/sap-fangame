@@ -44,7 +44,7 @@ import {
   SHOP_FOOD_POOL,
   getFoodTooltipText,
 } from "@/lib/foods";
-import { MAX_TIER } from "@/lib/game/rules";
+import { MAX_TIER } from "@/lib/rules";
 import { getTierUnlockTurn } from "@/lib/game/shop";
 
 export type TooltipEntry = StaticPet | FoodType;

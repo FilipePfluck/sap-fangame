@@ -2,7 +2,7 @@ import { StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { FOOD_COST } from "@/lib/game/costs";
-import { Cupcake } from "@/lib/foods/cupcake";
+import { Cupcake } from "@/lib/foods/tier 3/cupcake";
 
 const EFFECT_BY_LEVEL = ["", " with double effect", " with triple effect"];
 

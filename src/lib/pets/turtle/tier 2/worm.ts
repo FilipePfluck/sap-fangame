@@ -1,9 +1,9 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
-import { Apple } from "@/lib/foods/apple";
-import { BetterApple } from "@/lib/foods/better-apple";
-import { BestApple } from "@/lib/foods/best-apple";
+import { Apple } from "@/lib/foods/tier 1/apple";
+import { BetterApple } from "@/lib/foods/tier 1/better-apple";
+import { BestApple } from "@/lib/foods/tier 1/best-apple";
 
 const APPLE_BY_LEVEL = [Apple, BetterApple, BestApple];
 // Apples normally cost 3 gold; Worm's are stocked at 2.

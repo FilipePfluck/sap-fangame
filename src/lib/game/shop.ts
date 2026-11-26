@@ -1,5 +1,5 @@
 import type { StaticPet, FoodType, ShopPet, ShopFood, ShopState } from "@/lib/types";
-import { MAX_TIER } from "@/lib/game/rules";
+import { MAX_TIER } from "@/lib/rules";
 import { pickN, pickRandom } from "@/lib/utils/random";
 
 // Hard ceiling on total shop size (pets + food combined). The turn-based

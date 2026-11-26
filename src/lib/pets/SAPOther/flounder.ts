@@ -4,7 +4,7 @@ import {
   TransformPreserve,
   transformPet,
   incrementTriggerCount,
-} from "@/lib/game/pet";
+} from "@/lib/pets/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
 
 const FOODS_TO_TRANSFORM = 2;

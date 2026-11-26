@@ -1,9 +1,9 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
-import { Milk } from "@/lib/foods/milk";
-import { BetterMilk } from "@/lib/foods/better-milk";
-import { BestMilk } from "@/lib/foods/best-milk";
+import { Milk } from "@/lib/foods/tier 1/milk";
+import { BetterMilk } from "@/lib/foods/tier 1/better-milk";
+import { BestMilk } from "@/lib/foods/tier 1/best-milk";
 
 const MILK_BY_LEVEL = [Milk, BetterMilk, BestMilk];
 const MILKS_STOCKED = 2;

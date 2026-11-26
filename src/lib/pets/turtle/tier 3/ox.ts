@@ -1,5 +1,5 @@
 import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { MelonPerk } from "@/lib/perks/melon";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;

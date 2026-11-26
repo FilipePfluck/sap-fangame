@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { ChiliPerk } from "@/lib/perks/chili";
+import { ChiliPerk } from "@/lib/perks/tier 5/chili";
 
 describe("Deer", () => {
   it.each([

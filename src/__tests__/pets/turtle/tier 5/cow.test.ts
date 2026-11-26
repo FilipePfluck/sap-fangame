@@ -5,7 +5,7 @@ import { AbilityContext, Trigger } from "@/lib/types";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("Cow", () => {
   it.each([

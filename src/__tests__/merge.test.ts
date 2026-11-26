@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { mergePets, mergeError } from "@/lib/game/merge";
-import { createPet, PetInstance } from "@/lib/game/pet";
+import { createPet, PetInstance } from "@/lib/pets/pet";
 import { PET_REGISTRY } from "@/lib/pets";
 import type { PetData } from "@/lib/types";
 import { computeLevel } from "@/lib/game/board";

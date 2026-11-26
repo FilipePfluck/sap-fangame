@@ -1,6 +1,6 @@
 import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { CoconutPerk } from "@/lib/perks/coconut";
+import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
   name: "Gorilla",

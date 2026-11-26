@@ -10,14 +10,14 @@ import { PET_REGISTRY } from "@/lib/pets";
 import {
   Apple,
 } from "@/lib/foods";
-import { applyFoodEffect } from "@/lib/game/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types";
-import { BreadPerk } from "@/lib/perks/bread";
-import { GarlicPerk } from "@/lib/perks/garlic";
-import { HoneyPerk } from "@/lib/perks/honey";
+import { BreadPerk } from "@/lib/perks/tier 4/bread";
+import { GarlicPerk } from "@/lib/perks/tier 3/garlic";
+import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { staticPet, makeShop, pet, registryWith } from "./helpers";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 
 describe("Ability-granted experience", () => {

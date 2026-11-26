@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
-import { BreadPerk } from "@/lib/perks/bread";
+import { BreadPerk } from "@/lib/perks/tier 4/bread";
 import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
-import { GarlicPerk } from "@/lib/perks/garlic";
+import { GarlicPerk } from "@/lib/perks/tier 3/garlic";
 
 describe("Bread perk", () => {
   it("grants +7 health at end-turn, recorded as temporary", () => {

@@ -6,7 +6,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/game/board";
 
 export const Sheep: Readonly<StaticPet> = {

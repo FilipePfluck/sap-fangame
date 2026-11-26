@@ -3,7 +3,7 @@ import {
   DOES_NOT_DECAY,
   isDefensivePerk,
   isOffensivePerk,
-} from "@/lib/game/perk";
+} from "@/lib/perks/perk";
 
 export function livingPets(pets: ApiBoard): PetData[] {
   return pets

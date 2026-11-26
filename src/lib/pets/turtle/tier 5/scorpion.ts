@@ -1,5 +1,5 @@
 import  { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { PeanutPerk } from "@/lib/perks/peanut";
+import { PeanutPerk } from "@/lib/perks/tier 7/peanut";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Scorpion: Readonly<StaticPet> = {

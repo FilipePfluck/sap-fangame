@@ -1,6 +1,6 @@
 import { AbilityRelation, DamageType, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",

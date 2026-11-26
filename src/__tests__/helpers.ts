@@ -7,7 +7,7 @@ import {
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 

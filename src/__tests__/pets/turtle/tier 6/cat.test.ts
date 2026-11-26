@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { applyFoodEffect } from "@/lib/game/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Sushi } from "@/lib/foods";
-import { Chocolate } from "@/lib/foods/chocolate";
-import { MeatBone } from "@/lib/foods/meat-bone";
+import { Chocolate } from "@/lib/foods/tier 5/chocolate";
+import { MeatBone } from "@/lib/foods/tier 2/meat-bone";
 import { Trigger } from "@/lib/types";
 import { EMPTY_SHOP, pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";

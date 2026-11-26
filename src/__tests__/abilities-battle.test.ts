@@ -6,18 +6,18 @@ import { AbilityRelation, EMPTY_ABILITY_RESPONSE, PetData, Trigger, } from "@/li
 import { grantExperience } from "@/lib/game/merge";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { dealDirectDamage, removeHealth, removePercentageHealth, } from "@/lib/utils/combat";
-import { ChiliPerk } from "@/lib/perks/chili";
-import { CoconutPerk } from "@/lib/perks/coconut";
-import { GarlicPerk } from "@/lib/perks/garlic";
-import { MelonPerk } from "@/lib/perks/melon";
-import { PeanutPerk } from "@/lib/perks/peanut";
-import { HoneyPerk } from "@/lib/perks/honey";
-import { MeatBonePerk } from "@/lib/perks/meat-bone";
-import { MushroomPerk } from "@/lib/perks/mushroom";
-import { SteakPerk } from "@/lib/perks/steak";
+import { ChiliPerk } from "@/lib/perks/tier 5/chili";
+import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
+import { GarlicPerk } from "@/lib/perks/tier 3/garlic";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
+import { PeanutPerk } from "@/lib/perks/tier 7/peanut";
+import { HoneyPerk } from "@/lib/perks/tier 1/honey";
+import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
+import { MushroomPerk } from "@/lib/perks/tier 6/mushroom";
+import { SteakPerk } from "@/lib/perks/tier 6/steak";
 import { pet, registryWith, staticPet } from "./helpers";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 
 describe("Pet Abilities", () => {

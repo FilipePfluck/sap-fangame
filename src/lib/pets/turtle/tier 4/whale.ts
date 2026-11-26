@@ -2,7 +2,7 @@ import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/l
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { getMinimumXpFor } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",

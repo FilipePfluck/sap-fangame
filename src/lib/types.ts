@@ -3,8 +3,8 @@ import {
   DefensivePerk,
   OffensivePerk,
   TriggerPerk,
-} from "@/lib/game/perk";
-import { PetInstance } from "@/lib/game/pet";
+} from "@/lib/perks/perk";
+import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/game/board";
 
 export type PetData = {

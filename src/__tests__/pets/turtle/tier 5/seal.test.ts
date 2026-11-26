@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
 import { pet } from "@/__tests__/helpers";
-import { applyFoodEffect } from "@/lib/game/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple } from "@/lib/foods";
 import { Board } from "@/lib/game/board";
 

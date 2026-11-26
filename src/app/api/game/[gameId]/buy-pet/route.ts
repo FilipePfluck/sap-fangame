@@ -11,7 +11,7 @@ import {
   resolveLevelUp,
 } from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
-import { createPet } from "@/lib/game/pet";
+import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
 import { AbilityContext, ApiBoard, ShopState, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";

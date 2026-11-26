@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LocatedPet } from "@/lib/game/locatedPet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 import { Board } from "@/lib/game/board";
 import {
   AbilityContext,
@@ -10,7 +10,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { pet, staticPet } from "@/__tests__/helpers";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 function createContext(relation: AbilityRelation) {
   const relativePet = new PetInstance(

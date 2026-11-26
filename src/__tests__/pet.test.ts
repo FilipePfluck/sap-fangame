@@ -6,9 +6,9 @@ import {
   transformPet,
   TransformPreserve,
   tryIncrementTriggerCount,
-} from "@/lib/game/pet";
+} from "@/lib/pets/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
-import { HoneyPerk } from "@/lib/perks/honey";
+import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { pet, staticPet } from "@/__tests__/helpers";
 import {
   AbilityRelation,

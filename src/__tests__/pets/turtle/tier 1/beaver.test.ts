@@ -3,7 +3,7 @@ import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("Beaver", () => {
   // TODO - Doesn't require ability to be random to pass

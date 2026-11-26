@@ -7,7 +7,7 @@ import {
 } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/game/board";
 
 const SUMMONED_TIER = 3;

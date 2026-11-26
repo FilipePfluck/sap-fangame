@@ -1,6 +1,6 @@
 import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { tryIncrementTriggerCount } from "@/lib/game/pet";
+import { tryIncrementTriggerCount } from "@/lib/pets/pet";
 
 const TRIGGER_LIMIT = 1;
 

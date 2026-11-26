@@ -2,13 +2,13 @@ import { describe, it, expect } from "vitest";
 import { addLevelUpReward, getRewardTier, MAX_SHOP_SLOTS } from "@/lib/game/shop";
 import { levelUpRewardEarned } from "@/lib/game/merge";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFoodEffect } from "@/lib/game/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { resolveExperienceLevelUps, resolveLevelUp } from "@/lib/game/shop-ability";
-import { Chocolate } from "@/lib/foods/chocolate";
+import { Chocolate } from "@/lib/foods/tier 5/chocolate";
 import type { AbilityContext, ShopState } from "@/lib/types";
 import { EMPTY_SHOP, pet } from "./helpers";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("getRewardTier", () => {
   it("is one above the highest unlocked tier", () => {

@@ -1,0 +1,32 @@
+import {
+  AbilityContext,
+  AbilityResponse,
+  DamageType,
+  EMPTY_ABILITY_RESPONSE,
+  Trigger,
+} from "@/lib/types";
+import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
+
+const CHILI_DAMAGE = 5;
+
+export const ChiliPerk: TriggerPerk = {
+  name: "Chili",
+  description: `Attack second enemy for ${CHILI_DAMAGE} damage.`,
+  usesRemaining: DOES_NOT_DECAY,
+
+  trigger: Trigger.after_attack,
+};
+
+export function chiliEffect(ctx: AbilityContext): AbilityResponse {
+  if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+  const target = ctx.enemyTeam.front(2)[1];
+  if (!target) return EMPTY_ABILITY_RESPONSE;
+
+  const logTarget = [target.clone()];
+  target.takeDamage(CHILI_DAMAGE, DamageType.ABILITY);
+
+  return {
+    target: logTarget,
+    change: `dealt ${CHILI_DAMAGE} damage`,
+  }
+}

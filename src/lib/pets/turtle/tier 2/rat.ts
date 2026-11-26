@@ -6,7 +6,7 @@ import {
 } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const Rat: Readonly<StaticPet> = {
   name: "Rat",

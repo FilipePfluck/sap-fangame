@@ -6,7 +6,7 @@ import { petToString } from "@/lib/utils/flavor-text";
 import { AbilityContext, PetData, Trigger } from "@/lib/types";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("Horse", () => {
   it.each([

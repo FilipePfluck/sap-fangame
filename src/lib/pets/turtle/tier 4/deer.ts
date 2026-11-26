@@ -1,7 +1,7 @@
 import { AbilityRelation, PetData, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/game/pet";
-import { ChiliPerk } from "@/lib/perks/chili";
+import { PetInstance } from "@/lib/pets/pet";
+import { ChiliPerk } from "@/lib/perks/tier 5/chili";
 import { Bus } from "@/lib/pets/turtle/token/bus";
 
 export const Deer: Readonly<StaticPet> = {

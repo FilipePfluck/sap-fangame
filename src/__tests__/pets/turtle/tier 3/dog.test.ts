@@ -6,7 +6,7 @@ import { petToString } from "@/lib/utils/flavor-text";
 import { Board } from "@/lib/game/board";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { Trigger } from "@/lib/types";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("Dog", () => {
   it("gains temporary stats", () => {

@@ -1,5 +1,5 @@
 import type { ApiBoard, PetData } from "@/lib/types";
-import { MAX_PET_EXPERIENCE } from "@/lib/game/rules";
+import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board, computeLevel } from "@/lib/game/board";
 
 export function compactBoard(board: Board): PetData[] {

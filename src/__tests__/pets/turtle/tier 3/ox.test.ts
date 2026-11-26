@@ -3,9 +3,9 @@ import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
 import { petToString } from "@/lib/utils/flavor-text";
-import { HoneyPerk } from "@/lib/perks/honey";
+import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { Trigger } from "@/lib/types";
-import { MelonPerk } from "@/lib/perks/melon";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 
 describe("Ox", () => {
   it.skip.each([

@@ -3,7 +3,7 @@ import { makeShop, pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/game/pet";
+import { PetInstance } from "@/lib/pets/pet";
 
 describe("Pigeon", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
