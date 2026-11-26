@@ -131,7 +131,7 @@ export class Board {
     return output;
   }
 
-  getTriggersFor(trigger: Trigger): PetReference[] {
+  getEventsFor(trigger: Trigger): PetReference[] {
     const output: PetReference[] = [];
 
     // Special case, as these pets should be in the FaintQueue
@@ -141,8 +141,8 @@ export class Board {
     this.pets
       .filter((p) => p != null)
       .forEach((pet) => {
-        while (pet.getTrigger(trigger) > 0) {
-          pet.resolveTrigger(trigger);
+        while (pet.getLoggedEvents(trigger) > 0) {
+          pet.resolveLoggedEventTrigger(trigger);
           output.push({ pet, index: this.getIndexOf(pet.getId()) });
         }
       });
@@ -201,7 +201,7 @@ export class Board {
     const refundFailure = this.attemptSummonForAll(lowPriority);
 
     for (const ref of refundFailure)
-      ref.pet.refundAbilityActivated(Trigger.faint);
+      ref.pet.refundAbilityActivation(Trigger.faint);
 
     this.march();
   }

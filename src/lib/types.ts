@@ -162,6 +162,7 @@ export const EMPTY_ABILITY_RESPONSE: AbilityResponse = {
 
 export type AbilityData = Pick<Ability, "trigger">;
 
+// Properties distinct to all of a particular pet.  Contains non-serializable information, and should never be passed to the frontend.
 export type StaticPet = {
   name: string;
   sprite: string;

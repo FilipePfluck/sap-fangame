@@ -23,7 +23,8 @@ type OptionalConstructor = {
 export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
-  private triggerStack: Map<Trigger, number> = new Map();
+  // Identifies the number of events (ex: Hurt: 2) that are unresolved on this PetInstance
+  private eventStacks: Map<Trigger, number> = new Map();
   private readonly type: StaticPet;
 
   static fromType(type: StaticPet): PetInstance {
@@ -70,7 +71,7 @@ export class PetInstance {
   }
 
   constructor(data: Partial<PetData>, args?: OptionalConstructor) {
-    if ((data.type == undefined) && (args?.type == undefined))
+    if (data.type == undefined && args?.type == undefined)
       throw new Error("Expected type to exist in PetRegistry or be supplied");
 
     if (args?.type) this.type = args.type;
@@ -128,7 +129,7 @@ export class PetInstance {
   getPerk = () => this.data.perk;
   setPerk = (perk: BasePerkType) => {
     this.data.perk = { ...perk };
-    this.logTrigger(Trigger.ate_food);
+    this.logEvent(Trigger.ate_food);
   };
   incrementSellValue = (amount = 1) => this.data.sellValue + amount;
   getSellValue = () => this.data.sellValue;
@@ -144,10 +145,13 @@ export class PetInstance {
     return this.getStatic().abilities?.has(trigger);
   };
 
-  getTrigger = (trigger: Trigger) => this.triggerStack.get(trigger) ?? 0;
-  logTrigger(trigger: Trigger) {
-    const current = this.triggerStack.get(trigger) ?? 0;
-    this.triggerStack.set(trigger, current + 1);
+  // Fetches the number of unresolved events (ex: Hurt) currently present on this PetInstance
+  getLoggedEvents = (trigger: Trigger) => this.eventStacks.get(trigger) ?? 0;
+
+  // Logs an event (ex: Pet was Hurt) to the PetInstance
+  logEvent(trigger: Trigger) {
+    const current = this.eventStacks.get(trigger) ?? 0;
+    this.eventStacks.set(trigger, current + 1);
 
     logFor(
       LOG_LEVEL.VERY_VERBOSE,
@@ -155,10 +159,11 @@ export class PetInstance {
     );
   }
 
-  resolveTrigger(trigger: Trigger) {
-    const current = this.triggerStack.get(trigger) ?? 0;
+  // Attempts to remove a single stack of a logged event, and returns if the operation was successful
+  resolveLoggedEventTrigger(trigger: Trigger) {
+    const current = this.eventStacks.get(trigger) ?? 0;
     if (current <= 0) return false;
-    this.triggerStack.set(trigger, current - 1);
+    this.eventStacks.set(trigger, current - 1);
     return true;
   }
 
@@ -256,11 +261,11 @@ export class PetInstance {
       DamageType.DIRECT
     );
 
-    if (targetPet.getTrigger(Trigger.faint) > 0)
-      this.logTrigger(Trigger.knock_out);
+    if (targetPet.getLoggedEvents(Trigger.faint) > 0)
+      this.logEvent(Trigger.knock_out);
 
-    if (this.getTrigger(Trigger.faint) > 0)
-      targetPet.logTrigger(Trigger.knock_out);
+    if (this.getLoggedEvents(Trigger.faint) > 0)
+      targetPet.logEvent(Trigger.knock_out);
 
     return { dmgToPlayer, dmgToOpponent };
   }
@@ -292,11 +297,11 @@ export class PetInstance {
     }
 
     if (instantKill && value > 0) value = this.data.health;
-    if (value >= this.getHealth()) this.logTrigger(Trigger.faint);
+    if (value >= this.getHealth()) this.logEvent(Trigger.faint);
 
     if (value > 0) {
       this.addHealth(-value);
-      this.logTrigger(Trigger.hurt);
+      this.logEvent(Trigger.hurt);
     } else {
       return 0;
     }
@@ -316,10 +321,13 @@ export class PetInstance {
     return count;
   }
 
-  refundAbilityActivated(trigger: Trigger, refund = 1) {
+  refundAbilityActivation(trigger: Trigger, refund = 1) {
     const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
     if (count > 0)
-      this.data.abilityActivationsThisTurn[trigger] = Math.max(count - refund, 0);
+      this.data.abilityActivationsThisTurn[trigger] = Math.max(
+        count - refund,
+        0
+      );
   }
 
   getAbilityActivation = (trigger: Trigger) =>

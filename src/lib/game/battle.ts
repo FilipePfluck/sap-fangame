@@ -73,15 +73,15 @@ export class Battle {
       const playerFront = this.playerTeam.front()[0];
       const enemyFront = this.opponentTeam.front()[0];
 
-      playerFront.logTrigger(Trigger.before_attack);
-      enemyFront.logTrigger(Trigger.before_attack);
+      playerFront.logEvent(Trigger.before_attack);
+      enemyFront.logEvent(Trigger.before_attack);
 
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
       logFor(LOG_LEVEL.STANDARD, "\t" + description);
       const { dmgToPlayer, dmgToOpponent } = playerFront.attack(enemyFront);
 
-      playerFront.logTrigger(Trigger.after_attack);
-      enemyFront.logTrigger(Trigger.after_attack);
+      playerFront.logEvent(Trigger.after_attack);
+      enemyFront.logEvent(Trigger.after_attack);
 
       this.fireAllStoredTriggers();
       this.resolveFaint();
@@ -137,7 +137,7 @@ export class Battle {
     if (playerPet) pets.push(this.getLocatedPet(playerPet, Team.PLAYER));
     if (enemyPet) pets.push(this.getLocatedPet(enemyPet, Team.ENEMY));
 
-    pets.forEach((located) => located.pet.logTrigger(trigger));
+    pets.forEach((located) => located.pet.logEvent(trigger));
 
     const potentiallyActivated = [
       ...this.playerTeam
@@ -177,7 +177,7 @@ export class Battle {
         ),
     ];
 
-    for (const activated of potentiallyActivated) activated.pet.logTrigger(trigger);
+    for (const activated of potentiallyActivated) activated.pet.logEvent(trigger);
     this.fireFor(trigger, this.getLocatedPairs(trigger, potentiallyActivated));
   }
 
@@ -196,23 +196,23 @@ export class Battle {
 
   // Returns true if it resolved any triggers, false if not
   private fireStoredTriggers(trigger: Trigger): boolean {
-    const potentiallyActivated = [
+    const triggerSource = [
       ...this.playerTeam
-        .getTriggersFor(trigger)
+        .getEventsFor(trigger)
         .map((ref) => this.getLocatedPet(ref.pet, Team.PLAYER)),
       ...this.opponentTeam
-        .getTriggersFor(trigger)
+        .getEventsFor(trigger)
         .map((ref) => this.getLocatedPet(ref.pet, Team.ENEMY)),
     ];
 
-    if (potentiallyActivated.length > 0)
+    if (triggerSource.length > 0)
       logFor(
         LOG_LEVEL.VERBOSE,
-        `\tFiring ${Trigger[trigger]} for:\t${potentiallyActivated.map((p) => p.pet.toString()).join(",\t")}`
+        `\t${Trigger[trigger]} event:\t${triggerSource.map((p) => p.pet.toString()).join(",\t")}`
       );
 
-    this.fireFor(trigger, this.getLocatedPairs(trigger, potentiallyActivated));
-    return potentiallyActivated.length == 0;
+    this.fireFor(trigger, this.getLocatedPairs(trigger, triggerSource));
+    return triggerSource.length == 0;
   }
 
   private fireAt(trigger: Trigger, locatedPair: LocatedPair) {
@@ -309,10 +309,10 @@ export class Battle {
   ) {
     const sources: LocatedPet[] = [
       ...this.playerTeam
-        .getTriggersFor(trigger)
+        .getEventsFor(trigger)
         .map((r) => new LocatedPet(r.pet, Team.PLAYER, r.index)),
       ...this.opponentTeam
-        .getTriggersFor(trigger)
+        .getEventsFor(trigger)
         .map((r) => new LocatedPet(r.pet, Team.ENEMY, r.index)),
     ];
 
