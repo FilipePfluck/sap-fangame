@@ -11,9 +11,10 @@ import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
 import { isTriggerPerk } from "@/lib/perks/perk";
-import { Board, PetReference } from "@/lib/game/board";
+import { Board } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];
@@ -177,7 +178,7 @@ export function fireShopFaint(
 }
 
 export function fireAllTriggers(
-  pets: PetReference[],
+  pets: LocatedPet[],
   trigger: Trigger,
   ctx: Partial<AbilityContext>
 ) {
@@ -205,14 +206,17 @@ export function fireAllTriggers(
 }
 
 export function fireTrigger(trigger: Trigger, ctx: AbilityContext) {
-  const petReference = ctx.team.getAbilityFor(trigger);
+  const locatedPets = ctx.team.getAbilityFor(trigger);
 
-  for (const { pet } of orderByAttack(petReference, (job) =>
+  for (const { pet } of orderByAttack(locatedPets, (job) =>
     job.pet.getAttack()
   )) {
     ctx.source = pet;
     ctx.level = pet.getLevel();
-    ctx.targets = ctx.bought?.food?.fed
-    pet.getAbilities().get(trigger)?.fn(ctx as AbilityContext);
+    ctx.targets = ctx.bought?.food?.fed;
+    pet
+      .getAbilities()
+      .get(trigger)
+      ?.fn(ctx as AbilityContext);
   }
 }

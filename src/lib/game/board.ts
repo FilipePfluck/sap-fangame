@@ -10,6 +10,7 @@ import {
   PetData,
   ShopState,
   StaticPet,
+  Team,
   Trigger,
 } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,7 @@ import { isTriggerPerk } from "@/lib/perks/perk";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { fireTrigger } from "@/lib/game/shop-ability";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 export type ResolvedBoardState = {
   id: string;
@@ -62,11 +64,6 @@ export async function getLastBoardState(
   };
 }
 
-export type PetReference = {
-  pet: PetInstance;
-  index: number;
-};
-
 export type SummonReference = {
   summoned: PetInstance;
   index: number;
@@ -78,61 +75,65 @@ export type SummonReference = {
 export class Board {
   private pets: (PetInstance | null)[];
   private readonly petRegistry = PET_REGISTRY;
-  private faintQueue: PetReference[] = [];
+  private faintQueue: LocatedPet[] = [];
   private summonQueue: SummonReference[] = [];
+  private readonly team: Team;
 
-  static fromPetInstance(pets: PetInstance[]): Board {
-    const board = new Board([]);
+  static fromPetInstance(pets: PetInstance[], team: Team): Board {
+    const board = new Board([], team);
     board.pets = pets;
     return board;
   }
 
   constructor(
     pets: (PetData | null)[],
+    team?: Team,
     petRegistry?: Record<string, StaticPet>
   ) {
     this.pets = pets.map((petData) =>
       petData ? new PetInstance(petData) : null
     );
+    this.team = team ?? Team.PLAYER;
     this.petRegistry = petRegistry ?? this.petRegistry;
   }
 
   getData = () =>
     this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
   clone = () => new Board([...this.getData()]);
+  getTeam = () => this.team;
   getPetRegistry = () => this.petRegistry;
 
-  getAbilityFor(trigger: Trigger): PetReference[] {
-    const output: PetReference[] = [];
+  getAbilityFor(trigger: Trigger): LocatedPet[] {
+    const output: LocatedPet[] = [];
     this.pets.forEach((pet, index) => {
       if (pet === null) return;
       if (!pet.hasAbility(trigger)) return;
-      output.push({ pet, index });
+      output.push(new LocatedPet(pet, this.team, index));
     });
 
     return output;
   }
 
   // Fetches abilities from both Pets and their Perks that are relevant
-  getAnyAbilityFor(trigger: Trigger): PetReference[] {
-    const output: PetReference[] = [];
+  getAnyAbilityFor(trigger: Trigger): LocatedPet[] {
+    const output: LocatedPet[] = [];
     this.pets.forEach((pet, index) => {
       if (pet === null) return;
       if (pet.hasAbility(trigger)) {
-        output.push({ pet, index });
+        output.push(new LocatedPet(pet, this.team, index));
         return;
       }
 
       const perk = pet.getPerk();
       if (!perk) return;
       if (isTriggerPerk(perk) && perk.trigger == trigger)
-        output.push({ pet, index });
+        output.push(new LocatedPet(pet, this.team, index));
     });
     return output;
   }
 
-  getEventsFor(trigger: Trigger): PetReference[] {
-    const output: PetReference[] = [];
+  getEventsFor(trigger: Trigger): LocatedPet[] {
+    const output: LocatedPet[] = [];
 
     // Special case, as these pets should be in the FaintQueue
     if (trigger == Trigger.faint)
@@ -143,7 +144,9 @@ export class Board {
       .forEach((pet) => {
         while (pet.getLoggedEvents(trigger) > 0) {
           pet.resolveLoggedEventTrigger(trigger);
-          output.push({ pet, index: this.getIndexOf(pet.getId()) });
+          output.push(
+            new LocatedPet(pet, this.team, this.getIndexOf(pet.getId()))
+          );
         }
       });
 
@@ -194,7 +197,7 @@ export class Board {
     this.pets = this.pets.map((pet) => {
       if (pet == null) return null;
       if (pet.getHealth() > 0) return pet;
-      this.faintQueue.push({ pet, index: this.getIndexOf(pet.getId()) });
+      this.faintQueue.push(new LocatedPet(pet, this.team, this.getIndexOf(pet.getId())));
       return null;
     });
   }

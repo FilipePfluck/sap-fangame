@@ -49,8 +49,8 @@ export class Battle {
     petRegistry?: Record<string, StaticPet>
   ) {
     this.petRegistry = petRegistry ?? this.petRegistry;
-    this.playerTeam = new Board(playerTeam);
-    this.opponentTeam = new Board(opponentTeam);
+    this.playerTeam = new Board(playerTeam, Team.PLAYER);
+    this.opponentTeam = new Board(opponentTeam, Team.ENEMY);
 
     this.simulate();
   }
@@ -107,12 +107,8 @@ export class Battle {
     this.opponentTeam.removeFainted();
 
     const faintedQueue = [
-      ...this.playerTeam
-        .getFaintQueue()
-        .map((r) => this.getLocatedPet(r.pet, Team.PLAYER, r.index)),
-      ...this.opponentTeam
-        .getFaintQueue()
-        .map((r) => this.getLocatedPet(r.pet, Team.ENEMY, r.index)),
+      ...this.playerTeam.getFaintQueue(),
+      ...this.opponentTeam.getFaintQueue(),
     ];
 
     this.fireFor(
@@ -143,16 +139,8 @@ export class Battle {
   // Used for global events (ex: start_of_battle) that do not have a Pet as a source
   private forceActivateAll(trigger: Trigger) {
     const activated: LocatedPet[] = [
-      ...this.playerTeam
-        .getAbilityFor(trigger)
-        .map((ref) =>
-          Object({ pet: ref.pet, index: ref.index, team: Team.PLAYER })
-        ),
-      ...this.opponentTeam
-        .getAbilityFor(trigger)
-        .map((ref) =>
-          Object({ pet: ref.pet, index: ref.index, team: Team.ENEMY })
-        ),
+      ...this.playerTeam.getAbilityFor(trigger),
+      ...this.opponentTeam.getAbilityFor(trigger),
     ];
 
     for (const ref of activated) ref.pet.logEvent(trigger);
@@ -183,12 +171,8 @@ export class Battle {
   // Returns true if it resolved any triggers, false if not
   private fireStoredEvents(trigger: Trigger): boolean {
     const eventSource = [
-      ...this.playerTeam
-        .getEventsFor(trigger)
-        .map((ref) => this.getLocatedPet(ref.pet, Team.PLAYER)),
-      ...this.opponentTeam
-        .getEventsFor(trigger)
-        .map((ref) => this.getLocatedPet(ref.pet, Team.ENEMY)),
+      ...this.playerTeam.getEventsFor(trigger),
+      ...this.opponentTeam.getEventsFor(trigger),
     ];
 
     if (eventSource.length > 0)
