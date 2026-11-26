@@ -15,14 +15,19 @@ export const Ox: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.faint, TRIGGER_LIMIT))
-        return EMPTY_ABILITY_RESPONSE;
+      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+        Trigger.faint,
+        TRIGGER_LIMIT
+      );
 
-      ctx.source.addAttack(1);
-      ctx.source.setPerk(MelonPerk);
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      const logTarget = [ctx.self.clone()];
+
+      ctx.self.addAttack(1);
+      ctx.self.setPerk(MelonPerk);
 
       return {
-        target: [ctx.source],
+        target: logTarget,
         change: `gained +1 attack and Melon`,
       };
     },

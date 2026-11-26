@@ -15,7 +15,6 @@ export function pet(petData: Partial<PetData> & { level?: number } = {}): PetDat
   const data = structuredClone(petData);
   const level = data.level ?? 1;
   return {
-    ...data,
     type: data.type ?? "Sloth",
     attack: data.attack ?? 1,
     health: data.health ?? 1,
@@ -26,7 +25,7 @@ export function pet(petData: Partial<PetData> & { level?: number } = {}): PetDat
     tempHealth: data.tempHealth ?? 0,
     perk: data.perk ?? null,
     xp: data.xp ?? getMinimumXpFor(level),
-    abilityActivationsThisTurn: {} as Record<Trigger, number>,
+    abilityActivationsThisTurn: data.abilityActivationsThisTurn ?? {} as Record<Trigger, number>,
   };
 }
 

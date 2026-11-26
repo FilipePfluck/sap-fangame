@@ -16,6 +16,7 @@ describe("Turkey", () => {
       sourceIndex: 1,
       self: board.get(0)!,
       selfIndex: 0,
+      level: board.get(0)!.getLevel(),
     }
 
     fireTrigger(Trigger.summoned, ctx);

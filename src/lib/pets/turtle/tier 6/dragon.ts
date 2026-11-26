@@ -19,11 +19,11 @@ export const Dragon: Readonly<StaticPet> = {
       const tier = ctx.bought.pet.tier;
       if (tier != 1) return EMPTY_ABILITY_RESPONSE;
 
-      const outOfTriggers = ctx.self.logAndVerifyAbilityLimit(
+      const hasUses = ctx.self.logAndVerifyAbilityLimit(
         Trigger.pet_buy,
         TRIGGER_LIMIT
       );
-      if (outOfTriggers) return EMPTY_ABILITY_RESPONSE;
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
 
       const buffTargets = ctx.team.getOther(ctx.self)
       const logTargets = buffTargets.map((p) => p.clone());

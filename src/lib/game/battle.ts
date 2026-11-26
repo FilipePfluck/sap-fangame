@@ -1,6 +1,5 @@
 import {
   AbilityContext,
-  AbilityRelation,
   AbilityResponse,
   ApiBoard,
   BattleStep,
@@ -75,6 +74,7 @@ export class Battle {
 
       playerFront.logEvent(Trigger.before_attack);
       enemyFront.logEvent(Trigger.before_attack);
+      this.fireAllStoredTriggers();
 
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
       logFor(LOG_LEVEL.STANDARD, "\t" + description);
@@ -166,6 +166,7 @@ export class Battle {
   // while resolving existing triggers (ex: Blowfish sniping Blowfish)
   private fireAllStoredTriggers() {
     const triggerOrder: Trigger[] = [
+      Trigger.before_attack,
       Trigger.after_attack,
       Trigger.hurt,
       Trigger.knock_out,

@@ -19,8 +19,12 @@ export const Fly: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.sourceIndex == undefined)
         throw new Error("Expected sourceIndex to be defined");
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.faint, TRIGGER_LIMIT))
-        return EMPTY_ABILITY_RESPONSE;
+
+      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+        Trigger.faint,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
 
       const zombieFly = new PetInstance({
         type: "Zombie Fly",
@@ -31,7 +35,7 @@ export const Fly: Readonly<StaticPet> = {
 
       ctx.team.pushSummonQueue({
         index: ctx.sourceIndex,
-        pet: zombieFly,
+        summoned: zombieFly,
         source: ctx.self,
         waitsForSpace: true,
       });
@@ -39,7 +43,7 @@ export const Fly: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `summoned ${ctx.level * 4}/${ctx.level * 4} Zombie Fly`,
+        change: `attempted to summon ${ctx.level * 4}/${ctx.level * 4} Zombie Fly`,
       };
     },
   }),

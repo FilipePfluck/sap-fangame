@@ -17,14 +17,12 @@ export const Horse: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.sourceIndex == undefined) throw new Error("Expected sourceIndex to be defined");
-      const target = ctx.team.get(ctx.sourceIndex);
-      if (!target || target.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
-
-      target.addTempAttack(ctx.level);
+      if (ctx.source == undefined) throw new Error("Expected sourceIndex to be defined");
+      const logTarget = [ctx.source.clone()];
+      ctx.source.addTempAttack(ctx.level);
 
       return {
-        target: [target],
+        target: logTarget,
         change: `gave +${ctx.level} temporary attack`,
       };
     },

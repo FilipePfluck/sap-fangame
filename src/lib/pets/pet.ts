@@ -309,10 +309,11 @@ export class PetInstance {
     return value;
   }
 
-  logAndVerifyAbilityLimit(trigger: Trigger, triggerLimit: number): boolean {
+  // Logs the use an ability, and returns true if the ability is under the provided activation limit
+  logAndVerifyAbilityLimit(trigger: Trigger, activationLimit: number): boolean {
     const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
     this.logAbilityActivated(trigger);
-    return count >= triggerLimit;
+    return count < activationLimit;
   }
 
   logAbilityActivated(trigger: Trigger, activations = 1): number {

@@ -3,6 +3,7 @@ import { Battle, simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
 
+// TODO - Tests are failing because Badger is receiving the incorrect team (ctx.team = enemyTeam and ctx.enemyTeam = team)
 describe("Badger", () => {
   it.each([
     { level: 1, ability: "50%", allyHealth: 3 },
@@ -15,9 +16,9 @@ describe("Badger", () => {
         pet({ health: allyHealth }),
         pet({ type: "Badger", attack: 6, level }),
         pet({ health: allyHealth }),
-        pet(),
+        pet({ health: 2 }),
       ]);
-      const enemy = new Board([pet({ type: "Dolphin" })]);
+      const enemy = new Board([pet({ type: "Dolphin", attack: 2 })]);
       const { result } = new Battle(team.getData(), enemy.getData());
 
       expect(result.result).toBe("DRAW");

@@ -14,13 +14,14 @@ export const Shark: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      ctx.source.addStats([
+      const logTarget = [ctx.self.clone()];
+      ctx.self.addStats([
         STATS_PER_LEVEL * ctx.level,
         STATS_PER_LEVEL * ctx.level,
       ]);
 
       return {
-        target: [ctx.source],
+        target: logTarget,
         change: `gained +${ctx.level * STATS_PER_LEVEL}/${ctx.level * STATS_PER_LEVEL}`,
       };
     },

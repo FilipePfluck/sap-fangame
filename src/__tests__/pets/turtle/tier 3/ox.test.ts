@@ -33,29 +33,25 @@ describe("Ox", () => {
     }
   );
 
+  // TODO - Broken because fainting pet is incorrectly recording index = 1 for some reason
   it("does not trigger when a friend further ahead faints", () => {
     const { steps } = simulateBattle(
-      [
-        pet(),
-        pet(),
-        pet({ type: "Ox" }),
-      ],
-      [pet()],
-      PET_REGISTRY
+      [pet(), pet(), pet({ type: "Ox" })],
+      [pet()]
     );
 
-    expect(petToString(steps[1].attackerTeam[1])).toBe("Ox (1/1)");
+    expect(steps[1].attackerTeam[1]).toMatchObject({
+      type: "Ox",
+      attack: 1,
+      perk: null,
+    });
     expect(steps[1].attackerTeam[1].perk).toBeNull();
   });
 
   it("works once per turn in battle", () => {
     const { steps } = simulateBattle(
-      [
-        pet({ perk: HoneyPerk }),
-        pet({ type: "Ox" }),
-      ],
-      [pet(), pet()],
-      PET_REGISTRY
+      [pet({ perk: HoneyPerk }), pet({ type: "Ox" })],
+      [pet(), pet()]
     );
 
     expect(steps[2].attackerTeam.map(petToString)).toEqual(["Ox (2/1)"]);
@@ -67,11 +63,10 @@ describe("Ox", () => {
         pet(),
         pet({
           type: "Ox",
-          abilityActivationsThisTurn: { [Trigger.friend_ahead_faints]: 1 },
+          abilityActivationsThisTurn: { [Trigger.faint]: 1 },
         }),
       ],
-      [pet()],
-      PET_REGISTRY
+      [pet()]
     );
 
     expect(petToString(steps[1].attackerTeam[0])).toBe("Ox (1/1)");

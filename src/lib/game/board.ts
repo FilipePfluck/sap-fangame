@@ -68,7 +68,7 @@ export type PetReference = {
 };
 
 export type SummonReference = {
-  pet: PetInstance;
+  summoned: PetInstance;
   index: number;
   source: PetInstance;
   skipsFriendSummoned?: boolean;
@@ -159,15 +159,29 @@ export class Board {
 
   get = (idx: number) => this.pets[idx];
   getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
-  ahead = (id: number) => this.getLiving().slice(this.getIndexOf(id) - 1)[0];
+
+  ahead = (idx: number) =>
+    this.pets
+      .slice(0, idx)
+      .filter((p) => p != null && p.getHealth() > 0)
+      .at(-1) ?? null;
+  // TODO - Update allHead to use index input rather than ID, due to fainted pets being removed from the board while they resolve
   allAhead = (id: number) => this.getLiving().slice(0, this.getIndexOf(id));
-  behind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1)[0];
+  // Returns the nearest living pet behind the provided index
+  behind = (idx: number) =>
+    this.pets.slice(idx + 1).filter((p) => p != null && p.getHealth() > 0)[0];
+  // TODO - Update allBehind to use index input rather than ID, due to fainted pets being removed from the board while they resolve
   allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
 
   march = () => {
-    logFor(LOG_LEVEL.VERBOSE, "\tAdvancing pets forward");
-    this.pets = this.pets.filter((p) => p != null);
-    while (this.pets.length > MAX_TEAM_SIZE) this.pets.push(null);
+    const marchedArray: (PetInstance | null)[] = this.pets.filter(
+      (p) => p != null
+    );
+    while (marchedArray.length > MAX_TEAM_SIZE) marchedArray.push(null);
+
+    if (marchedArray != this.pets)
+      logFor(LOG_LEVEL.VERBOSE, "\tAdvancing pets forward");
+    this.pets = marchedArray;
   };
 
   attack = (targetBoard: Board) => {
@@ -194,14 +208,16 @@ export class Board {
       ref.waitsForSpace = ref.waitsForSpace ?? false;
     }
 
-    const defaultPriority = this.summonQueue.filter(r => !r.waitsForSpace);
-    const lowPriority = this.summonQueue.filter(r => r.waitsForSpace);
+    const defaultPriority = this.summonQueue.filter((r) => !r.waitsForSpace);
+    const lowPriority = this.summonQueue.filter((r) => r.waitsForSpace);
 
     this.attemptSummonForAll(defaultPriority);
     const refundFailure = this.attemptSummonForAll(lowPriority);
 
     for (const ref of refundFailure)
-      ref.pet.refundAbilityActivation(Trigger.faint);
+      ref.summoned.refundAbilityActivation(Trigger.faint);
+
+    this.summonQueue = [];
 
     this.march();
   }
@@ -227,13 +243,13 @@ export class Board {
   // Returns true on successful summon
   private attemptSummon(ref: SummonReference): boolean {
     if (!this.openSlot(ref.index)) return false;
-    this.pets[ref.index] = ref.pet;
+    this.pets[ref.index] = ref.summoned;
     logFor(
       LOG_LEVEL.STANDARD,
-      `\tSummoned ${ref.pet.toString()} at index ${ref.index}`
+      `\tSummoned ${ref.summoned.toString()} at index ${ref.index}`
     );
 
-    if (!ref.skipsFriendSummoned) ref.pet.logAbilityActivated(Trigger.summoned);
+    if (!ref.skipsFriendSummoned) ref.summoned.logEvent(Trigger.summoned);
     return true;
   }
 

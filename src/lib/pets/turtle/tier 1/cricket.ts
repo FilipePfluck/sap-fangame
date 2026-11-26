@@ -14,7 +14,7 @@ export const Cricket: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       ctx.team?.pushSummonQueue({
-        pet: new PetInstance({
+        summoned: new PetInstance({
           type: "Zombie Cricket",
           attack: ctx.level,
           health: ctx.level,

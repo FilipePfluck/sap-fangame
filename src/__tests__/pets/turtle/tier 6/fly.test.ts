@@ -47,7 +47,7 @@ describe("Fly", () => {
   it("works at most three times", () => {
     const { steps } = simulateBattle(
       [pet(), pet(), pet(), pet(), pet({ type: "Fly" })],
-      [pet({ health: 50 })]
+      [pet({ attack: 4, health: 50 })]
     );
 
     // One per fainted Sloth until the limit; a Zombie Fly fainting never

@@ -13,7 +13,7 @@ describe("Snake", () => {
       const { steps } = simulateBattle(
         [
           pet(),
-          pet({ type: "Snake", attack: 8, health: 3, level }),
+          pet({ type: "Snake", level }),
         ],
         [pet(), pet({ health: 50 })]
       );

@@ -66,8 +66,7 @@ describe("Tiger", () => {
           pet({ type: "Dodo", attack: 4, health: 2 }),
           pet({ type: "Tiger", attack: 6, health: 4, level }),
         ],
-        [pet({  health: 50 })],
-        PET_REGISTRY
+        [pet({  health: 50 })]
       );
 
       expect(steps[1].description).toContain(result);

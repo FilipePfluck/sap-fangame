@@ -26,7 +26,7 @@ export const Deer: Readonly<StaticPet> = {
       }
 
       ctx.team.pushSummonQueue({
-        pet: new PetInstance(summonData),
+        summoned: new PetInstance(summonData),
         index: ctx.sourceIndex,
         source: ctx.source,
       })

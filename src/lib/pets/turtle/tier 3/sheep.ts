@@ -31,7 +31,7 @@ export const Sheep: Readonly<StaticPet> = {
 
       for (let i = 0; i < 2; i++)
         ctx.team.pushSummonQueue({
-          pet: new PetInstance(ram),
+          summoned: new PetInstance(ram),
           source: ctx.source,
           index: ctx.sourceIndex,
         })

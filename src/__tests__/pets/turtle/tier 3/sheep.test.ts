@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
+import { getMinimumXpFor } from "@/lib/game/board";
 
 describe("Sheep", () => {
   it.each([
@@ -14,7 +15,7 @@ describe("Sheep", () => {
       type: "Ram",
       attack,
       health,
-      level,
+      xp: getMinimumXpFor(level),
     };
     expect(steps[1].attackerTeam[0]).toMatchObject(expected);
     expect(steps[1].attackerTeam[1]).toMatchObject(expected);

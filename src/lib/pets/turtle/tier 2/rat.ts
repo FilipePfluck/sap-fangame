@@ -22,7 +22,7 @@ export const Rat: Readonly<StaticPet> = {
       if (ctx.enemyTeam == undefined) return EMPTY_ABILITY_RESPONSE;
       for (let i = 0; i < ctx.level; i++) {
         ctx.enemyTeam.pushSummonQueue({
-          pet: new PetInstance({ type: "Dirty Rat", attack: 1, health: 1 }),
+          summoned: new PetInstance({ type: "Dirty Rat", attack: 1, health: 1 }),
           source: ctx.self,
           index: 0,
           skipsFriendSummoned: true,

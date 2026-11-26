@@ -12,8 +12,9 @@ export const Camel: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      const friend = ctx.team.behind(ctx.source.getId());
+      console.log(`Called Camel with team: ${ctx.team.toString()}`);
+      console.log(`Camel is at index ${ctx.selfIndex}`);
+      const friend = ctx.team.behind(ctx.selfIndex);
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
       friend.addStats([ctx.level, 2 * ctx.level]);

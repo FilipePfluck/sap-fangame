@@ -14,12 +14,16 @@ export const Hippo: Readonly<StaticPet> = {
     trigger: Trigger.knock_out,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.knock_out, TRIGGER_LIMIT))
-        return EMPTY_ABILITY_RESPONSE;
-      ctx.source.addStats([3 * ctx.level, 3 * ctx.level]);
+      const hasUses = ctx.source.logAndVerifyAbilityLimit(
+        Trigger.knock_out,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      const logTarget = [ctx.self.clone()];
+      ctx.self.addStats([3 * ctx.level, 3 * ctx.level]);
 
       return {
-        target: [ctx.source],
+        target: logTarget,
         change: `gained +${ctx.level * 3}/+${ctx.level * 3}`,
       };
     },
