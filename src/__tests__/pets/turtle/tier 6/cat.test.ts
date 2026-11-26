@@ -83,6 +83,5 @@ describe("Cat", () => {
     expect(result.get(1)?.getData().abilityActivationsThisTurn).toEqual({});
   });
 
-  // TODO - Nothing feeds food outside the shop yet (in battle or from other pets)
-  it.skip("does not multiply food that wasn't bought from the shop", () => {});
+  it.todo("does not multiply food that wasn't bought from the shop", () => {});
 });

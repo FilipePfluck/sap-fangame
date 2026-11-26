@@ -66,14 +66,8 @@ export class LocatedPet {
   private isFriend = (to: LocatedPet) =>
     this.isFriendly(to) && this.pet.getId() != to.pet.getId();
 
-  private isFriendlyAhead = (to: LocatedPet) => {
-    // Trigger after_attack is called, but this isn't called
-    // Kangaroo should be calling this check once another pet fires `friend_ahead`
-    const output = this.isFriendly(to) && this.index - to.index == this.AHEAD;
-    console.log(`Checking if ${to.pet.toString()} is ahead of ${this.pet.toString()}: ${output}`)
-    console.log(`${to.pet.toString()} - Index: ${to.index}, Team: ${Team[to.team]}`)
-    return this.isFriendly(to) && this.index - to.index == this.AHEAD;
-  }
+  private isFriendlyAhead = (to: LocatedPet) =>
+    this.isFriendly(to) && this.index - to.index == this.AHEAD;
 
   private isBehind = (to: LocatedPet) =>
     this.isFriendly(to) && this.index - to.index == this.BEHIND;

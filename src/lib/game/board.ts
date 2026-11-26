@@ -230,7 +230,7 @@ export class Board {
     this.pets[ref.index] = ref.pet;
     logFor(
       LOG_LEVEL.STANDARD,
-      `Summoned ${ref.pet.toString()} at index ${ref.index}`
+      `\tSummoned ${ref.pet.toString()} at index ${ref.index}`
     );
 
     if (!ref.skipsFriendSummoned) ref.pet.logAbilityActivated(Trigger.summoned);
