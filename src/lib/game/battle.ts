@@ -157,6 +157,7 @@ export class Battle {
       Trigger.before_attack,
       Trigger.after_attack,
       Trigger.ate_food,
+      Trigger.summoned,
       Trigger.hurt,
       Trigger.knock_out,
     ];
