@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PetInstance } from "@/lib/pets/pet";
-import { petInstance } from "@/__tests__/helpers";
+import { makeShop, petInstance } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
+import { Board } from "@/lib/game/board";
+import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
 
 describe("from Merge", () => {
   describe("mergePets", () => {
@@ -125,5 +127,55 @@ describe("addXP", () => {
 
     pet.addXp(5);
     expect(pet.getSellValue()).toBe(3);
+  });
+});
+
+describe("Stats", () => {
+  it("does not allow stats to go above 50/50 by default", () => {
+    const pet = petInstance({ attack: 100, health: 100 });
+
+    expect(pet.getStats()).toEqual([50, 50]);
+  });
+
+  it("allows stats to go up to their set max value", () => {
+    const pet = petInstance({ attack: 100, health: 100, maxHealth: 100 });
+
+    expect(pet.getStats()).toEqual([50, 100]);
+  });
+
+  it("removes temporary attack before permanent when capped", () => {
+    const pet = petInstance({ attack: 30, tempAttack: 20 });
+    expect(pet.getAttack()).toEqual(50);
+
+    pet.addAttack(10);
+    expect(pet.getAttack()).toEqual(50);
+    expect(pet.getTempStats()).toEqual([10, 0]);
+  });
+
+  it("removes temporary health before permanent when capped", () => {
+    const pet = petInstance({ health: 30, tempHealth: 20 });
+    expect(pet.getHealth()).toEqual(50);
+
+    pet.addHealth(10);
+    expect(pet.getHealth()).toEqual(50);
+    expect(pet.getTempStats()).toEqual([0, 10]);
+  });
+
+  it("keeps temporary stats after end of turn", () => {
+    const board = Board.fromPetInstance([
+      petInstance({ attack: 20, tempAttack: 30, health: 30, tempHealth: 20 }),
+    ]);
+    fireEndOfTurn(board, makeShop(), "WIN");
+
+    expect(board.get(0)?.getTempStats()).toEqual([30, 20]);
+  });
+
+  it("removes temporary stats at start of turn", () => {
+    const board = Board.fromPetInstance([
+      petInstance({ attack: 20, tempAttack: 30, health: 30, tempHealth: 20 }),
+    ]);
+    fireStartOfTurn(board, makeShop());
+
+    expect(board.get(0)?.getTempStats()).toEqual([0, 0]);
   });
 });

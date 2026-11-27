@@ -235,15 +235,15 @@ export class PetInstance {
   }
 
   clampStats() {
+    const overflowAttack = Math.max(this.getAttack() - this.data.maxAttack, 0);
+    if (overflowAttack > 0)
+      this.data.tempAttack = Math.max(this.data.tempAttack - overflowAttack, 0);
     this.data.attack = Math.min(this.data.attack, this.data.maxAttack);
-    const overflowAttack =
-      this.data.maxAttack - (this.data.attack + this.data.tempAttack);
-    this.data.tempAttack = Math.min(this.data.tempAttack, overflowAttack);
 
+    const overflowHealth = Math.max(this.getHealth() - this.data.maxHealth, 0);
+    if (overflowHealth > 0)
+      this.data.tempHealth = Math.max(this.data.tempHealth - overflowHealth, 0);
     this.data.health = Math.min(this.data.health, this.data.maxHealth);
-    const overflowHealth =
-      this.data.maxHealth - (this.data.health + this.data.tempHealth);
-    this.data.tempHealth = Math.min(this.data.tempHealth, overflowHealth);
   }
 
   // Returns value removed

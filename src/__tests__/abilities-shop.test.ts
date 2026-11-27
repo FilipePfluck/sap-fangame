@@ -398,25 +398,6 @@ describe("fireShopFaint", () => {
   });
 });
 
-describe("Temporary stats", () => {
-  it("keeps temporary stats after end of turn", () => {
-    const buffed: PetData = pet({ tempAttack: 2, tempHealth: 3 });
-    const { board } = fireEndOfTurn(new Board([buffed]), makeShop(), "WIN");
-
-    expect(board.get(0)?.getTempStats()).toEqual([2, 3]);
-  });
-
-  it("removes temporary stats at start of turn", () => {
-    const buffed: PetData = pet({ tempAttack: 3, tempHealth: 2 });
-    const nextTurn = fireStartOfTurn(
-      new Board([buffed]),
-      makeShop(),
-    ).board;
-
-    expect(nextTurn.get(0)?.getTempStats()).toEqual([0, 0]);
-  });
-});
-
 describe("fireShopFriendSummoned", () => {
   it.each([
     { level: 1, expectedCount: 1 },

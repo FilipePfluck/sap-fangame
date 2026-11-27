@@ -11,8 +11,7 @@ import { PetInstance } from "@/lib/pets/pet";
 
 export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 
-export function pet(petData: Partial<PetData> & { level?: number } = {}): PetData {
-  const data = structuredClone(petData);
+export function pet(data: Partial<PetData> & { level?: number } = {}): PetData {
   const level = data.level ?? 1;
   return {
     type: data.type ?? "Sloth",
@@ -23,7 +22,7 @@ export function pet(petData: Partial<PetData> & { level?: number } = {}): PetDat
     sellValue: data.sellValue ?? 1,
     tempAttack: data.tempAttack ?? 0,
     tempHealth: data.tempHealth ?? 0,
-    perk: data.perk ?? null,
+    perk: data.perk ? { ...data.perk } : null,
     xp: data.xp ?? getMinimumXpFor(level),
     abilityActivationsThisTurn: data.abilityActivationsThisTurn ?? {} as Record<Trigger, number>,
   };
