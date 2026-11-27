@@ -1,6 +1,7 @@
 import type { ApiBoard, PetData } from "@/lib/types";
-import { MAX_PET_EXPERIENCE } from "@/lib/rules";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
 import { Board, computeLevel } from "@/lib/game/board";
+import { PetInstance } from "@/lib/pets/pet";
 
 export function compactBoard(board: Board): PetData[] {
   return board.pets?.filter((p) => p !== null);
@@ -31,14 +32,16 @@ export function levelUpRewardEarned(a: PetData, b: PetData): boolean {
   return !(a.level === 2 && b.level === 2);
 }
 
-export function mergeError(a: PetData, b: PetData): string | null {
-  if (a.type !== b.type) return "Pets must be the same type to merge";
-  if (a.xp >= MAX_PET_EXPERIENCE || b.xp >= MAX_PET_EXPERIENCE) {
+// TODO - Deprecate
+export function mergeError(a: PetInstance, b: PetInstance): string | null {
+  if (a.getType() !== b.getType()) return "Pets must be the same type to merge";
+  if (a.getLevel() == MAX_PET_LEVEL || b.getLevel() == MAX_PET_LEVEL) {
     return "Pet has reached max experience";
   }
   return null;
 }
 
+// TODO - Deprecate
 export function mergePets(a: PetData, b: PetData): PetData {
   const error = mergeError(a, b);
   if (error) throw new Error(error);

@@ -9,7 +9,7 @@ import {
 import { getAbility, getTriggerCount } from "@/lib/pets/ability";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
-import { MAX_PET_EXPERIENCE } from "@/lib/rules";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
 import { BasePerkType, decayPerk, isDefensivePerk, isOffensivePerk, isPerkUsed, } from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
@@ -46,6 +46,12 @@ export class PetInstance {
   }
 
   static fromMerge(a: PetInstance, b: PetInstance): PetInstance {
+    if (a.getType() !== b.getType())
+      throw new Error("Pets must be the same type to merge");
+
+    if (a.getLevel() == MAX_PET_LEVEL || b.getLevel() == MAX_PET_LEVEL)
+      throw new Error("Pet has reached max experience");
+
     const [aBaseAttack, aBaseHealth] = a.getBaseStats();
     const [bBaseAttack, bBaseHealth] = b.getBaseStats();
     const mergedAttack = Math.max(aBaseAttack, bBaseAttack) + 1;
