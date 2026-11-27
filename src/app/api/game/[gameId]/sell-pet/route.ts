@@ -1,7 +1,6 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { Board, getLastBoardState } from "@/lib/game/board";
-import { getSellValue } from "@/lib/game/costs";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { z } from "zod";
 import { AbilityContext } from "@/lib/types";
@@ -45,7 +44,7 @@ export async function POST(
     return Response.json({ error: "No pet at board position" }, { status: 400 });
   }
 
-  const baseGoldGain = getSellValue(pet);
+  const baseGoldGain = pet.sellValue;
   const board = new Board(state.board);
   const shop = state.shop;
   const ctx: Partial<AbilityContext> = { shop };

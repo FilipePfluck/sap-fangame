@@ -7,7 +7,7 @@ import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { mergePets, mergeError } from "@/lib/game/merge";
 import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/foods/food";
-import { getPetCost, getFoodCost, getSellValue, ROLL_COST } from "@/lib/game/costs";
+import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
@@ -596,7 +596,7 @@ export default function GameClient({
                         onClick={() => handleBoardSlotClick(i)}
                       />
                       {pet && (
-                        <span className="text-xs text-zinc-400">sells {getSellValue(pet)}g</span>
+                        <span className="text-xs text-zinc-400">sells {pet.sellValue}g</span>
                       )}
                       {isOtherSlot && (
                         <div className="flex gap-1">
@@ -629,7 +629,7 @@ export default function GameClient({
                     disabled={loading}
                     className="px-4 py-1.5 rounded-lg bg-green-600 text-white text-sm hover:bg-green-700 disabled:opacity-40 transition-colors"
                   >
-                    Sell (+{getSellValue(apiBoard[selectedBoardIndex]!)}g)
+                    Sell (+{apiBoard[selectedBoardIndex]!.sellValue}g)
                   </button>
                 </div>
               )}
