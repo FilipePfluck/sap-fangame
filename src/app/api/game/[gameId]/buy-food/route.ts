@@ -67,7 +67,7 @@ export async function POST(
     return Response.json({ error: "Not enough gold" }, { status: 400 });
   }
 
-  const fedBoard = applyFoodEffect(
+  applyFoodEffect(
     foodDef,
     state.board,
     boardPosition,

@@ -79,7 +79,7 @@ export class Board {
   private summonQueue: SummonReference[] = [];
   private readonly team: Team;
 
-  static fromPetInstance(pets: PetInstance[], team: Team): Board {
+  static fromPetInstance(pets: PetInstance[], team?: Team): Board {
     const board = new Board([], team);
     board.pets = pets;
     return board;

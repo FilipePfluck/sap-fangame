@@ -59,7 +59,6 @@ describe("pet trigger counts", () => {
     health: 1,
     perk: null,
     xp: 0,
-    level: 1,
   });
 
   it("activates on every fourth trigger", () => {

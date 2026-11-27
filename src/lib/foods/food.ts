@@ -47,7 +47,8 @@ export function applyFoodEffect(
       if (effect.temporary) fed.addTempStats(stats);
       else fed.addStats(stats);
 
-      fed.addXp(bought.type.effect.experience);
+      if (fed.getLevel() < MAX_PET_LEVEL)
+        fed.addXp(bought.type.effect.experience);
     }
   }
 
