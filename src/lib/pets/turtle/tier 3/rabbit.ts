@@ -15,20 +15,18 @@ export const Rabbit: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,
     fn: (ctx) => {
-      if (!ctx.targets) throw new Error("Target not found");
+      if (!ctx.source) throw new Error("Source not found");
 
-      const timesActivated = ctx.source.getAbilityActivation(
-        Trigger.ate_food
+      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+        Trigger.ate_food,
+        TRIGGER_LIMIT
       );
-      if (timesActivated >= TRIGGER_LIMIT) return EMPTY_ABILITY_RESPONSE;
-
-      const targets = pickN(ctx.targets, TRIGGER_LIMIT - timesActivated);
-      const logTargets = targets.map((p) => p.clone());
-      for (const target of targets) target.addHealth(ctx.level);
-      ctx.source.logAbilityActivated(Trigger.ate_food, targets.length);
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE
+      const logTarget = [ctx.source.clone()]
+      ctx.source.addHealth(ctx.level);
 
       return {
-        target: logTargets,
+        target: logTarget,
         change: `gave +${ctx.level} health`,
       };
     },

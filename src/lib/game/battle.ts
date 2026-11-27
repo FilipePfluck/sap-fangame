@@ -87,7 +87,6 @@ export class Battle {
       this.resolveFaint();
 
       // Newly generated triggers include KO
-      this.fireAllStoredTriggers();
 
       this.recordBattleStep(description);
       this.updateResult();
@@ -115,6 +114,7 @@ export class Battle {
       Trigger.faint,
       this.getLocatedPairs(Trigger.faint, faintedQueue)
     );
+    this.fireAllStoredTriggers();
 
     this.playerTeam.clearFaintQueue();
     this.opponentTeam.clearFaintQueue();
@@ -122,7 +122,7 @@ export class Battle {
     this.playerTeam.resolveSummonQueue();
     this.opponentTeam.resolveSummonQueue();
 
-    this.fireStoredEvents(Trigger.summoned);
+    this.fireAllStoredTriggers();
   }
 
   private fireFor(trigger: Trigger, pets: LocatedPair[]) {
@@ -156,6 +156,7 @@ export class Battle {
     const triggerOrder: Trigger[] = [
       Trigger.before_attack,
       Trigger.after_attack,
+      Trigger.ate_food,
       Trigger.hurt,
       Trigger.knock_out,
     ];
@@ -276,19 +277,11 @@ export class Battle {
 
   private getLocatedPairs(trigger: Trigger, eventSource: LocatedPet[]) {
     const potentiallyActivated: LocatedPet[] = [
-      ...this.playerTeam
-        .getAnyAbilityFor(trigger)
-        .map((r) => new LocatedPet(r.pet, Team.PLAYER, r.index)),
-      ...this.opponentTeam
-        .getAnyAbilityFor(trigger)
-        .map((r) => new LocatedPet(r.pet, Team.ENEMY, r.index)),
+      ...this.playerTeam.getAnyAbilityFor(trigger),
+      ...this.playerTeam.getFaintQueue(),
+      ...this.opponentTeam.getAnyAbilityFor(trigger),
+      ...this.opponentTeam.getFaintQueue(),
     ];
-
-    // Special case: Faint is no longer on the board to be considered for activation
-    if (Trigger.faint)
-      for (const src of eventSource)
-        if (src.pet.getAbilities().has(Trigger.faint))
-          potentiallyActivated.push(src);
 
     const locatedPairs: LocatedPair[] = [];
     for (const source of eventSource) {

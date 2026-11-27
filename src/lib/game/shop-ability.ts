@@ -205,15 +205,16 @@ export function fireAllTriggers(
   }
 }
 
-export function fireTrigger(trigger: Trigger, ctx: AbilityContext) {
+export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
+  if (ctx.team == undefined) throw new Error("Expected team to be defined");
   const locatedPets = ctx.team.getAbilityFor(trigger);
 
   for (const { pet } of orderByAttack(locatedPets, (job) =>
     job.pet.getAttack()
   )) {
-    ctx.source = pet;
+    ctx.self = pet;
     ctx.level = pet.getLevel();
-    ctx.targets = ctx.bought?.food?.fed;
+
     pet
       .getAbilities()
       .get(trigger)
