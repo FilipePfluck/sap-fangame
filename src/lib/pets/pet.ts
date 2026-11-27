@@ -137,7 +137,7 @@ export class PetInstance {
     this.data.perk = { ...perk };
     this.logEvent(Trigger.ate_food);
   };
-  incrementSellValue = (amount = 1) => this.data.sellValue + amount;
+  incrementSellValue = (amount = 1) => this.data.sellValue += amount;
   getSellValue = () => this.data.sellValue;
 
   getStatic = () => this.type;
@@ -212,7 +212,11 @@ export class PetInstance {
     this.data.xp += toAdd;
     const finalLevel = this.getLevel();
 
-    this.incrementSellValue(finalLevel - initialLevel);
+    if (finalLevel > initialLevel) {
+      console.log(finalLevel - initialLevel);
+      this.incrementSellValue(finalLevel - initialLevel);
+      this.logEvent(Trigger.level_up);
+    }
 
     // Always add full stats provided by XP, even if all XP cannot be granted
     this.addStats([value, value]);
