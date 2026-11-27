@@ -1,6 +1,5 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { tryIncrementTriggerCount } from "@/lib/pets/pet";
 
 const TRIGGER_LIMIT = 1;
 
@@ -13,26 +12,19 @@ export const Jerboa: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.foodGroup !== "apple") return EMPTY_ABILITY_RESPONSE;
-      if (
-        !tryIncrementTriggerCount(
-          ctx.source,
-          Trigger.ate_food,
-          TRIGGER_LIMIT
-        )
-      ) return EMPTY_ABILITY_RESPONSE;
+      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return EMPTY_ABILITY_RESPONSE;
+      const hasUses = ctx.self.logAndVerifyAbilityLimit(Trigger.ate_food, TRIGGER_LIMIT);
+      
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      const targets = ctx.team.getLiving();
+      const logTargets = targets.map((p) => p.clone());
 
-      const targets = [];
-      for (const friend of ctx.friends) {
-        if (friend === ctx.source) continue;
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-        targets.push(friend);
-      }
+      for (const target of targets) target.addStats([ctx.level, ctx.level]);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level}/${ctx.level}`
       }
     },

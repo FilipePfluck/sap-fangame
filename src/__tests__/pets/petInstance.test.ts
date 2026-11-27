@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PetInstance } from "@/lib/pets/pet";
 import { makeShop, petInstance } from "@/__tests__/helpers";
-import { Trigger } from "@/lib/types";
+import { Ability, AbilityContext, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
@@ -177,5 +177,56 @@ describe("Stats", () => {
     fireStartOfTurn(board, makeShop());
 
     expect(board.get(0)?.getTempStats()).toEqual([0, 0]);
+  });
+});
+
+describe("Ability activation", () => {
+  it("logs when an ability is activated", () => {
+    const pet = petInstance({ type: "Dragon" });
+    const boughtPet = petInstance({ type: "Beaver" });
+    const board = Board.fromPetInstance([pet, boughtPet]);
+    const ability = pet.getAbilities().get(Trigger.pet_buy) as Ability;
+    expect(pet.getAbilityActivation(Trigger.pet_buy)).toBe(0);
+
+    const ctx: AbilityContext = {
+      level: pet.getLevel(),
+      self: pet,
+      selfIndex: 0,
+      source: boughtPet,
+      bought: { pet: boughtPet.getStatic() },
+      team: board,
+    };
+    ability.fn(ctx);
+
+    expect(pet.getAbilityActivation(Trigger.pet_buy)).toBe(1);
+  });
+
+  it("resets ability activations on start of turn", () => {
+    const pet = petInstance({
+      type: "Dragon",
+      abilityActivationsThisTurn: { [Trigger.pet_buy]: 1 },
+    });
+    const board = Board.fromPetInstance([pet]);
+    fireStartOfTurn(board, makeShop());
+
+    expect(pet.getAbilityActivation(Trigger.pet_buy)).toBe(0);
+  });
+
+  it("returns true if the ability has activations remaining", () => {
+    const pet = petInstance({
+      type: "Dragon",
+      abilityActivationsThisTurn: { [Trigger.pet_buy]: 0 },
+    });
+
+    expect(pet.logAndVerifyAbilityLimit(Trigger.pet_buy, 4)).toBe(true);
+  });
+
+  it("returns false if the ability does not have activations remaining", () => {
+    const pet = petInstance({
+      type: "Dragon",
+      abilityActivationsThisTurn: { [Trigger.pet_buy]: 4 },
+    });
+
+    expect(pet.logAndVerifyAbilityLimit(Trigger.pet_buy, 4)).toBe(false);
   });
 });

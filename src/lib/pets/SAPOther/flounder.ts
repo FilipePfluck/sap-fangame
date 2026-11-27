@@ -1,10 +1,6 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import {
-  TransformPreserve,
-  transformPet,
-  incrementTriggerCount,
-} from "@/lib/pets/pet";
+import { transformPet, TransformPreserve, } from "@/lib/pets/pet";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
 
 const FOODS_TO_TRANSFORM = 2;
@@ -18,19 +14,31 @@ export const Flounder: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.source !== ctx.fedPet) return EMPTY_ABILITY_RESPONSE;
-      const eaten = incrementTriggerCount(ctx.source, Trigger.ate_food);
-      if (eaten < FOODS_TO_TRANSFORM) return EMPTY_ABILITY_RESPONSE;
+      if (!ctx.bought?.food?.fed.includes(ctx.self))
+        return EMPTY_ABILITY_RESPONSE;
+
+      const notActivated = ctx.self.logAndVerifyAbilityLimit(
+        Trigger.ate_food,
+        FOODS_TO_TRANSFORM
+      );
+
+      if (notActivated)
+        return {
+          target: [],
+          change: `${ctx.self.getAbilityActivation(Trigger.ate_food) + 1}/ ${FOODS_TO_TRANSFORM}`,
+        };
+
       transformPet(
-        ctx.source,
+        ctx.self,
         AdultFlounder,
         ctx.friends,
         new Map([[TransformPreserve.experience, false]])
       );
 
       return {
-        target: [ctx.source],
+        target: [ctx.self],
         change: 'transformed into Adult Flounder'
       }
     },
