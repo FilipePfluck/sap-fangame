@@ -1,22 +1,24 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { petToString } from "@/lib/utils/flavor-text";
 
 describe("Rooster", () => {
   it.each([
-    { level: 1, expected: ["Chick (3/1)"] },
-    { level: 2, expected: ["Chick (3/1)", "Chick (3/1)"] },
-    { level: 3, expected: ["Chick (3/1)", "Chick (3/1)", "Chick (3/1)"] },
+    { level: 1 },
+    { level: 2 },
+    { level: 3 },
   ])(
     "summons $level Chick tokens with half its attack at level $level",
-    ({ level, expected }) => {
+    ({ level }) => {
       const { steps } = simulateBattle(
         [pet({ type: "Rooster", attack: 6, level })],
         [pet()]
       );
 
-      expect(steps[1].attackerTeam.map(petToString)).toEqual(expected);
+      const expected = { type: "Chick", attack: 3, health: 1 };
+      expect(steps[1].attackerTeam.length).toBe(level);
+      for (const pet of steps[1].attackerTeam)
+        expect(pet).toMatchObject(expected);
     }
   );
 
@@ -26,7 +28,10 @@ describe("Rooster", () => {
       [pet()]
     );
 
-    expect(petToString(steps[1].attackerTeam[0])).toBe("Chick (2/1)");
+    expect(steps[1].attackerTeam[0]).toMatchObject({
+      type: "Chick",
+      attack: 2,
+    });
   });
 
   it("does not summon a Chick with 0 attack", () => {

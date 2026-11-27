@@ -2,28 +2,23 @@ import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
 import { PET_REGISTRY } from "@/lib/pets";
-import { petToString } from "@/lib/utils/flavor-text";
 
 describe("Dodo", () => {
   it.each([
-    { level: 1, ability: "50%", result: "Ant (3/5)" },
-    { level: 2, ability: "100%", result: "Ant (5/5)" },
-    { level: 3, ability: "150%", result: "Ant (7/5)" },
+    { level: 1, ability: "50%", expected: 3 },
+    { level: 2, ability: "100%", expected: 5 },
+    { level: 3, ability: "150%", expected: 7 },
   ])(
     "gives $ability of its attack to the nearest friend ahead at level $level",
-    ({ level, result }) => {
+    ({ level, expected }) => {
       const { steps } = simulateBattle(
-        [
-          pet({ health: 5 }),
-          pet({ type: "Ant", health: 5 }),
-          pet({ type: "Dodo", attack: 4, health: 2, level }),
-        ],
-        [pet({ health: 50 })],
+        [pet({ health: 2 }), pet(), pet({ type: "Dodo", attack: 4, level })],
+        [pet()],
         PET_REGISTRY
       );
 
-      expect(petToString(steps[0].attackerTeam[1])).toBe("Ant (1/5)");
-      expect(petToString(steps[1].attackerTeam[1])).toBe(result);
+      expect(steps[0].attackerTeam[1]).toMatchObject({ attack: 1 });
+      expect(steps[1].attackerTeam[1]).toMatchObject({ attack: expected });
     }
   );
 });

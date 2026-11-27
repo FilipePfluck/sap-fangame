@@ -6,13 +6,12 @@ import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
 
 describe("Beaver", () => {
-  // TODO - Doesn't require ability to be random to pass
   it.each([
     { level: 1, expectedAtkDifference: 2 },
     { level: 2, expectedAtkDifference: 4 },
     { level: 3, expectedAtkDifference: 6 },
   ])(
-    "gives $level attack to 2 random friends at level $level",
+    "gives $level attack to 2 friends at level $level",
     ({ level, expectedAtkDifference }) => {
       const board = new Board([
         pet({ type: "Beaver", level }),
@@ -22,8 +21,12 @@ describe("Beaver", () => {
         pet(),
       ]);
       const beaver = board.get(0) as PetInstance;
-      const ctx: Partial<AbilityContext> = {
+      const ctx: AbilityContext = {
+        level: beaver.getLevel(),
+        self: beaver,
+        selfIndex: 0,
         source: beaver,
+        sourceIndex: 0,
         team: board,
       };
 
@@ -44,8 +47,12 @@ describe("Beaver", () => {
   it("buffs only available friend when only one exists", () => {
     const board = new Board([pet({ type: "Beaver" }), pet()]);
     const beaver = board.get(0) as PetInstance;
-    const ctx: Partial<AbilityContext> = {
+    const ctx: AbilityContext = {
+      level: beaver.getLevel(),
+      self: beaver,
+      selfIndex: 0,
       source: beaver,
+      sourceIndex: 0,
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
@@ -57,8 +64,12 @@ describe("Beaver", () => {
     const board = new Board([pet({ type: "Beaver" })]);
     const beaver = board.get(0) as PetInstance;
     const initialBeaver = beaver.clone();
-    const ctx: Partial<AbilityContext> = {
+    const ctx: AbilityContext = {
+      level: beaver.getLevel(),
+      self: beaver,
+      selfIndex: 0,
       source: beaver,
+      sourceIndex: 0,
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);

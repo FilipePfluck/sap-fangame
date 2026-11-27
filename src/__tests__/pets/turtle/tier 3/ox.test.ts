@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
-import { petToString } from "@/lib/utils/flavor-text";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
@@ -54,7 +53,7 @@ describe("Ox", () => {
       [pet(), pet()]
     );
 
-    expect(steps[2].attackerTeam.map(petToString)).toEqual(["Ox (2/1)"]);
+    expect(steps[2].attackerTeam[0]).toMatchObject({ type: "Ox", attack: 2, perk: MelonPerk });
   });
 
   it("does not trigger in battle after triggering in the shop that turn", () => {
@@ -69,6 +68,10 @@ describe("Ox", () => {
       [pet()]
     );
 
-    expect(petToString(steps[1].attackerTeam[0])).toBe("Ox (1/1)");
+    expect(steps[1].attackerTeam[0]).toMatchObject({
+      type: "Ox",
+      attack: 1,
+      perk: null,
+    });
   });
 });

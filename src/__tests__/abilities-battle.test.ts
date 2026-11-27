@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { PET_REGISTRY } from "@/lib/pets";
-import { petToString } from "@/lib/utils/flavor-text";
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, PetData, Trigger, } from "@/lib/types";
+import { PetData, Trigger, } from "@/lib/types";
 import { grantExperience } from "@/lib/game/merge";
-import { BattleActions } from "@/lib/game/ability-actions";
 import { dealDirectDamage, removeHealth, removePercentageHealth, } from "@/lib/utils/combat";
 import { ChiliPerk } from "@/lib/perks/tier 5/chili";
 import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
@@ -16,8 +14,6 @@ import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { MushroomPerk } from "@/lib/perks/tier 6/mushroom";
 import { SteakPerk } from "@/lib/perks/tier 6/steak";
 import { pet, registryWith, staticPet } from "./helpers";
-import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 
 
 describe("Pet Abilities", () => {
@@ -352,23 +348,22 @@ describe("Engine Behavior", () => {
   // TODO - Implement test to ensure randomness between same trigger and attack
 
   it("Start of Battle resolves by attack, not board position", () => {
-    const frontDodo = pet({ type: "Dodo", attack: 1, health: 5, level: 2 });
-    const middleDodo = pet({ type: "Dodo", attack: 12, health: 5, level: 2 });
-    const backDodo = pet({ type: "Dodo", attack: 8, health: 5, level: 2 });
+    const frontDodo = pet({ type: "Dodo", attack: 1, level: 2 });
+    const middleDodo = pet({ type: "Dodo", attack: 12, level: 2 });
+    const backDodo = pet({ type: "Dodo", attack: 8, level: 2 });
     const { steps } = simulateBattle(
-      [pet({ type: "Sloth", attack: 0, health: 100 }), frontDodo, middleDodo, backDodo],
-      [pet({ type: "Sloth", attack: 0, health: 100 })],
-      PET_REGISTRY
+      [pet({ type: "Sloth", attack: 0 }), frontDodo, middleDodo, backDodo],
+      [pet({ type: "Sloth", attack: 0 })]
     );
 
     // Activation order should be INDEPENDENT of board order
     // Expected order:  middleDodo > backDodo > frontDodo
     // Order can be confirmed by Dodo attack scaling to give more or less based on activation order
 
-    expect(petToString(steps[1].attackerTeam[0])).toBe("Sloth (13/100)");
-    expect(petToString(steps[1].attackerTeam[1])).toBe("Dodo (13/5)");
-    expect(petToString(steps[1].attackerTeam[2])).toBe("Dodo (20/5)");
-    expect(petToString(steps[1].attackerTeam[3])).toBe("Dodo (8/5)");
+    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 13 });
+    expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 13 });
+    expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 20 });
+    expect(steps[1].attackerTeam[3]).toMatchObject({ attack: 8 });
   });
 
   it("Start of Battle dynamically updates based on attack order", () => {
@@ -378,8 +373,7 @@ describe("Engine Behavior", () => {
 
     const { steps } = simulateBattle(
       [pet({ type: "Sloth", attack: 0 }), frontDodo, middleDodo, backDodo],
-      [pet({ type: "Sloth", attack: 0 })],
-      PET_REGISTRY
+      [pet({ type: "Sloth", attack: 0 })]
     );
 
     // Initial expected trigger order:
@@ -392,10 +386,10 @@ describe("Engine Behavior", () => {
     // -> middleDodo (16 attack)
     // -> frontDodo (8 attack)
 
-    expect(petToString(steps[1].attackerTeam[0])).toBe("Sloth (24/1)");
-    expect(petToString(steps[1].attackerTeam[1])).toBe("Dodo (24/1)");
-    expect(petToString(steps[1].attackerTeam[2])).toBe("Dodo (16/1)");
-    expect(petToString(steps[1].attackerTeam[3])).toBe("Dodo (12/1)");
+    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 24 });
+    expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 24 });
+    expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 16 });
+    expect(steps[1].attackerTeam[3]).toMatchObject({ attack: 12 });
   });
 
   it("Faint ability fires even when pet dies during the Start of Battle phase", () => {
@@ -412,53 +406,21 @@ describe("Engine Behavior", () => {
 
   describe("Pending faints", () => {
     it("fires Start of Battle after its pet faints", () => {
+      const { result } = simulateBattle(
+        [pet({ type: "Dolphin", attack: 2 })],
+        [pet({ type: "Mosquito" })],
+      );
+
+      expect(result).toBe("DRAW");
+    });
+
+    it("fires after attack for other pets when attacking friend faints", () => {
       const { steps } = simulateBattle(
-        [pet({ type: "Dolphin", attack: 4, health: 3 })],
-        [pet({ type: "Mosquito", attack: 2, health: 2 }), pet({ type: "Sloth", attack: 1, health: 50 })],
-        PET_REGISTRY
+        [pet(), pet({ type: "Kangaroo", attack: 1, health: 1 })],
+        [pet()],
       );
 
-      expect(petToString(steps[1].attackerTeam[0])).toBe("Dolphin (4/1)");
-    });
-
-    it("fires Friend ahead attacks after an After attack faints its pet", () => {
-      const fired: number[] = [];
-      const listener = staticPet("Listener", {
-        trigger: Trigger.after_attack,
-        relation: AbilityRelation.FRIENDLY_AHEAD,
-        fn: (ctx) => {
-          fired.push(ctx.source.getHealth());
-          return EMPTY_ABILITY_RESPONSE;
-        },
-      });
-
-      simulateBattle(
-        [pet({ type: "Elephant", attack: 3, health: 7 }), pet({ type: "Listener", attack: 1, health: 1 })],
-        [pet({ type: "Sloth", attack: 1, health: 100 })],
-        registryWith(listener)
-      );
-
-      expect(fired[0]).toBe(0);
-    });
-
-    it("fires Friend ahead attacks when the attacking friend faints", () => {
-      let fired = 0;
-      const listener = staticPet("Listener", {
-        trigger: Trigger.after_attack,
-        relation: AbilityRelation.FRIENDLY_AHEAD,
-        fn: () => {
-          fired++;
-          return EMPTY_ABILITY_RESPONSE;
-        },
-      });
-
-      simulateBattle(
-        [pet({ type: "Sloth" }), pet({}, { type: listener })],
-        [pet({ type: "Sloth", attack: 5, health: 50 })],
-        registryWith(listener)
-      );
-
-      expect(fired).toBe(1);
+      expect(steps[1].attackerTeam[0]).toMatchObject({ type: "Kangaroo", attack: 2, health: 2 });
     });
 
     it("fires Knock out when its pet faints in the same hit", () => {

@@ -3,7 +3,6 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
-import { petToString } from "@/lib/utils/flavor-text";
 import { Board } from "@/lib/game/board";
 import { Trigger } from "@/lib/types";
 
@@ -30,22 +29,22 @@ describe("Turkey", () => {
   });
 
   it.each([
-    { level: 1, ability: "+3/+1", result: "Zombie Cricket (4/2)" },
-    { level: 2, ability: "+6/+2", result: "Zombie Cricket (7/3)" },
-    { level: 3, ability: "+9/+3", result: "Zombie Cricket (10/4)" },
+    { level: 1, ability: "+3/+1", expected: { attack: 4, health: 2 } },
+    { level: 2, ability: "+6/+2", expected: { attack: 7, health: 3 } },
+    { level: 3, ability: "+9/+3", expected: { attack: 10, health: 4 } },
   ])(
     "gives the summoned friend $ability at level $level",
-    ({ level, result }) => {
+    ({ level, expected }) => {
       const { steps } = simulateBattle(
         [
-          pet({ type: "Cricket",  health: 1 }),
+          pet({ type: "Cricket", health: 1 }),
           pet({ type: "Turkey", attack: 3, health: 4, level }),
         ],
-        [pet({  health: 10 })],
+        [pet({ health: 10 })],
         PET_REGISTRY
       );
 
-      expect(petToString(steps[1].attackerTeam[0])).toBe(result);
+      expect(steps[1].attackerTeam[0]).toMatchObject(expected);
     }
   );
 
