@@ -78,7 +78,8 @@ export class Battle {
 
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
       logFor(LOG_LEVEL.STANDARD, "\t" + description);
-      const { dmgToPlayer, dmgToOpponent } = playerFront.attack(enemyFront);
+      const dmgToOpponent = playerFront.attack(enemyFront);
+      const dmgToPlayer = enemyFront.attack(playerFront);
 
       playerFront.logEvent(Trigger.after_attack);
       enemyFront.logEvent(Trigger.after_attack);

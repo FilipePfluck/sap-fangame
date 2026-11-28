@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
-import { PET_REGISTRY } from "@/lib/pets";
 
 describe("Dodo", () => {
   it.each([
@@ -13,8 +12,7 @@ describe("Dodo", () => {
     ({ level, expected }) => {
       const { steps } = simulateBattle(
         [pet({ health: 2 }), pet(), pet({ type: "Dodo", attack: 4, level })],
-        [pet()],
-        PET_REGISTRY
+        [pet()]
       );
 
       expect(steps[0].attackerTeam[1]).toMatchObject({ attack: 1 });

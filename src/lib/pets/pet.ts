@@ -10,7 +10,14 @@ import { getAbility, getTriggerCount } from "@/lib/pets/ability";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
-import { BasePerkType, decayPerk, isDefensivePerk, isOffensivePerk, isPerkUsed, } from "@/lib/perks/perk";
+import {
+  BasePerkType,
+  decayPerk,
+  DOES_NOT_DECAY,
+  isDefensivePerk,
+  isOffensivePerk,
+  isPerkUsed,
+} from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
 let nextId = 0;
@@ -137,7 +144,7 @@ export class PetInstance {
     this.data.perk = { ...perk };
     this.logEvent(Trigger.ate_food);
   };
-  incrementSellValue = (amount = 1) => this.data.sellValue += amount;
+  incrementSellValue = (amount = 1) => (this.data.sellValue += amount);
   getSellValue = () => this.data.sellValue;
 
   getStatic = () => this.type;
@@ -153,6 +160,16 @@ export class PetInstance {
 
   // Fetches the number of unresolved events (ex: Hurt) currently present on this PetInstance
   getLoggedEvents = (trigger: Trigger) => this.eventStacks.get(trigger) ?? 0;
+
+  // Logs an event to exactly the desired number of triggers.  Useful for Faint.
+  setEvent(trigger: Trigger, count: number) {
+    this.eventStacks.set(trigger, count);
+
+    logFor(
+      LOG_LEVEL.VERY_VERBOSE,
+      `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
+    );
+  }
 
   // Logs an event (ex: Pet was Hurt) to the PetInstance
   logEvent(trigger: Trigger) {
@@ -258,26 +275,19 @@ export class PetInstance {
     return this.removeHealth(Math.ceil(this.getHealth() * fraction));
   }
 
-  attack(targetPet: PetInstance): {
-    dmgToPlayer: number;
-    dmgToOpponent: number;
-  } {
-    const dmgToPlayer = targetPet.takeDamage(
-      this.dealDamage(),
-      DamageType.DIRECT
-    );
-    const dmgToOpponent = this.takeDamage(
-      targetPet.dealDamage(),
-      DamageType.DIRECT
-    );
+  attack(targetPet: PetInstance) {
+    const { damage, instantKill, decayPerk } = this.getDamage();
+    const realDamage = targetPet.takeDamage(damage, DamageType.DIRECT);
+
+    if (realDamage > 0 && instantKill) {
+      targetPet.setEvent(Trigger.faint, 1);
+      if (this.data.perk && decayPerk) this.data.perk.usesRemaining -= 1;
+    }
 
     if (targetPet.getLoggedEvents(Trigger.faint) > 0)
       this.logEvent(Trigger.knock_out);
 
-    if (this.getLoggedEvents(Trigger.faint) > 0)
-      targetPet.logEvent(Trigger.knock_out);
-
-    return { dmgToPlayer, dmgToOpponent };
+    return realDamage;
   }
 
   // Get attack damage based on offensive perk properties.
@@ -295,27 +305,37 @@ export class PetInstance {
     return value;
   }
 
+  private getDamage(damage = this.data.attack): {
+    damage: number;
+    instantKill: boolean;
+    decayPerk: boolean;
+  } {
+    const output = { damage, instantKill: false, decayPerk: false };
+    if (isOffensivePerk(this.data.perk)) {
+      output.damage += this.data.perk.extraDamage;
+      output.instantKill = this.data.perk.instantKill;
+      output.decayPerk = this.data.perk.usesRemaining != DOES_NOT_DECAY;
+    }
+
+    return output;
+  }
+
   // Applies damage based on defensive perk properties.  Returns damage taken.
-  takeDamage(value: number, type: DamageType, instantKill = false): number {
+  takeDamage(value: number, type: DamageType): number {
     if (type === DamageType.UNDEFINED)
       throw new Error("DamageType is not specified.");
 
     if (isDefensivePerk(this.data.perk) && isPerkUsed(type, this.data.perk)) {
       const minimumDamage = Math.min(value, this.data.perk.minimumDamageTaken);
       value = Math.max(value - this.data.perk.blocksFor, minimumDamage);
+      if (this.data.perk.blocksAllDamage) value = 0;
       this.data.perk = decayPerk(this.data.perk);
     }
 
-    if (instantKill && value > 0) value = this.data.health;
-    if (value >= this.getHealth()) this.logEvent(Trigger.faint);
-
-    if (value > 0) {
-      this.addHealth(-value);
-      this.logEvent(Trigger.hurt);
-    } else {
-      return 0;
-    }
-
+    value = Math.max(value, 0);
+    if (value > 0) this.logEvent(Trigger.hurt);
+    if (value >= this.getHealth()) this.setEvent(Trigger.faint, 1);
+    this.addHealth(-value);
     return value;
   }
 

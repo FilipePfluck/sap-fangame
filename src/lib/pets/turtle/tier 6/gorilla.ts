@@ -13,8 +13,8 @@ export const Gorilla: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level))
-        return EMPTY_ABILITY_RESPONSE;
+      const hasUses = ctx.source.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
       ctx.source.setPerk(CoconutPerk);
 
       return {

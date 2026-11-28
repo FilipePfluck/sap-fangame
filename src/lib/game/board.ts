@@ -196,7 +196,7 @@ export class Board {
   removeFainted() {
     this.pets = this.pets.map((pet) => {
       if (pet == null) return null;
-      if (pet.getHealth() > 0) return pet;
+      if (pet.getLoggedEvents(Trigger.faint) == 0) return pet;
       this.faintQueue.push(new LocatedPet(pet, this.team, this.getIndexOf(pet.getId())));
       return null;
     });
