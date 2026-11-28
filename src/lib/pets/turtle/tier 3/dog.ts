@@ -12,11 +12,11 @@ export const Dog: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.self == undefined) throw new Error("Expected self to be defined");
-      ctx.self.addTempStats([2 * ctx.level, ctx.level]);
+      const target = [ctx.self.pet.clone()]
+      ctx.self.pet.addTempStats([2 * ctx.level, ctx.level]);
 
       return {
-        target: [ctx.self],
+        target,
         change: `gained +${ctx.level * 2}/${ctx.level} temporary stats`,
       };
     },

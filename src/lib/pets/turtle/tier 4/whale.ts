@@ -1,8 +1,5 @@
 import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
-import { getMinimumXpFor } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
@@ -16,30 +13,18 @@ export const Whale: Readonly<StaticPet> = {
       trigger: Trigger.start_of_battle,
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
-        const selfIndex = ctx.team.indexOf(ctx.source);
-        const friend = ctx.team
-          .slice(0, selfIndex)
-          .findLast((pet) => pet && pet.health > 0);
-        if (!friend) return EMPTY_ABILITY_RESPONSE;
+        const target = ctx.team.ahead(ctx.self.index);
+        if (!target) return EMPTY_ABILITY_RESPONSE;
 
-        ctx.team.splice(ctx.team.indexOf(friend), 1);
-        // Stored at the level Whale has now: that is the level the friend
-        // comes back at, even if Whale levels up before it faints.
-        ctx.source.swallowedPets = [
-          ...(ctx.source.swallowedPets ?? []),
-          {
-            type: friend.type,
-            attack: friend.attack,
-            health: friend.health,
-            perk: null,
-            xp: getMinimumXpFor(ctx.level),
-            level: ctx.level,
-          },
-        ];
+        const swallowed = target.clone();
+        swallowed.setLevel(ctx.level);
+        swallowed.setPerk(null);
+        ctx.self.pet.storePet(swallowed);
+        target.setEvent(Trigger.faint, 1);
 
         return {
-          target: ctx.source.swallowedPets,
-          change: `swallowed ${ctx.source.swallowedPets.map((p) => new PetInstance(p).toString()).join(", ")}`,
+          target: [target],
+          change: `swallowed`,
         };
       },
     },
@@ -47,15 +32,20 @@ export const Whale: Readonly<StaticPet> = {
       trigger: Trigger.faint,
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
-        const [released, ...remaining] = ctx.source.swallowedPets ?? [];
-        if (!released) return EMPTY_ABILITY_RESPONSE;
+        const released = ctx.self.pet.getStoredPets()
+        if (released.length == 0) return EMPTY_ABILITY_RESPONSE;
+        const target = released.map((p) => p.clone());
 
-        ctx.source.swallowedPets = remaining;
-        new BattleActions(ctx).summon(released, ctx.sourceIndex);
-
+        for (const releasee of released) {
+          ctx.team.pushSummonQueue({
+            index: ctx.self.index,
+            source: ctx.self.pet,
+            summoned: releasee,
+          });
+        }
         return {
-          target: [],
-          change: `released ${new PetInstance(released).toString()}`,
+          target,
+          change: "released",
         };
       },
     }

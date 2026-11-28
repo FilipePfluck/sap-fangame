@@ -18,7 +18,7 @@ export const Cat: Readonly<StaticPet> = {
       if (!ctx.bought || !ctx.bought.food) return EMPTY_ABILITY_RESPONSE;
       const effect = ctx.bought?.food?.type.effect;
       if (!(effect?.attack || effect?.health)) return EMPTY_ABILITY_RESPONSE;
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.food_buy, TRIGGER_LIMIT))
+      if (ctx.self.pet.logAndVerifyAbilityLimit(Trigger.food_buy, TRIGGER_LIMIT))
         return EMPTY_ABILITY_RESPONSE;
 
       ctx.bought.food.multiplier += ctx.level;

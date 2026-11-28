@@ -17,7 +17,6 @@ export const Hedgehog: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
 
       const targets = [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]

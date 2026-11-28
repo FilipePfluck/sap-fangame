@@ -1,4 +1,4 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
@@ -9,22 +9,19 @@ export const Seagull: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
-
-      const summoned = ctx.team.get(ctx.summonedIndex);
-      const perk = ctx.source.getPerk();
-      if (summoned == null) return EMPTY_ABILITY_RESPONSE;
-      if (!perk || summoned.getPerk()?.name === perk.name)
+      const perk = ctx.source.pet.getPerk();
+      if (!perk || ctx.source.pet.getPerk()?.name === perk.name)
         return EMPTY_ABILITY_RESPONSE;
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
+      if (ctx.source.pet.logAndVerifyAbilityLimit(Trigger.summoned, ctx.level))
         return EMPTY_ABILITY_RESPONSE;
 
-      summoned.setPerk(perk);
+      ctx.source.pet.setPerk(perk);
 
       return {
-        target: [summoned],
+        target: [ctx.source.pet],
         change: `gave ${perk.name}`
       };
     },

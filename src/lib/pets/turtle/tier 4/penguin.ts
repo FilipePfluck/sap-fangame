@@ -13,9 +13,8 @@ export const Penguin: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
       const validTargets = ctx.team
-        .getOther(ctx.source)
+        .getOther(ctx.self.pet)
         .filter((p) => p.getLevel() > 1);
       const targets = pickN(validTargets, 2);
       const logTargets = targets.map((p) => p.clone());

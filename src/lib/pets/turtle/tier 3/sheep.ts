@@ -20,8 +20,6 @@ export const Sheep: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
       const ram: Partial<PetData> = {
         type: "Ram",
         attack: 2 * ctx.level,
@@ -32,8 +30,8 @@ export const Sheep: Readonly<StaticPet> = {
       for (let i = 0; i < 2; i++)
         ctx.team.pushSummonQueue({
           summoned: new PetInstance(ram),
-          source: ctx.source,
-          index: ctx.sourceIndex,
+          source: ctx.source.pet,
+          index: ctx.source.index,
         })
 
       return {

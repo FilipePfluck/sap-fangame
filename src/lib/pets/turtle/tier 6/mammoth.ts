@@ -12,8 +12,7 @@ export const Mammoth: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      const targets = ctx.team.getOther(ctx.source);
+      const targets = ctx.team.getOther(ctx.self.pet);
       const logTargets = targets.map(p => p.clone());
       for (const friend of targets) friend.addStats([ 2 * ctx.level, 2 * ctx.level ]);
 

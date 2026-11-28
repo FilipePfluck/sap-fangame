@@ -13,8 +13,8 @@ export const Camel: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       console.log(`Called Camel with team: ${ctx.team.toString()}`);
-      console.log(`Camel is at index ${ctx.selfIndex}`);
-      const friend = ctx.team.behind(ctx.selfIndex);
+      console.log(`Camel is at index ${ctx.self.index}`);
+      const friend = ctx.team.behind(ctx.self.index);
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
       friend.addStats([ctx.level, 2 * ctx.level]);

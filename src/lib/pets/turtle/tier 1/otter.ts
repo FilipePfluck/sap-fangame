@@ -19,7 +19,7 @@ export const Otter: Readonly<StaticPet> = {
     trigger: Trigger.pet_buy,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team?.getOther(ctx.source);
+      const friends = ctx.team?.getOther(ctx.source.pet);
       if (friends == undefined || friends.length === 0)
         return EMPTY_ABILITY_RESPONSE;
       const targets = pickN(friends, ctx.level);

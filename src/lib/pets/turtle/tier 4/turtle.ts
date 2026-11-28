@@ -14,9 +14,7 @@ export const Turtle: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-
-      const targets = ctx.team.allBehind(ctx.source.getId())
+      const targets = ctx.team.allBehind(ctx.source.index)
         .filter(p => p.getPerk()?.name != MelonPerk.name)
         .slice(0, ctx.level);
       const logTargets = targets.map(p => p.clone());

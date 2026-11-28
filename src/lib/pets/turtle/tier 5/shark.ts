@@ -14,8 +14,8 @@ export const Shark: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const logTarget = [ctx.self.clone()];
-      ctx.self.addStats([
+      const logTarget = [ctx.self.pet.clone()];
+      ctx.self.pet.addStats([
         STATS_PER_LEVEL * ctx.level,
         STATS_PER_LEVEL * ctx.level,
       ]);

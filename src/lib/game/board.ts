@@ -154,7 +154,9 @@ export class Board {
   }
 
   getLiving = () =>
-    this.pets.filter((p) => p != null).filter((p) => p.getHealth() > 0);
+    this.pets
+      .filter((p) => p != null)
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
   getOther = (pet: PetInstance) =>
     this.getLiving().filter((p) => pet.getId() != p.getId());
   back = (count = 1) => this.getLiving().slice(-count).reverse();
@@ -163,18 +165,18 @@ export class Board {
   get = (idx: number) => this.pets[idx];
   getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
 
-  ahead = (idx: number) =>
+  ahead = (idx: number) => this.allAhead(idx).at(-1) ?? null;
+  allAhead = (idx: number) =>
     this.pets
       .slice(0, idx)
-      .filter((p) => p != null && p.getHealth() > 0)
-      .at(-1) ?? null;
-  // TODO - Update allHead to use index input rather than ID, due to fainted pets being removed from the board while they resolve
-  allAhead = (id: number) => this.getLiving().slice(0, this.getIndexOf(id));
-  // Returns the nearest living pet behind the provided index
-  behind = (idx: number) =>
-    this.pets.slice(idx + 1).filter((p) => p != null && p.getHealth() > 0)[0];
-  // TODO - Update allBehind to use index input rather than ID, due to fainted pets being removed from the board while they resolve
-  allBehind = (id: number) => this.getLiving().slice(this.getIndexOf(id) + 1);
+      .filter((p) => p != null)
+      .filter((p) => p.getHealth() > 0);
+  behind = (idx: number) => this.allBehind(idx)[0] ?? null;
+  allBehind = (idx: number) =>
+    this.pets
+      .slice(idx + 1)
+      .filter((p) => p != null)
+      .filter((p) => p.getHealth() > 0);
 
   march = () => {
     const marchedArray: (PetInstance | null)[] = this.pets.filter(
@@ -197,7 +199,9 @@ export class Board {
     this.pets = this.pets.map((pet) => {
       if (pet == null) return null;
       if (pet.getLoggedEvents(Trigger.faint) == 0) return pet;
-      this.faintQueue.push(new LocatedPet(pet, this.team, this.getIndexOf(pet.getId())));
+      this.faintQueue.push(
+        new LocatedPet(pet, this.team, this.getIndexOf(pet.getId()))
+      );
       return null;
     });
   }

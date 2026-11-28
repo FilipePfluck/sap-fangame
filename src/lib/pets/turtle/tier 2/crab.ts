@@ -12,17 +12,17 @@ export const Crab: Readonly<StaticPet> = {
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      const friendly = ctx.team.getOther(ctx.source);
+      const friendly = ctx.team.getOther(ctx.source.pet);
       if (friendly.length == 0) return EMPTY_ABILITY_RESPONSE;
       const healthiest = friendly.reduce((p, healthiest) =>
         p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
       const healthGain = Math.floor(healthiest.getHealth() * 0.25 * ctx.level);
-      ctx.source.addHealth(healthGain);
+      const logTarget = [ctx.source.pet.clone()];
+      ctx.source.pet.addHealth(healthGain);
 
       return {
-        target: [ctx.source],
+        target: logTarget,
         change: `gained ${healthGain} from ${healthiest.toString()}`,
       };
     },

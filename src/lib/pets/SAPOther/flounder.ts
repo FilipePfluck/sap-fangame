@@ -16,10 +16,10 @@ export const Flounder: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (!ctx.bought?.food?.fed.includes(ctx.self))
+      if (!ctx.bought?.food?.fed.includes(ctx.self.pet))
         return EMPTY_ABILITY_RESPONSE;
 
-      const notActivated = ctx.self.logAndVerifyAbilityLimit(
+      const notActivated = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         FOODS_TO_TRANSFORM
       );
@@ -27,7 +27,7 @@ export const Flounder: Readonly<StaticPet> = {
       if (notActivated)
         return {
           target: [],
-          change: `${ctx.self.getAbilityActivation(Trigger.ate_food) + 1}/ ${FOODS_TO_TRANSFORM}`,
+          change: `${ctx.self.pet.getAbilityActivation(Trigger.ate_food) + 1}/ ${FOODS_TO_TRANSFORM}`,
         };
 
       transformPet(

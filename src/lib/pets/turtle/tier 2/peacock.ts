@@ -12,11 +12,11 @@ export const Peacock: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const target = ctx.source.clone();
-      ctx.source.addAttack(3 * ctx.level);
+      const target = [ctx.source.pet.clone()];
+      ctx.source.pet.addAttack(3 * ctx.level);
 
       return {
-        target: [target],
+        target,
         change: `gained +${ctx.level * 3} attack`,
       };
     },

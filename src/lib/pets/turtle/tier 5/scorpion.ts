@@ -13,10 +13,10 @@ export const Scorpion: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      ctx.self.setPerk(PeanutPerk);
+      ctx.self.pet.setPerk(PeanutPerk);
 
       return {
-        target: [ctx.self],
+        target: [ctx.self.pet],
         change: `gained Peanut`,
       };
     },

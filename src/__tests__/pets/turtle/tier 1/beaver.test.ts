@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Beaver", () => {
   it.each([
@@ -23,20 +24,20 @@ describe("Beaver", () => {
       const beaver = board.get(0) as PetInstance;
       const ctx: AbilityContext = {
         level: beaver.getLevel(),
-        self: beaver,
-        selfIndex: 0,
-        source: beaver,
-        sourceIndex: 0,
+        self: new LocatedPet(beaver, Team.PLAYER, 0),
+        source: new LocatedPet(beaver, Team.PLAYER, 0),
         team: board,
       };
 
-      const initialAttack = board.getData()
+      const initialAttack = board
+        .getData()
         .map((pet) => pet!.attack)
         .reduce((sum = 0, atk) => sum + atk);
 
       fireTrigger(Trigger.sell, ctx);
 
-      const finalAttack = board.getData()
+      const finalAttack = board
+        .getData()
         .map((pet) => pet!.attack)
         .reduce((sum = 0, atk) => sum + atk);
 
@@ -49,10 +50,8 @@ describe("Beaver", () => {
     const beaver = board.get(0) as PetInstance;
     const ctx: AbilityContext = {
       level: beaver.getLevel(),
-      self: beaver,
-      selfIndex: 0,
-      source: beaver,
-      sourceIndex: 0,
+      self: new LocatedPet(beaver, Team.PLAYER, 0),
+      source: new LocatedPet(beaver, Team.PLAYER, 0),
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
@@ -66,16 +65,12 @@ describe("Beaver", () => {
     const initialBeaver = beaver.clone();
     const ctx: AbilityContext = {
       level: beaver.getLevel(),
-      self: beaver,
-      selfIndex: 0,
-      source: beaver,
-      sourceIndex: 0,
+      self: new LocatedPet(beaver, Team.PLAYER, 0),
+      source: new LocatedPet(beaver, Team.PLAYER, 0),
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
 
-    expect(board.get(0)?.getData()).toMatchObject(
-      initialBeaver.getData()
-    );
+    expect(board.get(0)?.getData()).toMatchObject(initialBeaver.getData());
   });
 });

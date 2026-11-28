@@ -19,17 +19,15 @@ export const Rooster: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      if (ctx.sourceIndex == undefined) throw new Error("Expected index to be defined");
-      const attack = Math.floor(ctx.source.getAttack() * 0.5);
+      const attack = Math.floor(ctx.self.pet.getAttack() * 0.5);
       if (attack == 0) return EMPTY_ABILITY_RESPONSE;
 
       for (let i = 0; i < ctx.level; i++) {
         const pet = new PetInstance({ type: "Chick", attack, health: 1 });
         ctx.team.pushSummonQueue({
           summoned: pet,
-          source: ctx.source,
-          index: ctx.sourceIndex,
+          source: ctx.self.pet,
+          index: ctx.self.index,
         });
       }
 

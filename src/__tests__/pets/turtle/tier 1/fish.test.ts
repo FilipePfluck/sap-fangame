@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Fish", () => {
   it.each([
@@ -15,12 +16,11 @@ describe("Fish", () => {
       const board = new Board([pet({ type: "Fish", level }), pet(), pet()]);
       const fish = board.get(0) as PetInstance;
       const ctx: AbilityContext = {
-        source: fish,
-        self: fish,
-        selfIndex: 0,
+        source: new LocatedPet(fish, Team.PLAYER, 0),
+        self: new LocatedPet(fish, Team.PLAYER, 0),
         level: fish.getLevel(),
         team: board,
-      }
+      };
 
       fireTrigger(Trigger.level_up, ctx)
 
@@ -34,9 +34,8 @@ describe("Fish", () => {
     const fish = board.get(0) as PetInstance;
     const initialFish = fish.clone();
     const ctx: AbilityContext = {
-      source: fish,
-      self: fish,
-      selfIndex: 0,
+      source: new LocatedPet(fish, Team.PLAYER, 0),
+      self: new LocatedPet(fish, Team.PLAYER, 0),
       level: fish.getLevel(),
       team: board,
     };

@@ -1,7 +1,7 @@
 import {
   BoughtFood,
   type FoodType,
-  type StaticPet,
+  type StaticPet, Team,
   Trigger,
 } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
@@ -9,6 +9,7 @@ import { MAX_PET_LEVEL } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { fireTrigger } from "@/lib/game/shop-ability";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 // Applies a bought food to the board. Foods with their own `applyEffect`
 // (Pill, ...) handle themselves; everything else gives each targeted pet its
@@ -37,7 +38,11 @@ export function applyFoodEffect(
   if (!bought.type.skipsFriendAteFood) {
     for (const source of bought.fed) {
       fireTrigger(Trigger.ate_food, {
-        source,
+        source: new LocatedPet(
+          source,
+          Team.PLAYER,
+          board.getIndexOf(source.getId())
+        ),
         team: board,
         bought: { food: bought },
       });

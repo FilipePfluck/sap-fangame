@@ -3,6 +3,7 @@ import {
   PetData,
   ShopState,
   StaticPet,
+  Team,
   Trigger,
 } from "@/lib/types";
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
@@ -187,35 +188,39 @@ export function fireAllTriggers(
     const locatedPet = pets.pop();
     if (locatedPet == undefined) break;
 
-
     const pet = locatedPet.pet;
-    const fullCtx: AbilityContext = {
+    const updatedCtx: AbilityContext = {
       ...ctx,
-      source: pet,
+      self: locatedPet,
+      // TODO - Weigh if adding in extra typing is worth the validation in all pets for this to not be angry
+      source: null, // There aren't sources for "global" events (ex: Start of Turn, End Turn
       level: pet.getLevel(),
     };
-    if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(fullCtx);
+    if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(updatedCtx);
 
     const perk = pet.getPerk();
     if (perk == null) continue;
     if (!isTriggerPerk(perk)) continue;
     if (perk.trigger !== trigger) continue;
 
-    triggerEffect(perk, fullCtx);
+    triggerEffect(perk, updatedCtx);
   }
 }
 
+// TODO - Need to use LocatedPet relationship?
 export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   if (ctx.team == undefined) throw new Error("Expected team to be defined");
   const locatedPets = ctx.team.getAbilityFor(trigger);
 
-  for (const { pet } of orderByAttack(locatedPets, (job) =>
+  for (const job of orderByAttack(locatedPets, (job) =>
     job.pet.getAttack()
   )) {
-    ctx.self = pet;
-    ctx.level = pet.getLevel();
+    ctx.self = job;
+    ctx.level = job.pet.getLevel();
 
-    pet
+    // if (job.isActivatedBy(trigger, ctx.source))
+
+    job.pet
       .getAbilities()
       .get(trigger)
       ?.fn(ctx as AbilityContext);

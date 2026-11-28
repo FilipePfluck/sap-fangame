@@ -15,15 +15,13 @@ export const Rabbit: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,
     fn: (ctx) => {
-      if (!ctx.source) throw new Error("Source not found");
-
-      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
       if (!hasUses) return EMPTY_ABILITY_RESPONSE
-      const logTarget = [ctx.source.clone()]
-      ctx.source.addHealth(ctx.level);
+      const logTarget = [ctx.source.pet.clone()]
+      ctx.source.pet.addHealth(ctx.level);
 
       return {
         target: logTarget,

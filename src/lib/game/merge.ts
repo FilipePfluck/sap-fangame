@@ -1,23 +1,10 @@
 import type { ApiBoard, PetData } from "@/lib/types";
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
-import { Board, computeLevel } from "@/lib/game/board";
+import { computeLevel } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
-
-export function compactBoard(board: Board): PetData[] {
-  return board.pets?.filter((p) => p !== null);
-}
 
 export function compactApiBoard(board: ApiBoard): PetData[] {
   return board.filter((p) => p !== null);
-}
-
-export function grantExperience(pet: PetData, amount: number): void {
-  if (pet.health <= 0) return;
-  const experienceGained = Math.max(0, Math.floor(amount));
-  pet.attack += experienceGained;
-  pet.health += experienceGained;
-  pet.xp = Math.min(MAX_PET_EXPERIENCE, pet.xp + experienceGained);
-  pet.level = computeLevel(pet.xp);
 }
 
 function mergedXp(a: PetData, b: PetData): number {

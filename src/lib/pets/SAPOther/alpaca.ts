@@ -1,6 +1,5 @@
-import { EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { grantExperience } from "@/lib/game/merge";
 
 const SHOP_EXPERIENCE = 1;
 const BATTLE_EXPERIENCE = 3;
@@ -13,22 +12,20 @@ export const Alpaca: Readonly<StaticPet> = {
   baseHealth: 7,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return EMPTY_ABILITY_RESPONSE;
-      const summoned = ctx.team.get(ctx.summonedIndex);
-      if (summoned == null) return EMPTY_ABILITY_RESPONSE
-      if (summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
-      if (ctx.source.logAndVerifyAbilityLimit(Trigger.friend_summoned, ctx.level))
-        return EMPTY_ABILITY_RESPONSE;
-
-      grantExperience(
-        summoned,
-        ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.summoned,
+        ctx.level
       );
+      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+
+      const target = [ctx.source.pet.clone()];
+      ctx.source.pet.addXp(ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE);
 
       return {
-        target: [summoned],
+        target,
         change: `gave +${ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE} experience`
       }
     },

@@ -33,6 +33,7 @@ export class PetInstance {
   // Identifies the number of events (ex: Hurt: 2) that are unresolved on this PetInstance
   private eventStacks: Map<Trigger, number> = new Map();
   private readonly type: StaticPet;
+  private stored: PetInstance[] = [];
 
   static fromType(type: StaticPet): PetInstance {
     return new PetInstance(
@@ -139,10 +140,14 @@ export class PetInstance {
     if (this.data.xp >= 2) return 2;
     return 1;
   };
+  setLevel = (level: number) => this.data.xp = getMinimumXpFor(level);
   getPerk = () => this.data.perk;
-  setPerk = (perk: BasePerkType) => {
-    this.data.perk = { ...perk };
-    this.logEvent(Trigger.ate_food);
+  setPerk = (perk: BasePerkType | null) => {
+    if (perk == null) this.data.perk = null;
+    else {
+      this.data.perk = { ...perk };
+      this.logEvent(Trigger.ate_food);
+    }
   };
   incrementSellValue = (amount = 1) => (this.data.sellValue += amount);
   getSellValue = () => this.data.sellValue;
@@ -366,6 +371,10 @@ export class PetInstance {
 
   clearAbilityActivation = () =>
     (this.data.abilityActivationsThisTurn = {} as Record<Trigger, number>);
+
+  storePet = (pet: PetInstance) => this.stored.push(pet);
+  getStoredPets = () => this.stored;
+  clearStoredPets = () => this.stored = [];
 
   toString(): string {
     return `${this.getType()} (${this.getAttack()}/${this.getHealth()}) [${this.getId()}]`;

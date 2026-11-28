@@ -1,11 +1,8 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { grantExperience } from "@/lib/game/merge";
-import { Board } from "@/lib/game/board";
 
 const FRIENDS_GIVEN_EXPERIENCE = 2;
 
-// What a Flounder transforms into.
 export const AdultFlounder: Readonly<StaticPet> = {
   name: "Adult Flounder",
   sprite: "/sap/Adult_Flounder.png",
@@ -15,13 +12,14 @@ export const AdultFlounder: Readonly<StaticPet> = {
   isToken: true,
   abilities: createAbilityMap({
     trigger: Trigger.transformed,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = new Board(ctx.friends.filter((pet) => pet !== ctx.source));
-      const targets = friends.back(FRIENDS_GIVEN_EXPERIENCE)
-      for (const friend of targets) grantExperience(friend, ctx.level);
+      const targets = ctx.team.getOther(ctx.self.pet).slice(-FRIENDS_GIVEN_EXPERIENCE);
+      const logTargets = targets.map(p => p.clone());
+      for (const friend of targets) friend.addXp(ctx.level);
 
       return {
-        target: targets,
+        target: logTargets,
         change: `gave +${ctx.level} experience`,
       }
     },

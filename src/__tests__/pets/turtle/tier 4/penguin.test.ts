@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
-import { fireStartOfTurn, fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { Board } from "@/lib/game/board";
 
 describe("Penguin", () => {
@@ -17,14 +16,7 @@ describe("Penguin", () => {
         pet({ level: 2 }),
         pet({ level: 3 }),
       ]);
-      const ctx: AbilityContext = {
-        source: board.front()[0],
-        sourceIndex: 0,
-        team: board,
-        level: board.front()[0].getLevel(),
-      }
-
-      fireTrigger(Trigger.start_of_turn, ctx);
+      fireStartOfTurn(board, makeShop());
 
       expect(board.get(1)?.getStats()).toMatchObject([ expected, expected ]);
       expect(board.get(2)?.getStats()).toMatchObject([ expected, expected ]);
@@ -40,7 +32,7 @@ describe("Penguin", () => {
     ]);
     fireStartOfTurn(board, makeShop());
 
-    const friends = board.allBehind(board.get(0)!.getId());
+    const friends = board.allBehind(0);
     expect(friends.reduce((sum, friend) => sum + friend.getAttack(), 0)).toBe(5);
     expect(friends.reduce((sum, friend) => sum + friend.getHealth(), 0)).toBe(5);
   });

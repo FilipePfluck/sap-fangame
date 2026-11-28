@@ -49,7 +49,7 @@ describe("Ox", () => {
 
   it("works once per turn in battle", () => {
     const { steps } = simulateBattle(
-      [pet({ perk: HoneyPerk }), pet({ type: "Ox" })],
+      [pet({ type: "Cricket" }), pet({ type: "Ox" })],
       [pet(), pet()]
     );
 

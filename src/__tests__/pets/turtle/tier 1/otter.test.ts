@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Otter", () => {
   // TODO - Doesn't require ability to be random to pass
@@ -29,7 +30,8 @@ describe("Otter", () => {
         .reduce((sum = 0, hp) => sum + hp);
 
       const ctx: AbilityContext = {
-        source: otter,
+        source: new LocatedPet(otter, Team.PLAYER, 0),
+        self: new LocatedPet(otter, Team.PLAYER, 0),
         level: otter.getLevel(),
         team: board,
       };
@@ -50,10 +52,11 @@ describe("Otter", () => {
     const otter = board.get(0) as PetInstance;
 
     const ctx: AbilityContext = {
-      source: otter,
+      source: new LocatedPet(otter, Team.PLAYER, 0),
+      self: new LocatedPet(otter, Team.PLAYER, 0),
       level: otter.getLevel(),
       team: board,
-    }
+    };
 
     fireTrigger(Trigger.pet_buy, ctx);
 

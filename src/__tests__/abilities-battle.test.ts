@@ -11,6 +11,7 @@ import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { MushroomPerk } from "@/lib/perks/tier 6/mushroom";
 import { SteakPerk } from "@/lib/perks/tier 6/steak";
 import { pet, registryWith, staticPet } from "./helpers";
+import { Board } from "@/lib/game/board";
 
 
 describe("Pet Abilities", () => {
@@ -133,7 +134,6 @@ describe("Pet Abilities", () => {
 
 describe("Engine Behavior", () => {
   // TODO - Implement test to ensure randomness between same trigger and attack
-
   it("Start of Battle resolves by attack, not board position", () => {
     const frontDodo = pet({ type: "Dodo", attack: 1, level: 2 });
     const middleDodo = pet({ type: "Dodo", attack: 12, level: 2 });
@@ -147,6 +147,7 @@ describe("Engine Behavior", () => {
     // Expected order:  middleDodo > backDodo > frontDodo
     // Order can be confirmed by Dodo attack scaling to give more or less based on activation order
 
+    console.log(new Board(steps[1].attackerTeam).toString());
     expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 13 });
     expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 13 });
     expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 20 });

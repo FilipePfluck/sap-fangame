@@ -17,7 +17,7 @@ export const Giraffe: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team?.allAhead(ctx.source.getId()).slice(-ctx.level);
+      const friends = ctx.team?.allAhead(ctx.self.index).slice(-ctx.level);
 
       if (!friends) return EMPTY_ABILITY_RESPONSE;
       if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;

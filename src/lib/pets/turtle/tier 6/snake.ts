@@ -24,7 +24,7 @@ export const Snake: Readonly<StaticPet> = {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
       if (ctx.enemyTeam.getLiving().length == 0) return EMPTY_ABILITY_RESPONSE;
 
-      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.after_attack,
         TRIGGER_LIMIT
       );

@@ -15,9 +15,6 @@ export const Deer: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      if (ctx.sourceIndex == undefined) throw new Error("Expected selfIndex to be defined");
-
       const summonData: Partial<PetData> = {
         type: Bus.name,
         attack: Bus.baseAttack * ctx.level,
@@ -27,8 +24,8 @@ export const Deer: Readonly<StaticPet> = {
 
       ctx.team.pushSummonQueue({
         summoned: new PetInstance(summonData),
-        index: ctx.sourceIndex,
-        source: ctx.source,
+        index: ctx.source.index,
+        source: ctx.source.pet,
       })
 
       return {

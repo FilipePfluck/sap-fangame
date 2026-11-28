@@ -18,8 +18,8 @@ export const Horse: Readonly<StaticPet> = {
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
       if (ctx.source == undefined) throw new Error("Expected sourceIndex to be defined");
-      const logTarget = [ctx.source.clone()];
-      ctx.source.addTempAttack(ctx.level);
+      const logTarget = [ctx.source.pet.clone()];
+      ctx.source.pet.addTempAttack(ctx.level);
 
       return {
         target: logTarget,

@@ -13,8 +13,7 @@ export const Beaver: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.team == undefined) return EMPTY_ABILITY_RESPONSE;
-      const friends = ctx.team.getOther(ctx.source);
+      const friends = ctx.team.getOther(ctx.source.pet);
       const targets = pickN(friends, 2);
       const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addAttack(ctx.level);

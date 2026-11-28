@@ -12,9 +12,8 @@ export const Flamingo: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      if (ctx.sourceIndex == undefined) throw new Error("Index not defined for fainting pet");
-      const targets = ctx.team.allBehind(ctx.sourceIndex).slice(0, 2);
+      if (ctx.source.index == undefined) throw new Error("Index not defined for fainting pet");
+      const targets = ctx.team.allBehind(ctx.source.index).slice(0, 2);
       for (const friend of targets) friend.addStats([ctx.level, ctx.level]);
 
       return {

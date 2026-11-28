@@ -4,19 +4,18 @@ import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { Board } from "@/lib/game/board";
-import { Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Turkey", () => {
   it("permanently buffs the summoned pet in the shop", () => {
     const board = new Board([pet({ type: "Turkey", level: 2 }), pet()]);
-    const ctx = {
+    const ctx: AbilityContext = {
       team: board,
-      source: board.get(1)!,
-      sourceIndex: 1,
-      self: board.get(0)!,
-      selfIndex: 0,
+      source: new LocatedPet(board.get(1)!, Team.PLAYER, 1),
+      self: new LocatedPet(board.get(0)!, Team.PLAYER, 0),
       level: board.get(0)!.getLevel(),
-    }
+    };
 
     fireTrigger(Trigger.summoned, ctx);
 
@@ -40,8 +39,7 @@ describe("Turkey", () => {
           pet({ type: "Cricket", health: 1 }),
           pet({ type: "Turkey", attack: 3, health: 4, level }),
         ],
-        [pet({ health: 10 })],
-        PET_REGISTRY
+        [pet({ health: 10 })]
       );
 
       expect(steps[1].attackerTeam[0]).toMatchObject(expected);

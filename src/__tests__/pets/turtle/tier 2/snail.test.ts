@@ -41,11 +41,7 @@ describe("Snail", () => {
     const friend = pet();
     const snail = pet({ type: "Snail" });
     const board = new Board([friend, snail]);
-    const { board: result } = fireEndOfTurn(
-      board,
-      makeShop(),
-      "LOSS"
-    );
+    const { board: result } = fireEndOfTurn(board, makeShop(), "LOSS");
 
     expect(result.get(0)?.getAttack()).toBe(2);
   });

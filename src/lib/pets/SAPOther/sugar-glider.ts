@@ -1,4 +1,4 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { FOOD_COST } from "@/lib/game/costs";
@@ -15,6 +15,7 @@ export const SugarGlider: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
       new ShopActions(ctx).stockShopFood(Cupcake, {
         discount: Cupcake.cost ?? FOOD_COST,

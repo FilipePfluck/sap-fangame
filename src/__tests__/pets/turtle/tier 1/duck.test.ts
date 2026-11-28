@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { makeShop, pet, petInstance } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Duck", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
@@ -13,12 +14,12 @@ describe("Duck", () => {
       const duck = board.get(0) as PetInstance;
       const shop = makeShop(["Sloth", "Ant", "Beaver", "Badger", "Bison"]);
 
-      const ctx = {
-        self: duck,
+      const ctx: AbilityContext = {
+        self: new LocatedPet(duck, Team.PLAYER, 0),
         team: board,
         level: duck.getLevel(),
         shop,
-      }
+      };
 
       fireTrigger(Trigger.sell, ctx);
 
@@ -31,8 +32,8 @@ describe("Duck", () => {
     const shop = makeShop(["Sloth", "Ant", "Beaver", "Badger", "Bison"]);
     const board = new Board([duck.getData()]);
 
-    const ctx = {
-      self: duck,
+    const ctx: AbilityContext = {
+      self: new LocatedPet(duck, Team.PLAYER, 0),
       team: board,
       level: duck.getLevel(),
       shop,

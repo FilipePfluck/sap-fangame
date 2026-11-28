@@ -44,4 +44,4 @@ export function* byCurrentAttack<T>(
   }
 }
 
-export const sortAscending = (a: number, b: number) => b - a;
+export const sortAscending = (a: number, b: number) => a - b;

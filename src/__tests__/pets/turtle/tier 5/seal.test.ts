@@ -16,8 +16,9 @@ describe("Seal", () => {
 
   it("does not buff friends when a friend eats food", () => {
     const board = new Board([pet({ type: "Seal" }), pet(), pet()]);
-    const result = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
+    applyFoodEffect(Apple, board, 1, PET_REGISTRY);
 
-    expect(result.get(2)?.getAttack()).toBe(1);
+    console.log(board.toString());
+    expect(board.get(2)?.getAttack()).toBe(1);
   });
 });

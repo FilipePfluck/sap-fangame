@@ -12,10 +12,7 @@ export const Turkey: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const index = ctx.sourceIndex;
-      if (index === undefined) throw new Error("Expected sourceIndex to be defined");
-
-      const summoned = ctx.team.get(index);
+      const summoned = ctx.team.get(ctx.source.index);
       if (!summoned || summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
       const target = [summoned.clone()];
       summoned.addStats([3 * ctx.level, ctx.level]);

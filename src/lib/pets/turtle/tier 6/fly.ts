@@ -17,10 +17,7 @@ export const Fly: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.sourceIndex == undefined)
-        throw new Error("Expected sourceIndex to be defined");
-
-      const hasUses = ctx.self.logAndVerifyAbilityLimit(
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,
         TRIGGER_LIMIT
       );
@@ -34,9 +31,9 @@ export const Fly: Readonly<StaticPet> = {
       });
 
       ctx.team.pushSummonQueue({
-        index: ctx.sourceIndex,
+        index: ctx.source.index,
         summoned: zombieFly,
-        source: ctx.self,
+        source: ctx.self.pet,
         waitsForSpace: true,
       });
 

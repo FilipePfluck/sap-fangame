@@ -267,10 +267,8 @@ export class Battle {
       source.team == Team.PLAYER ? this.opponentTeam : this.playerTeam;
 
     return {
-      source: source.pet,
-      sourceIndex: source.index,
-      self: activated.pet,
-      selfIndex: activated.index,
+      source: source,
+      self: activated,
       team,
       enemyTeam,
       level: activated.pet.getLevel(),

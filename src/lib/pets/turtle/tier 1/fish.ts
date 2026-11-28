@@ -14,8 +14,7 @@ export const Fish: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     // ctx.level is the OLD level (before level-up)
     fn: (ctx) => {
-
-      const friends = ctx.team.getOther(ctx.source);
+      const friends = ctx.team.getOther(ctx.source.pet);
       const targets = pickN(friends, 2);
       const logTargets = targets.map((p) => p.clone());
       for (const target of targets) target.addStats([ctx.level, ctx.level]);

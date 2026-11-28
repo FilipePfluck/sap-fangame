@@ -19,8 +19,8 @@ export const Wolverine: Readonly<StaticPet> = {
       // Every hurt counts, including several on the same friend. Only a Tiger
       // repeat skips counting: it replays the hurt that was just counted.
       const friendsHurt = ctx.externallyActivated
-        ? ctx.source.getAbilityActivation(Trigger.hurt)
-        : ctx.source.logAbilityActivated(Trigger.hurt);
+        ? ctx.self.pet.getAbilityActivation(Trigger.hurt)
+        : ctx.self.pet.logAbilityActivated(Trigger.hurt);
 
       const counter = (friendsHurt % FRIENDS_HURT_PER_ACTIVATION) + OFFSET;
       if (counter != FRIENDS_HURT_PER_ACTIVATION)

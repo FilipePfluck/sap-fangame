@@ -17,10 +17,10 @@ export const Dodo: Readonly<StaticPet> = {
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friend = ctx.team.ahead(ctx.selfIndex);
+      const friend = ctx.team.ahead(ctx.self.index);
       if (!friend) return EMPTY_ABILITY_RESPONSE;
       const target = friend.clone();
-      const change = Math.floor(ctx.source.getAttack() * 0.5 * ctx.level);
+      const change = Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level);
       friend.addAttack(change);
 
       return {

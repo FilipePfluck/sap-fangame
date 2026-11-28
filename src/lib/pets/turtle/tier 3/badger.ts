@@ -17,8 +17,8 @@ export const Badger: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const allyBehind = ctx.team.behind(ctx.selfIndex);
-      const allyAhead = ctx.team.ahead(ctx.selfIndex);
+      const allyBehind = ctx.team.behind(ctx.self.index);
+      const allyAhead = ctx.team.ahead(ctx.self.index);
 
       if (!ctx.inShop && ctx.enemyTeam == undefined)
         throw new Error("Expected enemy team to be defined in battle");
@@ -28,7 +28,7 @@ export const Badger: Readonly<StaticPet> = {
       if (allyBehind) targets.push(allyBehind);
       if (allyAhead) targets.push(allyAhead);
       else if (frontEnemy) targets.push(frontEnemy);
-      const damage = Math.floor(ctx.source.getAttack() * 0.5 * ctx.level);
+      const damage = Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level);
 
       const logTargets = targets.map(p => p.clone());
       for (const target of targets) target.takeDamage(damage, DamageType.ABILITY);

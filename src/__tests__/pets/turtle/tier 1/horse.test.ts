@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Horse", () => {
   it.each([
@@ -28,10 +29,8 @@ describe("Horse", () => {
     const horse = board.get(0) as PetInstance;
 
     const ctx: AbilityContext = {
-      source: board.get(1)!,
-      sourceIndex: 1,
-      self: horse,
-      selfIndex: 0,
+      source: new LocatedPet(board.get(1)!, Team.PLAYER, 1),
+      self: new LocatedPet(horse, Team.PLAYER, 0),
       level: horse.getLevel(),
       team: board,
     };

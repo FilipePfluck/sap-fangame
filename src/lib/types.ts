@@ -6,6 +6,7 @@ import {
 } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 export type PetData = {
   type: string;
@@ -66,20 +67,17 @@ export type BattleStep = {
   description: string;
 };
 
-// Ability contexts carry only data. Anything an ability *does* with that data
-// lives on BattleActions / ShopActions (lib/game/ability-actions), which are
-// instantiated from the context.
+// Used by Pet and Perk abilities to interact with the game state
 export type AbilityContext = {
-  // Pet that emitted the event (ex: Hurt)
-  source: PetInstance;
-  sourceIndex?: number;
+  // Pet that emitted the event (ex: Hurt). NOTE: Not available for Start of Turn and End Turn events, as these are global events rather than triggered by a specific pet.
+  source: LocatedPet;
 
   // Level ability called at is not necessarily determined by self
   level: number;
 
   // Pet activating an ability
-  self: PetInstance;
-  selfIndex: number;
+  self: LocatedPet;
+
   // Teams relative to the pet activating an ability
   team: Board;
   enemyTeam?: Board;

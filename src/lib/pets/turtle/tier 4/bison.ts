@@ -22,18 +22,19 @@ export const Bison: Readonly<StaticPet> = {
         .filter((p) => p.getType() === "Bison")[0];
 
       if (!firstBison) return EMPTY_ABILITY_RESPONSE;
-      if (firstBison.getId() !== ctx.source.getId())
+      if (firstBison.getId() !== ctx.self.pet.getId())
         return EMPTY_ABILITY_RESPONSE;
 
       const hasLevel3Friend = ctx.team
-        ?.getOther(ctx.source)
+        ?.getOther(ctx.self.pet)
         .some((p) => p.getLevel() === 3);
       if (!hasLevel3Friend) return EMPTY_ABILITY_RESPONSE;
 
-      ctx.source.addStats([2 * ctx.level, 2 * ctx.level]);
+      const target = [ctx.self.pet.clone()];
+      ctx.self.pet.addStats([2 * ctx.level, 2 * ctx.level]);
 
       return {
-        target: [ctx.source],
+        target,
         change: `gained ${ctx.level * 2}/${ctx.level * 2}`,
       };
     },
