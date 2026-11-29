@@ -290,13 +290,26 @@ export class PetInstance {
 
     if (realDamage > 0 && instantKill) {
       targetPet.setEvent(Trigger.faint, 1);
-      if (this.data.perk && decayPerk) this.data.perk.usesRemaining -= 1;
+      // Peanut Butter only decays on having an effect
+      if (decayPerk) this.decayPerk();
+
       // May have already gotten a knock-out without the perk - check to avoid double logging
       if (this.getLoggedEvents(Trigger.knock_out) == initialKOs)
         this.logEvent(Trigger.knock_out);
-    }
+
+      // Other offensive perks always decay, regardless of if they had a tangible impact
+    } else if (decayPerk) this.decayPerk();
 
     return realDamage;
+  }
+
+  decayPerk() {
+    const perk = this.data.perk;
+    if (perk == null) return;
+    if (perk.usesRemaining == DOES_NOT_DECAY) return;
+    perk.usesRemaining -= 1;
+
+    if (perk.usesRemaining == 0) this.data.perk = null;
   }
 
   private getDamage(damage = this.data.attack): {
