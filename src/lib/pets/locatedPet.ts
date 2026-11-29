@@ -1,5 +1,6 @@
 import { PetInstance } from "@/lib/pets/pet";
 import { AbilityRelation, Team, Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
 
 
 export class LocatedPet {
@@ -9,6 +10,12 @@ export class LocatedPet {
 
   private readonly AHEAD = 1;
   private readonly BEHIND = -1;
+
+  static fromIndex(board: Board, index: number) {
+    const pet = board.get(index);
+    if (pet == null) throw new Error("Could not find pet.");
+    return new LocatedPet(pet, board.getTeam(), index);
+  }
 
   constructor(pet: PetInstance, team: Team, index: number) {
     this.pet = pet;

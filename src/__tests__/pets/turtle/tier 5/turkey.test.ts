@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { Board } from "@/lib/game/board";
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Turkey", () => {
@@ -12,8 +11,8 @@ describe("Turkey", () => {
     const board = new Board([pet({ type: "Turkey", level: 2 }), pet()]);
     const ctx: AbilityContext = {
       team: board,
-      source: new LocatedPet(board.get(1)!, Team.PLAYER, 1),
-      self: new LocatedPet(board.get(0)!, Team.PLAYER, 0),
+      source: LocatedPet.fromIndex(board, 1),
+      self: LocatedPet.fromIndex(board, 0),
       level: board.get(0)!.getLevel(),
     };
 

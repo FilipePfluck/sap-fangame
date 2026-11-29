@@ -5,7 +5,7 @@ import { fireStartOfTurn, fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { Team, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 
 describe("Ability order", () => {
   it("fires shop abilities from highest to lowest", () => {
@@ -154,8 +154,8 @@ describe("Ability", () => {
     ]);
 
     fireTrigger(Trigger.summoned, {
-      source: new LocatedPet(board.get(1)!, Team.PLAYER, 1),
-      self: new LocatedPet(board.get(0)!, Team.PLAYER, 0),
+      source: LocatedPet.fromIndex(board, 1),
+      self: LocatedPet.fromIndex(board, 0),
       level: board.get(1)!.getLevel(),
       team: board,
     });

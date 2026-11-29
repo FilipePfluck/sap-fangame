@@ -21,8 +21,8 @@ describe("Cow", () => {
       const shop = makeShop();
 
       const ctx: AbilityContext = {
-        source: new LocatedPet(cow, Team.PLAYER, 0),
-        self: new LocatedPet(cow, Team.PLAYER, 0),
+        source: LocatedPet.fromIndex(board, 0),
+        self: LocatedPet.fromIndex(board, 0),
         level: cow.getLevel(),
         team: board,
         shop,

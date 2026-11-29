@@ -193,8 +193,8 @@ describe("Ability activation", () => {
 
     const ctx: AbilityContext = {
       level: pet.getLevel(),
-      self: new LocatedPet(pet, Team.PLAYER, 0),
-      source: new LocatedPet(boughtPet, Team.PLAYER, 1),
+      self: LocatedPet.fromIndex(board, 0),
+      source: LocatedPet.fromIndex(board, 1),
       bought: { pet: boughtPet.getStatic() },
       team: board,
     };

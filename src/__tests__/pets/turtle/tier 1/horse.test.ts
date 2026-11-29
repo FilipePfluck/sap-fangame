@@ -29,8 +29,8 @@ describe("Horse", () => {
     const horse = board.get(0) as PetInstance;
 
     const ctx: AbilityContext = {
-      source: new LocatedPet(board.get(1)!, Team.PLAYER, 1),
-      self: new LocatedPet(horse, Team.PLAYER, 0),
+      source: LocatedPet.fromIndex(board, 1),
+      self: LocatedPet.fromIndex(board, 0),
       level: horse.getLevel(),
       team: board,
     };

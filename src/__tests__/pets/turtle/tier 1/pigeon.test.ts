@@ -4,6 +4,7 @@ import { fireTrigger } from "@/lib/game/shop-ability";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 describe("Pigeon", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
@@ -14,11 +15,12 @@ describe("Pigeon", () => {
       const shop = makeShop();
 
       const ctx: AbilityContext = {
-        source: pigeon,
+        source: LocatedPet.fromIndex(board, 0),
+        self: LocatedPet.fromIndex(board, 0),
         team: board,
         level: pigeon.getLevel(),
         shop,
-      }
+      };
 
       fireTrigger(Trigger.sell, ctx);
 

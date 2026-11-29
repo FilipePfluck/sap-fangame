@@ -16,8 +16,8 @@ describe("Fish", () => {
       const board = new Board([pet({ type: "Fish", level }), pet(), pet()]);
       const fish = board.get(0) as PetInstance;
       const ctx: AbilityContext = {
-        source: new LocatedPet(fish, Team.PLAYER, 0),
-        self: new LocatedPet(fish, Team.PLAYER, 0),
+        source: LocatedPet.fromIndex(board, 0),
+        self: LocatedPet.fromIndex(board, 0),
         level: fish.getLevel(),
         team: board,
       };
@@ -34,8 +34,8 @@ describe("Fish", () => {
     const fish = board.get(0) as PetInstance;
     const initialFish = fish.clone();
     const ctx: AbilityContext = {
-      source: new LocatedPet(fish, Team.PLAYER, 0),
-      self: new LocatedPet(fish, Team.PLAYER, 0),
+      source: LocatedPet.fromIndex(board, 0),
+      self: LocatedPet.fromIndex(board, 0),
       level: fish.getLevel(),
       team: board,
     };

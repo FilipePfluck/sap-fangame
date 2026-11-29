@@ -218,11 +218,12 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
     ctx.level = job.pet.getLevel();
 
     // TODO - Weigh if adding in extra typing is worth the validation in all pets for this to not be angry
-    if (!abilityDoesNotFireForSource(ctx))
+    if (!abilityDoesNotFireForSource(ctx) && firesForAbilityRelation(trigger, ctx)) {
       job.pet
         .getAbilities()
         .get(trigger)
         ?.fn(ctx as AbilityContext);
+    }
   }
 }
 
@@ -230,5 +231,11 @@ function abilityDoesNotFireForSource(ctx: AbilityContext) {
   if (ctx.self == undefined || ctx.source == undefined) return false;
   const doesNotActivateFor = ctx.self.pet.getStatic().doesNotActivate;
   if (doesNotActivateFor == undefined) return false;
+
   return doesNotActivateFor.includes(ctx.source.pet.getType());
+}
+
+function firesForAbilityRelation(trigger: Trigger, ctx: AbilityContext) {
+  if (!ctx.source) return true;
+  return ctx.self.isActivatedBy(trigger, ctx.source)
 }

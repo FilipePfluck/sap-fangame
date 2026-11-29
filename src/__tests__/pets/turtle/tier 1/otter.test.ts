@@ -30,8 +30,8 @@ describe("Otter", () => {
         .reduce((sum = 0, hp) => sum + hp);
 
       const ctx: AbilityContext = {
-        source: new LocatedPet(otter, Team.PLAYER, 0),
-        self: new LocatedPet(otter, Team.PLAYER, 0),
+        source: LocatedPet.fromIndex(board, 0),
+        self: LocatedPet.fromIndex(board, 0),
         level: otter.getLevel(),
         team: board,
       };
@@ -52,8 +52,8 @@ describe("Otter", () => {
     const otter = board.get(0) as PetInstance;
 
     const ctx: AbilityContext = {
-      source: new LocatedPet(otter, Team.PLAYER, 0),
-      self: new LocatedPet(otter, Team.PLAYER, 0),
+      source: LocatedPet.fromIndex(board, 0),
+      self: LocatedPet.fromIndex(board, 0),
       level: otter.getLevel(),
       team: board,
     };

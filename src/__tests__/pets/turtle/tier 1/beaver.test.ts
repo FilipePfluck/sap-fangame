@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
@@ -24,8 +24,8 @@ describe("Beaver", () => {
       const beaver = board.get(0) as PetInstance;
       const ctx: AbilityContext = {
         level: beaver.getLevel(),
-        self: new LocatedPet(beaver, Team.PLAYER, 0),
-        source: new LocatedPet(beaver, Team.PLAYER, 0),
+        self: LocatedPet.fromIndex(board, 0),
+        source: LocatedPet.fromIndex(board, 0),
         team: board,
       };
 
@@ -50,8 +50,8 @@ describe("Beaver", () => {
     const beaver = board.get(0) as PetInstance;
     const ctx: AbilityContext = {
       level: beaver.getLevel(),
-      self: new LocatedPet(beaver, Team.PLAYER, 0),
-      source: new LocatedPet(beaver, Team.PLAYER, 0),
+      self: LocatedPet.fromIndex(board, 0),
+      source: LocatedPet.fromIndex(board, 0),
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);
@@ -65,8 +65,8 @@ describe("Beaver", () => {
     const initialBeaver = beaver.clone();
     const ctx: AbilityContext = {
       level: beaver.getLevel(),
-      self: new LocatedPet(beaver, Team.PLAYER, 0),
-      source: new LocatedPet(beaver, Team.PLAYER, 0),
+      self: LocatedPet.fromIndex(board, 0),
+      source: LocatedPet.fromIndex(board, 0),
       team: board,
     };
     fireTrigger(Trigger.sell, ctx);

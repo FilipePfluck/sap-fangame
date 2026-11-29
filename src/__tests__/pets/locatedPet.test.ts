@@ -36,36 +36,35 @@ function createContext(relation: AbilityRelation) {
     others.clone(),
   ]);
 
-  const enemyBoard = Board.fromPetInstance([
-    others.clone(),
-    others.clone(),
-    others.clone(),
-    others.clone(),
-    others.clone(),
-  ]);
+  const enemyBoard = Board.fromPetInstance(
+    [
+      others.clone(),
+      others.clone(),
+      others.clone(),
+      others.clone(),
+      others.clone(),
+    ],
+    Team.ENEMY
+  );
 
-  const activated = new LocatedPet(board.get(2)!, Team.PLAYER, 2);
+  const activated = LocatedPet.fromIndex(board, 2);
 
   return {
     activated,
     sources: {
       self: [activated],
       enemy: [
-        new LocatedPet(enemyBoard.get(0)!, Team.ENEMY, 0),
-        new LocatedPet(enemyBoard.get(1)!, Team.ENEMY, 1),
-        new LocatedPet(enemyBoard.get(3)!, Team.ENEMY, 3),
-        new LocatedPet(enemyBoard.get(4)!, Team.ENEMY, 4),
+        LocatedPet.fromIndex(enemyBoard, 0),
+        LocatedPet.fromIndex(enemyBoard, 1),
+        LocatedPet.fromIndex(enemyBoard, 3),
+        LocatedPet.fromIndex(enemyBoard, 4),
       ],
-      friendAhead: [new LocatedPet(enemyBoard.get(1)!, Team.PLAYER, 1)],
-      behind: [new LocatedPet(enemyBoard.get(3)!, Team.PLAYER, 3)],
-      farFriendlyAhead: [
-        new LocatedPet(enemyBoard.get(0)!, Team.PLAYER, 0),
-      ],
-      farBehind: [
-        new LocatedPet(enemyBoard.get(4)!, Team.PLAYER, 4),
-      ],
-      opposite: [new LocatedPet(enemyBoard.get(2)!, Team.ENEMY, 2)],
-    }
+      friendAhead: [LocatedPet.fromIndex(board, 1)],
+      behind: [LocatedPet.fromIndex(board, 3)],
+      farFriendlyAhead: [LocatedPet.fromIndex(board, 0)],
+      farBehind: [LocatedPet.fromIndex(board, 4)],
+      opposite: [LocatedPet.fromIndex(enemyBoard, 2)],
+    },
   };
 }
 
