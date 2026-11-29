@@ -71,9 +71,10 @@ export class PetInstance {
     const mergedTempAttack = Math.max(aTempAttack, bTempAttack);
     const mergedTempHealth = Math.max(aTempHealth, bTempHealth);
 
+    const initialLevel = Math.max(a.getLevel(), b.getLevel());
     const mergedXp = Math.min(MAX_PET_EXPERIENCE, a.getXp() + b.getXp() + 1);
 
-    return new PetInstance({
+    const newPet = new PetInstance({
       type: a.getType(),
       attack: mergedAttack,
       health: mergedHealth,
@@ -83,6 +84,9 @@ export class PetInstance {
       tempHealth: mergedTempHealth,
       abilityActivationsThisTurn: {} as Record<Trigger, number>,
     });
+
+    if (newPet.getLevel() > initialLevel) newPet.logEvent(Trigger.level_up);
+    return newPet;
   }
 
   constructor(data: Partial<PetData>, args?: OptionalConstructor) {

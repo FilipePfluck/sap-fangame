@@ -1,7 +1,9 @@
 import {
   AbilityContext,
   PetData,
+  SelflessAbilityContext,
   ShopState,
+  SourcelessAbilityContext,
   StaticPet,
   Team,
   Trigger,
@@ -189,11 +191,11 @@ export function fireAllTriggers(
     if (locatedPet == undefined) break;
 
     const pet = locatedPet.pet;
-    const updatedCtx: AbilityContext = {
+    if (ctx.team == undefined) throw new Error("Expected team to be defined");
+    const updatedCtx: SourcelessAbilityContext = {
       ...ctx,
+      team: ctx.team,
       self: locatedPet,
-      // TODO - Weigh if adding in extra typing is worth the validation in all pets for this to not be angry
-      source: null, // There aren't sources for "global" events (ex: Start of Turn, End Turn
       level: pet.getLevel(),
     };
     if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(updatedCtx);
@@ -207,7 +209,7 @@ export function fireAllTriggers(
   }
 }
 
-export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
+export function fireTrigger(trigger: Trigger, ctx: SelflessAbilityContext | SourcelessAbilityContext) {
   if (ctx.team == undefined) throw new Error("Expected team to be defined");
   const locatedPets = ctx.team.getAbilityFor(trigger);
 
@@ -217,8 +219,10 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
     ctx.self = job;
     ctx.level = job.pet.getLevel();
 
-    // TODO - Weigh if adding in extra typing is worth the validation in all pets for this to not be angry
-    if (!abilityDoesNotFireForSource(ctx) && firesForAbilityRelation(trigger, ctx)) {
+    if (
+      !abilityDoesNotFireForSource(ctx as AbilityContext) &&
+      firesForAbilityRelation(trigger, ctx as AbilityContext)
+    ) {
       job.pet
         .getAbilities()
         .get(trigger)

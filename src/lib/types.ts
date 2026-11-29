@@ -47,13 +47,6 @@ export type ShopFood = {
   multiplier?: number;
 };
 
-export type BuyResponse = {
-  success: boolean;
-  wasSummoned: boolean;
-  levelUpReward: boolean;
-  error?: Error;
-};
-
 export type ApiBoard = (PetData | null)[];
 
 export type ShopState = {
@@ -102,6 +95,17 @@ export type AbilityContext = {
   // Ex: Tiger, Anubis
   externallyActivated?: boolean;
 };
+
+// Used to pass context with all required information except the pet firing their ability
+export type SelflessAbilityContext = Partial<AbilityContext> & {
+  source: LocatedPet;
+  team: Board;
+}
+
+// Used for events where there is no source pet (ex: Start of Turn, End Turn)
+export type SourcelessAbilityContext = Partial<AbilityContext> & {
+  team: Board;
+}
 
 export enum Trigger {
   sell,

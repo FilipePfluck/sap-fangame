@@ -1,18 +1,5 @@
-import {
-  MAX_PET_EXPERIENCE,
-  MAX_PET_LEVEL,
-  MAX_TEAM_SIZE,
-} from "@/lib/rules";
-import {
-  AbilityContext,
-  ApiBoard,
-  BuyResponse,
-  PetData,
-  ShopState,
-  StaticPet,
-  Team,
-  Trigger,
-} from "@/lib/types";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE, } from "@/lib/rules";
+import { AbilityContext, ApiBoard, BuyResponse, PetData, ShopState, StaticPet, Team, Trigger, } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
@@ -170,13 +157,13 @@ export class Board {
     this.pets
       .slice(0, idx)
       .filter((p) => p != null)
-      .filter((p) => p.getHealth() > 0);
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
   behind = (idx: number) => this.allBehind(idx)[0] ?? null;
   allBehind = (idx: number) =>
     this.pets
       .slice(idx + 1)
       .filter((p) => p != null)
-      .filter((p) => p.getHealth() > 0);
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
 
   march = () => {
     const marchedArray: (PetInstance | null)[] = this.pets.filter(
@@ -272,43 +259,23 @@ export class Board {
     this.pets[to] = tempPet;
   }
 
-  buy(petData: PetData, i: number): BuyResponse {
+  buy(petData: PetData, i: number): PetInstance {
     const occupant = this.pets[i];
-    const response: BuyResponse = {
-      success: false,
-      wasSummoned: false,
-      levelUpReward: false,
-    };
-
     const newPet = new PetInstance(petData);
 
     // Attempt to stack the pet
     if (occupant?.getType() === newPet.getType()) {
-      const error = this.mergeError(occupant, newPet);
-      if (error) {
-        response.error = new Error(error);
-        return response;
-      }
-      response.success = true;
-
-      const initialLevel = occupant.getLevel();
-      const merged = PetInstance.fromMerge(occupant, newPet);
-      this.pets[i] = merged;
-
-      if (merged.getLevel() > initialLevel) response.levelUpReward = true;
-      return response;
+      this.pets[i] = PetInstance.fromMerge(occupant, newPet);
+      return this.pets[i];
     }
 
     // Attempt to summon the pet, either directly or by freeing space
     if (this.openSlot(i)) {
       this.pets[i] = newPet;
-      response.success = true;
-      response.wasSummoned = true;
-    } else {
-      response.error = new Error("Board is full");
-    }
+      newPet.logEvent(Trigger.summoned);
+      return newPet;
 
-    return response;
+    } else throw new Error("Board is full");
   }
 
   // Mutates the board and returns if the operation succeeded
@@ -352,7 +319,11 @@ export class Board {
     if (pet === null) return 0;
     const sellValue = pet.getSellValue();
 
-    fireTrigger(Trigger.sell, { ...ctx, source: pet, team: this });
+    fireTrigger(Trigger.sell, {
+      ...ctx,
+      source: new LocatedPet(pet, this.team, i),
+      team: this,
+    });
 
     this.pets[i] = null;
     return sellValue;
@@ -365,27 +336,10 @@ export class Board {
 
     if (a === null || b === null) return false;
 
-    const error = this.mergeError(a, b);
-    if (error) throw new Error(error);
-
     this.pets[i] = null;
     this.pets[j] = PetInstance.fromMerge(a, b);
 
     return true;
-  }
-
-  mergePets(a: PetInstance, b: PetInstance): PetInstance {
-    return PetInstance.fromMerge(a, b);
-  }
-
-  private mergeError(a: PetInstance, b: PetInstance): string | null {
-    if (a === null || b === null) return "Pets must exist";
-    if (a.getType() != b.getType())
-      return "Pets must be the same type to merge";
-    if (a.getXp() >= MAX_PET_EXPERIENCE || b.getXp() >= MAX_PET_EXPERIENCE) {
-      return "Pet has reached max experience";
-    }
-    return null;
   }
 
   toString() {

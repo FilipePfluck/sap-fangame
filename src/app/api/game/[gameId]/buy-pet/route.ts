@@ -2,18 +2,26 @@ import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { getLastBoardState } from "@/lib/game/board";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
+import {
+  addLevelUpReward,
+  applyFrozenFlags,
+  getRewardTier,
+} from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import {
   fireTrigger,
-  resolveLevelUp,
 } from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
-import { AbilityContext, ShopState, Trigger } from "@/lib/types";
+import {
+  AbilityContext,
+  SelflessAbilityContext,
+  ShopState,
+  Trigger,
+} from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { EMPTY_SHOP } from "@/__tests__/helpers";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 const BuyPetSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -80,11 +88,8 @@ export async function POST(
 
   const freshPet = createPet(petDef, shopPet.tempHealthBonus);
 
-  let board = new Board(state.board);
-  const response = board.buy(freshPet, boardPosition);
-
-  if (response.error)
-    return Response.json({ error: response.error }, { status: 400 });
+  const board = new Board(state.board);
+  const boughtPet = board.buy(freshPet, boardPosition);
 
   // Buying one half of a chained level-up reward removes the other half.
   const newShopPets = shopNow.pets.filter(
@@ -96,66 +101,36 @@ export async function POST(
     foods: shopNow.foods,
   };
 
-  let extraGold = 0;
+  const ctx: SelflessAbilityContext = {
+    team: board,
+    source: LocatedPet.fromIndex(board, boardPosition),
+    shop: currentShop,
+    bought: { pet: boughtPet.getStatic() },
+  };
 
-  // Buying pets directly onto the board also counts as summoning
-  let newBoardData = board.getData();
   // TODO - Move abilities to  fire with more generic context to allow creating a queue of triggers to loop through and fire as needed
-  if (response.wasSummoned)
-    newBoardData = fireShopFriendSummoned(
-      newBoardData,
-      boardPosition,
-      PET_REGISTRY
+  if (boughtPet.resolveLoggedEventTrigger(Trigger.summoned))
+    fireTrigger(Trigger.summoned, ctx);
+  fireTrigger(Trigger.pet_buy, ctx);
+
+  // Level-up from buying a pet should always result in a level-up reward
+  if (boughtPet.resolveLoggedEventTrigger(Trigger.level_up)) {
+    fireTrigger(Trigger.level_up, ctx);
+
+    currentShop = addLevelUpReward(
+      currentShop,
+      getRewardTier(state.turn.turnNumber),
+      SHOP_PET_POOL
     );
-
-  const boughtPet = board.get(boardPosition);
-  if (!boughtPet) throw new Error("Pet bought but not added to Board");
-  // Fires Buy trigger on new pet
-  fireTrigger(Trigger.pet_buy, { source: boughtPet, level: boughtPet.getLevel(), team: board, shop: currentShop });
-
-  // Fires Friend Bought trigger
-  const friendBoughtResult = fireShopFriendBought(
-    petDef,
-    newBoardData,
-    currentShop,
-    PET_REGISTRY
-  );
-  newBoardData = friendBoughtResult.board;
-  currentShop = friendBoughtResult.shop;
-  extraGold += friendBoughtResult.goldDelta;
-
-  // TODO - Remove remaking Board as this gets rewritten to mutate the original data by each function; and ideally abstract into a class
-  // where the input is the initial state and then the updated state is provided along with changes instead of this logic ALL being in route
-  board = new Board(newBoardData);
-  const pet = board.get(boardPosition);
-  if (pet == null) throw new Error("Expected pet to be defined");
-
-  if (response.levelUpReward) {
-    const ctx: AbilityContext = {
-      team: board,
-      shop: currentShop,
-      source: pet,
-      level: pet.getLevel()
-    }
-    resolveLevelUp(ctx,
-      {
-        rewardTier: getRewardTier(state.turn.turnNumber),
-        rewardPool: SHOP_PET_POOL,
-        petRegistry: PET_REGISTRY,
-      }
-    );
-    newBoardData = ctx.team!.getData();
-    currentShop = ctx.shop ?? EMPTY_SHOP;
-    extraGold += ctx.gold?.delta ?? 0;
   }
 
   const boardState = await prisma.boardState.create({
     data: {
       gameId,
       turnId: state.turnId,
-      boardState: toPrismaJson(newBoardData),
+      boardState: toPrismaJson(ctx.team!.getData()),
       shopState: currentShop,
-      goldRemaining: state.goldRemaining - cost + extraGold,
+      goldRemaining: state.goldRemaining - cost + (ctx.gold?.delta ?? 0),
     },
   });
 
