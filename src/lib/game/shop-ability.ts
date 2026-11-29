@@ -25,8 +25,8 @@ export type ShopAbilityResult = {
 
 function cloneShop(shop: ShopState): ShopState {
   return {
-    shopPets: shop.shopPets.map((p) => ({ ...p })),
-    shopFoods: shop.shopFoods.map((f) => ({ ...f })),
+    pets: shop.pets.map((p) => ({ ...p })),
+    foods: shop.foods.map((f) => ({ ...f })),
   };
 }
 

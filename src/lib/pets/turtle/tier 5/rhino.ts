@@ -24,7 +24,7 @@ export const Rhino: Readonly<StaticPet> = {
 
       const logTarget = target.clone();
       const isTier1 = ctx.enemyTeam.getPetRegistry()[target.getType()]?.tier === 1;
-      target.takeDamage((isTier1 ? 8 : 4) * ctx.level, DamageType.ABILITY);
+      target.takeDamage((isTier1 ? 8 : 4) * ctx.level, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: [logTarget],

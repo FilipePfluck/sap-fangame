@@ -19,6 +19,7 @@ import {
   isPerkUsed,
 } from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 let nextId = 0;
 
@@ -281,34 +282,21 @@ export class PetInstance {
     return this.removeHealth(Math.ceil(this.getHealth() * fraction));
   }
 
+  // Deal damage to the targetPet while logging relevant events (Hurt, Knockout, Faint)
   attack(targetPet: PetInstance) {
     const { damage, instantKill, decayPerk } = this.getDamage();
-    const realDamage = targetPet.takeDamage(damage, DamageType.DIRECT);
+    const initialKOs = this.getLoggedEvents(Trigger.knock_out);
+    const realDamage = targetPet.takeDamage(damage, this, DamageType.DIRECT);
 
     if (realDamage > 0 && instantKill) {
       targetPet.setEvent(Trigger.faint, 1);
       if (this.data.perk && decayPerk) this.data.perk.usesRemaining -= 1;
+      // May have already gotten a knock-out without the perk - check to avoid double logging
+      if (this.getLoggedEvents(Trigger.knock_out) == initialKOs)
+        this.logEvent(Trigger.knock_out);
     }
-
-    if (targetPet.getLoggedEvents(Trigger.faint) > 0)
-      this.logEvent(Trigger.knock_out);
 
     return realDamage;
-  }
-
-  // Get attack damage based on offensive perk properties.
-  // NOTE: This INTENTIONALLY decays offensive perks
-  // TODO: Perks should likely be handled elsewhere to allow mixed affect perks (ex: Honeydew, Guava) to work as expected
-  dealDamage(value = this.data.attack) {
-    if (isOffensivePerk(this.data.perk)) {
-      value += this.data.perk.extraDamage;
-
-      // TODO - Decay should be handled by takeDamage to avoid removing the perk before using it
-      if (this.data.perk.instantKill) return value;
-      this.data.perk = decayPerk(this.data.perk);
-    }
-
-    return value;
   }
 
   private getDamage(damage = this.data.attack): {
@@ -327,7 +315,7 @@ export class PetInstance {
   }
 
   // Applies damage based on defensive perk properties.  Returns damage taken.
-  takeDamage(value: number, type: DamageType): number {
+  takeDamage(value: number, source: PetInstance, type: DamageType): number {
     if (type === DamageType.UNDEFINED)
       throw new Error("DamageType is not specified.");
 
@@ -340,7 +328,10 @@ export class PetInstance {
 
     value = Math.max(value, 0);
     if (value > 0) this.logEvent(Trigger.hurt);
-    if (value >= this.getHealth()) this.setEvent(Trigger.faint, 1);
+    if (value >= this.getHealth()) {
+      this.setEvent(Trigger.faint, 1);
+      source.logEvent(Trigger.knock_out);
+    }
     this.addHealth(-value);
     return value;
   }

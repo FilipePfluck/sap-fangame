@@ -15,7 +15,7 @@ describe("Worm", () => {
       new Board([pet({ type: "Worm", level })]),
       makeShop(),
     );
-    const stockedFood = shop.shopFoods[0];
+    const stockedFood = shop.foods[0];
 
     expect(stockedFood).toMatchObject({ type: food, discount: 1 });
     expect(getFoodCost(stockedFood, FOOD_REGISTRY[food])).toBe(2);

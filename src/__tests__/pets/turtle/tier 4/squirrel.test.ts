@@ -16,7 +16,7 @@ describe("Squirrel", () => {
         shop,
       );
 
-      const shopDiscounts = result.shopFoods.map((food) => food.discount);
+      const shopDiscounts = result.foods.map((food) => food.discount);
       expect(shopDiscounts).toEqual([level, level]);
     }
   );
@@ -29,7 +29,7 @@ describe("Squirrel", () => {
       shop,
     );
 
-    expect(result.shopPets[0].discount).toBeUndefined();
+    expect(result.pets[0].discount).toBeUndefined();
   });
 
   it("stacks with a second Squirrel", () => {
@@ -42,7 +42,7 @@ describe("Squirrel", () => {
       makeShop([], ["Apple"]),
     );
 
-    expect(result.shopFoods[0].discount).toBe(2);
+    expect(result.foods[0].discount).toBe(2);
   });
 
   it("does not make food cheaper than 0", () => {
@@ -52,8 +52,8 @@ describe("Squirrel", () => {
       makeShop([], ["Apple", "Pill"]),
     );
 
-    expect(getFoodCost(shop.shopFoods[0], FOOD_REGISTRY["Apple"])).toBe(1);
-    expect(getFoodCost(shop.shopFoods[1], FOOD_REGISTRY["Pill"])).toBe(0);
+    expect(getFoodCost(shop.foods[0], FOOD_REGISTRY["Apple"])).toBe(1);
+    expect(getFoodCost(shop.foods[1], FOOD_REGISTRY["Pill"])).toBe(0);
   });
 
   it("does not mutate the shop it was given", () => {
@@ -63,7 +63,7 @@ describe("Squirrel", () => {
       shop,
     );
 
-    expect(shop.shopFoods[0].discount).toBeUndefined();
+    expect(shop.foods[0].discount).toBeUndefined();
   });
 
   it("has no effect when there is no Squirrel", () => {
@@ -73,6 +73,6 @@ describe("Squirrel", () => {
       makeShop([], ["Apple"]),
     );
 
-    expect(shop.shopFoods[0].discount).toBeUndefined();
+    expect(shop.foods[0].discount).toBeUndefined();
   });
 });

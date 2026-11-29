@@ -2,56 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
   fireEndOfTurn,
   fireShopFaint,
-  fireShopFriendBought,
   fireStartOfTurn,
   fireTrigger,
 } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import {
-  Apple,
-} from "@/lib/foods";
-import { applyFoodEffect } from "@/lib/foods/food";
-import { EMPTY_ABILITY_RESPONSE, PetData, ShopState, Trigger } from "@/lib/types";
-import { BreadPerk } from "@/lib/perks/tier 4/bread";
-import { GarlicPerk } from "@/lib/perks/tier 3/garlic";
+  PetData,
+  ShopState,
+  Trigger,
+} from "@/lib/types";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
-import { staticPet, makeShop, pet, registryWith } from "./helpers";
+import { makeShop, pet } from "./helpers";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
-
-
-describe("Ability-granted experience", () => {
-  // TODO - Make PetRegistry global and able to have additional pets added onto it / reset to baseline
-  it("grants stats without exceeding the XP cap", () => {
-    staticPet("Experience Giver", {
-      trigger: Trigger.pet_buy,
-      fn: (ctx) => {
-        const target = ctx.team?.get(1);
-        if (target) target.addXp(1);
-        return EMPTY_ABILITY_RESPONSE;
-      },
-    });
-
-    const board = new Board([
-      pet({ type: "Experience Giver" }),
-      pet({ type: "Sloth", level: 3, attack: 2, health: 2 }),
-    ]);
-    const xpGiver = board.get(0) as PetInstance;
-
-    fireTrigger(Trigger.pet_buy, {
-      source: xpGiver,
-      level: xpGiver.getLevel(),
-      team: board,
-    });
-
-    expect(board.get(1)?.getData()).toMatchObject({
-      attack: 3,
-      health: 3,
-      xp: 5,
-      level: 3,
-    });
-  });
-});
 
 describe("Shop capacity", () => {
   const petsNamed = (names: string[]) =>
@@ -63,8 +26,8 @@ describe("Shop capacity", () => {
     const board = new Board([pet({ type: "Pigeon", level: 3 })]);
     const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
-      shopPets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
-      shopFoods: [{ type: "Garlic", frozen: false }],
+      pets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
+      foods: [{ type: "Garlic", frozen: false }],
     };
 
     fireTrigger(Trigger.sell, {
@@ -74,7 +37,7 @@ describe("Shop capacity", () => {
       shop,
     });
 
-    expect(shop.shopPets.map((p) => p.type)).toEqual([
+    expect(shop.pets.map((p) => p.type)).toEqual([
       "P1",
       "P2",
       "P3",
@@ -82,7 +45,7 @@ describe("Shop capacity", () => {
       "P5",
       "P6",
     ]);
-    expect(shop.shopFoods.map((f) => f.type)).toEqual([
+    expect(shop.foods.map((f) => f.type)).toEqual([
       "Garlic",
       "Bread Crumbs",
       "Bread Crumbs",
@@ -94,7 +57,7 @@ describe("Shop capacity", () => {
     const board = new Board([(pet({ type: "Pigeon" }))]);
     const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
-      shopPets: petsNamed([
+      pets: petsNamed([
         "P1",
         "P2",
         "P3",
@@ -106,7 +69,7 @@ describe("Shop capacity", () => {
         "P9",
         "P10",
       ]),
-      shopFoods: [],
+      foods: [],
     };
     const ctx = {
       self: pigeon,
@@ -116,19 +79,19 @@ describe("Shop capacity", () => {
     }
 
     fireTrigger(Trigger.sell, ctx);
-    expect(shop.shopPets.map((p) => p.type)).not.toContain("P10");
-    expect(shop.shopPets).toHaveLength(9);
-    expect(shop.shopFoods).toHaveLength(1);
+    expect(shop.pets.map((p) => p.type)).not.toContain("P10");
+    expect(shop.pets).toHaveLength(9);
+    expect(shop.foods).toHaveLength(1);
   });
 
   it("frozen pets are never deleted and win over new food", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
-      shopPets: Array(10)
+      pets: Array(10)
         .fill(null)
         .map(() => ({ type: "Sloth", frozen: true })),
-      shopFoods: [],
+      foods: [],
     };
 
     fireTrigger(Trigger.sell, {
@@ -138,22 +101,22 @@ describe("Shop capacity", () => {
       shop,
     });
 
-    expect(shop.shopPets).toHaveLength(10);
-    expect(shop.shopFoods).toHaveLength(0);
+    expect(shop.pets).toHaveLength(10);
+    expect(shop.foods).toHaveLength(0);
   });
 
   it("skips frozen pets and deletes the rightmost unfrozen one", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
-      shopPets: [
+      pets: [
         { type: "Ant", frozen: false },
         { type: "Duck", frozen: false },
         ...Array(8)
           .fill(null)
           .map(() => ({ type: "Sloth", frozen: true })),
       ],
-      shopFoods: [],
+      foods: [],
     };
 
     fireTrigger(Trigger.sell, {
@@ -162,19 +125,19 @@ describe("Shop capacity", () => {
       level: pigeon.getLevel(),
       shop,
     });
-    expect(shop.shopPets.map((p) => p.type)).not.toContain("Duck");
-    expect(shop.shopPets.map((p) => p.type)).toContain("Ant");
-    expect(shop.shopFoods).toHaveLength(1);
+    expect(shop.pets.map((p) => p.type)).not.toContain("Duck");
+    expect(shop.pets.map((p) => p.type)).toContain("Ant");
+    expect(shop.foods).toHaveLength(1);
   });
 
   it("frozen pets block stocking even when unfrozen foods exist", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const pigeon = board.get(0) as PetInstance;
     const shop: ShopState = {
-      shopPets: Array(8)
+      pets: Array(8)
         .fill(null)
         .map(() => ({ type: "Sloth", frozen: true })),
-      shopFoods: [
+      foods: [
         { type: "Apple", frozen: false },
         { type: "Honey", frozen: false },
       ],
@@ -187,42 +150,18 @@ describe("Shop capacity", () => {
       shop,
     });
     // falls back to the oldest food so the new one still fits
-    expect(shop.shopFoods.map((f) => f.type)).toEqual([
+    expect(shop.foods.map((f) => f.type)).toEqual([
       "Honey",
       "Bread Crumbs",
     ]);
-    expect(shop.shopPets).toHaveLength(8);
+    expect(shop.pets).toHaveLength(8);
   });
 });
 
 describe("Pending faints", () => {
-  // TODO - Remove PetRegistry from being passed EVERYWHERE
-  // It should be a single source of truth, instead of copy-pasted onto every
-  // single thing (which it currently is - every single PetInstance, Board, etc.
-  // has a copy)
   it.skip("fires a shop ability after its pet faints", () => {
     const fired: number[] = [];
-    const killer = staticPet("Killer", {
-      trigger: Trigger.end_turn,
-      fn: (ctx) => {
-        const friend = ctx.team?.get(1);
-        if (friend) friend.dealDamage(100);
-        return EMPTY_ABILITY_RESPONSE;
-      },
-    });
-
-    const listener = staticPet("Listener", {
-      trigger: Trigger.end_turn,
-      fn: ({ source }) => {
-        fired.push(source.getHealth());
-        return EMPTY_ABILITY_RESPONSE;
-      },
-    });
-
-    const board = new Board([
-      pet({ type:  "Killer", attack: 9}),
-      pet({ type:  "Listener" }),
-    ]);
+    const board = new Board([pet()]);
 
     fireEndOfTurn(
       board,
@@ -234,78 +173,6 @@ describe("Pending faints", () => {
   });
 });
 
-describe("Ability order", () => {
-  it("fires start of turn abilities from highest to lowest", () => {
-    const board = new Board([
-      pet({ type: "Worm" }),
-      pet({ type: "Squirrel", attack: 2 }),
-    ]);
-
-    const { shop } = fireStartOfTurn(board, makeShop());
-    expect(shop.shopFoods[0].discount).toBe(2);
-  })
-
-
-  it("fires end-turn abilities from highest attack to lowest", () => {
-    const board = new Board([
-      pet({ type:  "Low" }),
-      pet({ type:  "High", attack: 9 }),
-    ]);
-
-    fireEndOfTurn(board, makeShop(), "WIN");
-
-    expect(order).toEqual(["High", "Low"]);
-  });
-
-  it("fires friend-bought abilities from highest attack to lowest", () => {
-    const order: string[] = [];
-    const listener = (name: string) =>
-      staticPet(
-        name,
-        {
-          trigger: Trigger.friend_bought,
-          fn: ({ source }) => {
-            order.push(source.getType())
-            return EMPTY_ABILITY_RESPONSE;
-          },
-        },
-        6
-      );
-    const low = listener("Low Dragon");
-    const high = listener("High Dragon");
-    const registry = registryWith(low, high);
-    const board = new Board([
-      pet({ type:  "Low Dragon" }),
-      pet({ type:  "High Dragon", attack: 9 }),
-    ]);
-
-    fireShopFriendBought(PET_REGISTRY.Sloth, board, makeShop(), registry);
-
-    expect(order).toEqual([high.name, low.name]);
-  });
-
-  it("fires food-eaten abilities from highest attack to lowest", () => {
-    const order: string[] = [];
-    const listener = (name: string) =>
-      staticPet(name, {
-        trigger: Trigger.ate_food,
-        fn: ({ source }) => {
-          order.push(source.getType());
-          return EMPTY_ABILITY_RESPONSE;
-        },
-      });
-    const registry = registryWith(listener("Low"), listener("High"));
-    const board = new Board([
-      pet({ type:  "Low", attack: 1 }),
-      pet({ type:  "High", attack: 9 }),
-      pet(),
-    ]);
-
-    applyFoodEffect(Apple, board, 2, registry);
-
-    expect(order).toEqual(["High", "Low"]);
-  });
-});
 
 describe("fireShopFaint", () => {
   it("fires the target's faint ability, landing any summon in the same slot", () => {

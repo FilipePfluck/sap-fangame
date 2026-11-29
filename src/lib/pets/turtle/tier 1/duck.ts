@@ -13,7 +13,7 @@ export const Duck: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.shop == undefined) throw new Error("Shop undefined");
-      for (const shopPet of ctx.shop.shopPets)
+      for (const shopPet of ctx.shop.pets)
         shopPet.tempHealthBonus = (shopPet.tempHealthBonus ?? 0) + ctx.level;
 
       return {

@@ -19,7 +19,7 @@ export const Leopard: Readonly<StaticPet> = {
       const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);
       const output = targets.map((p) => p.clone());
       for (const target of targets)
-        target.takeDamage(damage, DamageType.ABILITY);
+        target.takeDamage(damage, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: output,

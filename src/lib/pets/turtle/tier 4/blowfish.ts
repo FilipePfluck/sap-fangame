@@ -23,7 +23,7 @@ export const Blowfish: Readonly<StaticPet> = {
       const enemy = pickRandom(ctx.enemyTeam.getLiving());
       if (!enemy) return EMPTY_ABILITY_RESPONSE;
       const enemyLog = enemy.clone();
-      enemy.takeDamage(3 * ctx.level, DamageType.ABILITY);
+      enemy.takeDamage(3 * ctx.level, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: [enemyLog],

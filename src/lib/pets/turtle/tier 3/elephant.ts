@@ -28,7 +28,7 @@ export const Elephant: Readonly<StaticPet> = {
         const target = ctx.team.behind(ctx.self.index);
         if (!target) return response;
         response.target.push(target.clone());
-        target.takeDamage(1, DamageType.ABILITY);
+        target.takeDamage(1, ctx.self.pet, DamageType.ABILITY);
       }
 
       return response;

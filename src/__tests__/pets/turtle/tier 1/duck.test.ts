@@ -23,7 +23,7 @@ describe("Duck", () => {
 
       fireTrigger(Trigger.sell, ctx);
 
-      for (const shopPet of shop.shopPets) expect(shopPet.tempHealthBonus).toBe(level);
+      for (const shopPet of shop.pets) expect(shopPet.tempHealthBonus).toBe(level);
     }
   );
 
@@ -40,9 +40,9 @@ describe("Duck", () => {
     };
 
     fireTrigger(Trigger.sell, ctx);
-    expect(shop.shopPets[0].tempHealthBonus).toBe(1);
+    expect(shop.pets[0].tempHealthBonus).toBe(1);
 
     fireTrigger(Trigger.sell, ctx);
-    expect(shop.shopPets[0].tempHealthBonus).toBe(2);
+    expect(shop.pets[0].tempHealthBonus).toBe(2);
   });
 });

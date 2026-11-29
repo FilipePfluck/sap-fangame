@@ -13,12 +13,12 @@ export const Squirrel: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.shop == undefined) throw new Error("Expected shop to be defined");
-      for (const food of ctx.shop.shopFoods)
+      for (const food of ctx.shop.foods)
         food.discount = (food.discount ?? 0) + ctx.level;
 
       return {
         target: [],
-        change: `discounted ${ctx.shop.shopFoods.map((f) => f.type).join(", ")} by ${ctx.level}`,
+        change: `discounted ${ctx.shop.foods.map((f) => f.type).join(", ")} by ${ctx.level}`,
       };
     },
   }),

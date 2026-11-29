@@ -28,10 +28,10 @@ export const Badger: Readonly<StaticPet> = {
       if (allyBehind) targets.push(allyBehind);
       if (allyAhead) targets.push(allyAhead);
       else if (frontEnemy) targets.push(frontEnemy);
-      const damage = Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level);
+      const damage = Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level);
 
       const logTargets = targets.map(p => p.clone());
-      for (const target of targets) target.takeDamage(damage, DamageType.ABILITY);
+      for (const target of targets) target.takeDamage(damage, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: logTargets,

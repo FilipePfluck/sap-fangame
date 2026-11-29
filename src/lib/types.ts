@@ -57,8 +57,8 @@ export type BuyResponse = {
 export type ApiBoard = (PetData | null)[];
 
 export type ShopState = {
-  shopPets: ShopPet[];
-  shopFoods: ShopFood[];
+  pets: ShopPet[];
+  foods: ShopFood[];
 };
 
 export type BattleStep = {

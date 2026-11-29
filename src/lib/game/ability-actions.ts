@@ -19,7 +19,7 @@ export class ShopActions {
   // Empties the food shop, frozen items included, then stocks `foods`.
   replaceShopFood(foods: FoodType[]): void {
     if (!this.ctx.shop) throw new Error("Shop not defined");
-    this.ctx.shop.shopFoods = [];
+    this.ctx.shop.foods = [];
     for (const food of foods) this.stockShopFood(food);
   }
 }

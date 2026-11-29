@@ -22,7 +22,7 @@ export const Mosquito: Readonly<StaticPet> = {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);
       const targetLog = targets.map((p) => p.clone());
-      for (const target of targets) target.takeDamage(1, DamageType.ABILITY);
+      for (const target of targets) target.takeDamage(1, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: targetLog,

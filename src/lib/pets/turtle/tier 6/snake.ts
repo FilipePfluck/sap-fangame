@@ -32,7 +32,7 @@ export const Snake: Readonly<StaticPet> = {
 
       const enemy = pickRandom(ctx.enemyTeam.getLiving());
       const target = enemy.clone();
-      enemy.takeDamage(5 * ctx.level, DamageType.ABILITY);
+      enemy.takeDamage(5 * ctx.level, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: [target],

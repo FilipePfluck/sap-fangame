@@ -21,7 +21,7 @@ export const Hedgehog: Readonly<StaticPet> = {
 
       const targets = [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]
       const logTargets = targets.map(p => p.clone());
-      for (const target of targets) target.takeDamage(2 * ctx.level, DamageType.ABILITY);
+      for (const target of targets) target.takeDamage(2 * ctx.level, ctx.self.pet, DamageType.ABILITY);
 
       return {
         target: logTargets,

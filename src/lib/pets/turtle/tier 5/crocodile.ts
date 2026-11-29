@@ -20,7 +20,7 @@ export const Crocodile: Readonly<StaticPet> = {
         const target = ctx.enemyTeam.back()[0];
         if (!target) break;
         targets.push(target.clone());
-        target.takeDamage(8, DamageType.ABILITY);
+        target.takeDamage(8, ctx.self.pet, DamageType.ABILITY);
       }
 
       return {

@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { PetInstance } from "@/lib/pets/pet";
-import { makeShop, petInstance } from "@/__tests__/helpers";
-import { Ability, AbilityContext, Trigger } from "@/lib/types";
+import { makeShop, pet, petInstance } from "@/__tests__/helpers";
+import { Ability, AbilityContext, PetData, Team, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
+import { removeHealth, removePercentageHealth } from "@/lib/utils/combat";
 
 describe("from Merge", () => {
   describe("mergePets", () => {
@@ -190,9 +193,8 @@ describe("Ability activation", () => {
 
     const ctx: AbilityContext = {
       level: pet.getLevel(),
-      self: pet,
-      selfIndex: 0,
-      source: boughtPet,
+      self: new LocatedPet(pet, Team.PLAYER, 0),
+      source: new LocatedPet(boughtPet, Team.PLAYER, 1),
       bought: { pet: boughtPet.getStatic() },
       team: board,
     };
@@ -228,5 +230,77 @@ describe("Ability activation", () => {
     });
 
     expect(pet.logAndVerifyAbilityLimit(Trigger.pet_buy, 4)).toBe(false);
+  });
+});
+
+describe("Health removal", () => {
+  let pet: PetInstance;
+
+  beforeEach(() => pet = petInstance({ health: 10 }));
+
+  describe("removeHealth()", () => {
+    it("removes a flat amount", () => {
+      pet.removeHealth(5);
+
+      expect(pet.getHealth()).toBe(5);
+    });
+
+    it("leaves the pet with at least 1 HP", () => {
+      pet.removeHealth(15);
+
+      expect(pet.getHealth()).toBe(1);
+    })
+
+    it("returns the value actually removed", () => {
+      const removed = pet.removeHealth(15);
+
+      expect(removed).toBe(9);
+    });
+
+    it.todo("Removes temporary health before real health", () => {});
+
+    it("ignores defensive perks", () => {
+      pet.setPerk(MelonPerk);
+      pet.removeHealth(5);
+
+      expect(pet.getHealth()).toBe(5);
+      expect(pet.getPerk()).toMatchObject(MelonPerk);
+    });
+  });
+
+  describe("removePercentageHealth()", () => {
+    it("removes a percentage of health", () => {
+      pet.removePercentageHealth(0.5);
+
+      expect(pet.getHealth()).toBe(5);
+    });
+
+    it("rounds up on health removed", () => {
+      pet.removePercentageHealth(0.75);
+
+      expect(pet.getHealth()).toBe(2);
+    });
+
+    it("leaves the pet with at least 1 HP", () => {
+      pet.removePercentageHealth(1);
+
+      expect(pet.getHealth()).toBe(1);
+    });
+
+    it("returns the value actually removed", () => {
+      const removed = pet.removePercentageHealth(1);
+
+      expect(removed).toBe(9);
+    });
+
+    it.todo("Removes temporary health before real health", () => {});
+
+    it("ignores defensive perks", () => {
+      pet.setPerk(MelonPerk);
+      pet.removePercentageHealth(0.5);
+
+      expect(pet.getHealth()).toBe(5);
+      expect(pet.getPerk()).toMatchObject(MelonPerk);
+    });
   });
 });

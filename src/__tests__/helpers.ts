@@ -9,7 +9,7 @@ import {
 } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 
-export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
+export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
 
 export function pet(data: Partial<PetData> & { level?: number } = {}): PetData {
   const level = data.level ?? 1;
@@ -61,7 +61,7 @@ export function makeShop(
   foodTypes: string[] = []
 ): ShopState {
   return {
-    shopPets: petType.map((t) => ({ type: t, frozen: false })),
-    shopFoods: foodTypes.map((t) => ({ type: t, frozen: false })),
+    pets: petType.map((t) => ({ type: t, frozen: false })),
+    foods: foodTypes.map((t) => ({ type: t, frozen: false })),
   };
 }

@@ -24,78 +24,78 @@ describe("getRewardTier", () => {
 describe("addLevelUpReward", () => {
   it("adds two distinct next-tier pets sharing a chainId, unfrozen", () => {
     const shop = addLevelUpReward(EMPTY_SHOP, 4, SHOP_PET_POOL, "c1");
-    expect(shop.shopPets).toHaveLength(2);
-    expect(shop.shopPets.every((p) => p.chainId === "c1" && !p.frozen)).toBe(true);
-    expect(shop.shopPets[0].type).not.toBe(shop.shopPets[1].type);
-    for (const p of shop.shopPets) {
+    expect(shop.pets).toHaveLength(2);
+    expect(shop.pets.every((p) => p.chainId === "c1" && !p.frozen)).toBe(true);
+    expect(shop.pets[0].type).not.toBe(shop.pets[1].type);
+    for (const p of shop.pets) {
       expect(SHOP_PET_POOL.find((d) => d.name === p.type)?.tier).toBe(4);
     }
   });
 
   it("appends after existing shop pets without changing them", () => {
-    const start: ShopState = { shopPets: [{ type: "Sloth", frozen: true }], shopFoods: [] };
+    const start: ShopState = { pets: [{ type: "Sloth", frozen: true }], foods: [] };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL);
-    expect(shop.shopPets).toHaveLength(3);
-    expect(shop.shopPets[0]).toEqual({ type: "Sloth", frozen: true });
+    expect(shop.pets).toHaveLength(3);
+    expect(shop.pets[0]).toEqual({ type: "Sloth", frozen: true });
   });
 
   it("deletes unfrozen items to fit the whole reward in a full shop", () => {
     const start: ShopState = {
-      shopPets: Array(MAX_SHOP_SLOTS).fill(null).map((_, i) => ({ type: `Old${i}`, frozen: false })),
-      shopFoods: [],
+      pets: Array(MAX_SHOP_SLOTS).fill(null).map((_, i) => ({ type: `Old${i}`, frozen: false })),
+      foods: [],
     };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL, "c1");
-    expect(shop.shopPets).toHaveLength(MAX_SHOP_SLOTS);
-    expect(shop.shopPets.filter((p) => p.chainId === "c1")).toHaveLength(2);
+    expect(shop.pets).toHaveLength(MAX_SHOP_SLOTS);
+    expect(shop.pets.filter((p) => p.chainId === "c1")).toHaveLength(2);
     // with no foods to delete, the rightmost two pets were evicted
-    expect(shop.shopPets.map((p) => p.type)).not.toContain("Old9");
-    expect(shop.shopPets.map((p) => p.type)).not.toContain("Old8");
-    expect(shop.shopPets.map((p) => p.type)).toContain("Old0");
-    expect(shop.shopPets.map((p) => p.type)).toContain("Old7");
+    expect(shop.pets.map((p) => p.type)).not.toContain("Old9");
+    expect(shop.pets.map((p) => p.type)).not.toContain("Old8");
+    expect(shop.pets.map((p) => p.type)).toContain("Old0");
+    expect(shop.pets.map((p) => p.type)).toContain("Old7");
   });
 
   it("frozen items win: only as many reward pets as fit are stocked, unchained", () => {
     const start: ShopState = {
-      shopPets: Array(MAX_SHOP_SLOTS - 1).fill(null).map(() => ({ type: "Sloth", frozen: true })),
-      shopFoods: [],
+      pets: Array(MAX_SHOP_SLOTS - 1).fill(null).map(() => ({ type: "Sloth", frozen: true })),
+      foods: [],
     };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL);
-    expect(shop.shopPets).toHaveLength(MAX_SHOP_SLOTS);
-    expect(shop.shopPets[MAX_SHOP_SLOTS - 1].chainId).toBeUndefined();
+    expect(shop.pets).toHaveLength(MAX_SHOP_SLOTS);
+    expect(shop.pets[MAX_SHOP_SLOTS - 1].chainId).toBeUndefined();
   });
 
   it("adds nothing when every slot is frozen", () => {
     const start: ShopState = {
-      shopPets: Array(MAX_SHOP_SLOTS).fill(null).map(() => ({ type: "Sloth", frozen: true })),
-      shopFoods: [],
+      pets: Array(MAX_SHOP_SLOTS).fill(null).map(() => ({ type: "Sloth", frozen: true })),
+      foods: [],
     };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL);
-    expect(shop.shopPets.every((p) => p.type === "Sloth")).toBe(true);
-    expect(shop.shopPets).toHaveLength(MAX_SHOP_SLOTS);
+    expect(shop.pets.every((p) => p.type === "Sloth")).toBe(true);
+    expect(shop.pets).toHaveLength(MAX_SHOP_SLOTS);
   });
 
   it("stocking pets deletes foods from the leftmost food before any pets", () => {
     const start: ShopState = {
-      shopPets: Array(7).fill(null).map((_, i) => ({ type: `Old${i}`, frozen: false })),
-      shopFoods: [
+      pets: Array(7).fill(null).map((_, i) => ({ type: `Old${i}`, frozen: false })),
+      foods: [
         { type: "Apple", frozen: false },
         { type: "Honey", frozen: false },
         { type: "Garlic", frozen: false },
       ],
     };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL, "c1");
-    expect(shop.shopFoods.map((f) => f.type)).toEqual(["Garlic"]);
-    expect(shop.shopPets.filter((p) => p.type.startsWith("Old"))).toHaveLength(7);
+    expect(shop.foods.map((f) => f.type)).toEqual(["Garlic"]);
+    expect(shop.pets.filter((p) => p.type.startsWith("Old"))).toHaveLength(7);
   });
 
   it("evicts foods too once no unfrozen pets remain", () => {
     const start: ShopState = {
-      shopPets: Array(8).fill(null).map(() => ({ type: "Sloth", frozen: true })),
-      shopFoods: [{ type: "Apple", frozen: false }, { type: "Honey", frozen: false }],
+      pets: Array(8).fill(null).map(() => ({ type: "Sloth", frozen: true })),
+      foods: [{ type: "Apple", frozen: false }, { type: "Honey", frozen: false }],
     };
     const shop = addLevelUpReward(start, 4, SHOP_PET_POOL, "c1");
-    expect(shop.shopFoods).toHaveLength(0);
-    expect(shop.shopPets.filter((p) => p.chainId === "c1")).toHaveLength(2);
+    expect(shop.foods).toHaveLength(0);
+    expect(shop.pets.filter((p) => p.chainId === "c1")).toHaveLength(2);
   });
 });
 
@@ -133,7 +133,7 @@ describe("resolveLevelUp", () => {
     };
 
     resolveLevelUp(ctx, OPTIONS);
-    expect(ctx.shop?.shopPets).toHaveLength(2);
+    expect(ctx.shop?.pets).toHaveLength(2);
   });
 
   it("stocks nothing when earnsReward is false", () => {
@@ -150,7 +150,7 @@ describe("resolveLevelUp", () => {
     };
 
     resolveLevelUp(ctx, { ...OPTIONS, earnsReward: false });
-    expect(ctx.shop?.shopPets).toEqual([]);
+    expect(ctx.shop?.pets).toEqual([]);
   });
 });
 
@@ -159,13 +159,13 @@ describe("resolveExperienceLevelUps", () => {
     const before = new Board([pet({ type: "Ant", xp: 1 })]);
     const after = applyFoodEffect(Chocolate, before, 0, PET_REGISTRY);
     const { shop } = resolveExperienceLevelUps(before.getData(), after.getData(), EMPTY_SHOP, OPTIONS);
-    expect(shop.shopPets.length).toBeGreaterThan(0);
+    expect(shop.pets.length).toBeGreaterThan(0);
   });
 
   it("stocks nothing without a level-up", () => {
     const before = new Board([pet({ type: "Ant" })]);
     const after = applyFoodEffect(Chocolate, before, 0, PET_REGISTRY);
     const { shop } = resolveExperienceLevelUps(before.getData(), after.getData(), EMPTY_SHOP, OPTIONS);
-    expect(shop.shopPets).toEqual([]);
+    expect(shop.pets).toEqual([]);
   });
 });

@@ -22,8 +22,8 @@ describe("Pigeon", () => {
 
       fireTrigger(Trigger.sell, ctx);
 
-      expect(shop.shopFoods).toHaveLength(level);
-      for (const food of shop.shopFoods) {
+      expect(shop.foods).toHaveLength(level);
+      for (const food of shop.foods) {
         expect(food.type).toBe("Bread Crumbs");
         expect(food.frozen).toBe(false);
       }

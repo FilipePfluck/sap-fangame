@@ -47,7 +47,7 @@ export async function POST(
   }
   const shopNow = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
 
-  const shopFood = shopNow.shopFoods[shopPosition];
+  const shopFood = shopNow.foods[shopPosition];
   if (!shopFood) {
     return Response.json({ error: "Invalid shop position" }, { status: 400 });
   }
@@ -75,13 +75,13 @@ export async function POST(
     shopFood.multiplier
   );
 
-  const newShopFoods = [...shopNow.shopFoods];
+  const newShopFoods = [...shopNow.foods];
   newShopFoods.splice(shopPosition, 1);
 
   const { board: newBoard, shop: newShop, goldDelta } = resolveExperienceLevelUps(
     state.board,
     fedBoard,
-    { shopPets: shopNow.shopPets, shopFoods: newShopFoods },
+    { pets: shopNow.pets, foods: newShopFoods },
     {
       rewardTier: getRewardTier(state.turn.turnNumber),
       rewardPool: SHOP_PET_POOL,

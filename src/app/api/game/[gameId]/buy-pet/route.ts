@@ -63,7 +63,7 @@ export async function POST(
     frozenFoodPositions
   );
 
-  const shopPet = shopNow.shopPets[shopPosition];
+  const shopPet = shopNow.pets[shopPosition];
   if (!shopPet) {
     return Response.json({ error: "Invalid shop position" }, { status: 400 });
   }
@@ -87,13 +87,13 @@ export async function POST(
     return Response.json({ error: response.error }, { status: 400 });
 
   // Buying one half of a chained level-up reward removes the other half.
-  const newShopPets = shopNow.shopPets.filter(
+  const newShopPets = shopNow.pets.filter(
     (p, i) =>
       i !== shopPosition && !(shopPet.chainId && p.chainId === shopPet.chainId)
   );
   let currentShop: ShopState = {
-    shopPets: newShopPets,
-    shopFoods: shopNow.shopFoods,
+    pets: newShopPets,
+    foods: shopNow.foods,
   };
 
   let extraGold = 0;

@@ -22,7 +22,7 @@ export const Dolphin: Readonly<StaticPet> = {
           p.getHealth() < lowest.getHealth() ? p : lowest
         );
         targets.push(target.clone());
-        target.takeDamage(4, DamageType.ABILITY);
+        target.takeDamage(4, ctx.self.pet, DamageType.ABILITY);
       }
 
       return {
