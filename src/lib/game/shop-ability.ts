@@ -207,7 +207,6 @@ export function fireAllTriggers(
   }
 }
 
-// TODO - Need to use LocatedPet relationship?
 export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
   if (ctx.team == undefined) throw new Error("Expected team to be defined");
   const locatedPets = ctx.team.getAbilityFor(trigger);
@@ -218,11 +217,18 @@ export function fireTrigger(trigger: Trigger, ctx: Partial<AbilityContext>) {
     ctx.self = job;
     ctx.level = job.pet.getLevel();
 
-    // if (job.isActivatedBy(trigger, ctx.source))
-
-    job.pet
-      .getAbilities()
-      .get(trigger)
-      ?.fn(ctx as AbilityContext);
+    // TODO - Weigh if adding in extra typing is worth the validation in all pets for this to not be angry
+    if (!abilityDoesNotFireForSource(ctx))
+      job.pet
+        .getAbilities()
+        .get(trigger)
+        ?.fn(ctx as AbilityContext);
   }
+}
+
+function abilityDoesNotFireForSource(ctx: AbilityContext) {
+  if (ctx.self == undefined || ctx.source == undefined) return false;
+  const doesNotActivateFor = ctx.self.pet.getStatic().doesNotActivate;
+  if (doesNotActivateFor == undefined) return false;
+  return doesNotActivateFor.includes(ctx.source.pet.getType());
 }

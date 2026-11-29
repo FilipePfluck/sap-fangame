@@ -113,6 +113,7 @@ export class PetInstance {
     // This ID system may introduce a race condition?
     if (this.id == nextId) nextId = (nextId + 1) % 9999;
     this.clampStats();
+    if (this.getHealth() <= 0) this.setEvent(Trigger.faint, 1);
   }
 
   clone = () => {

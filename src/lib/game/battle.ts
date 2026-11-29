@@ -203,6 +203,8 @@ export class Battle {
     if (source.pet == null) return;
     if (activated.pet == null) return;
     if (!activated.pet.hasAbility(trigger)) return;
+    const doesNotActivateFor = activated.pet.getStatic().doesNotActivate;
+    if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType())) return;
 
     const ctx = this.getContext(source, activated);
     if (override) ctx.level = override;

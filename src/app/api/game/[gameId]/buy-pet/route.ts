@@ -5,15 +5,13 @@ import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import {
-  fireShopFriendBought,
-  fireShopFriendSummoned,
   fireTrigger,
   resolveLevelUp,
 } from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
-import { AbilityContext, ApiBoard, ShopState, Trigger } from "@/lib/types";
+import { AbilityContext, ShopState, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
 
