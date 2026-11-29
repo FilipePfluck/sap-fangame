@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { Board } from "@/lib/game/board";

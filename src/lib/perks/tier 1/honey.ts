@@ -16,6 +16,6 @@ export function honeyEffect(ctx: AbilityContext) {
   ctx.team.pushSummonQueue({
     index: 0,
     summoned: new PetInstance({ type: "Bee", attack: 1, health: 1 }),
-    source: ctx.self,
+    source: ctx.self.pet,
   });
 }

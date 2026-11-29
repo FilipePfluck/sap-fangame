@@ -10,5 +10,5 @@ export const CakePerk: BasePerkType | TriggerPerk = {
 };
 
 export function cakeEffect(ctx: AbilityContext) {
-  ctx.self.incrementSellValue(1)
+  ctx.self.pet.incrementSellValue(1)
 }

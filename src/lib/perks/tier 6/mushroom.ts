@@ -15,12 +15,12 @@ export function mushroomEffect(ctx: AbilityContext) {
 
   ctx.team.pushSummonQueue({
     summoned: new PetInstance({
-      type: ctx.self.getType(),
+      type: ctx.self.pet.getType(),
       attack: 1,
       health: 1,
-      xp: ctx.self.getXp(),
+      xp: ctx.self.pet.getXp(),
     }),
-    source: ctx.self,
-    index: ctx.selfIndex,
+    source: ctx.self.pet,
+    index: ctx.self.index,
   })
 }

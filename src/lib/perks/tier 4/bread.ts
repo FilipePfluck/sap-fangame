@@ -11,5 +11,5 @@ export const BreadPerk: TriggerPerk = {
 
 export function breadEffect(ctx: AbilityContext) {
   const BREAD_STRENGTH = 7;
-  ctx.source.addTempStats([0, BREAD_STRENGTH]);
+  ctx.self.pet.addTempStats([0, BREAD_STRENGTH]);
 }
