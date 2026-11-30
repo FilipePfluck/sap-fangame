@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 
 describe("Ox", () => {
-  it.skip.each([
+  it.each([
     { level: 1, friendAhead: pet() },
     { level: 2, friendAhead: pet({ perk: HoneyPerk }) },
   ])(
@@ -18,8 +17,7 @@ describe("Ox", () => {
           friendAhead,
           pet({ type: "Ox", level }),
         ],
-        [pet()],
-        PET_REGISTRY
+        [pet()]
       );
 
       const lastStep = steps.length - 1;
@@ -32,7 +30,6 @@ describe("Ox", () => {
     }
   );
 
-  // TODO - Broken because fainting pet is incorrectly recording index = 1 for some reason
   it("does not trigger when a friend further ahead faints", () => {
     const { steps } = simulateBattle(
       [pet(), pet(), pet({ type: "Ox" })],

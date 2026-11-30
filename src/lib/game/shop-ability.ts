@@ -5,12 +5,10 @@ import {
   ShopState,
   SourcelessAbilityContext,
   StaticPet,
-  Team,
   Trigger,
 } from "@/lib/types";
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
-import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
 import { isTriggerPerk } from "@/lib/perks/perk";

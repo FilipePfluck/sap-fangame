@@ -25,11 +25,10 @@ describe("Peacock", () => {
   it("triggers for ability damage", () => {
     const { steps } = simulateBattle(
       [pet({ type: "Mosquito"})],
-      [pet({ type: "Peacock", health: 2 })],
-      PET_REGISTRY
+      [pet({ type: "Peacock", health: 3 })],
     );
 
-    expect(steps[0].defenderTeam[0].attack).toBe(4);
+    expect(steps[1].defenderTeam[0].attack).toBe(7);
   });
 
   it("does not trigger when damage is fully blocked", () => {

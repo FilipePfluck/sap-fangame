@@ -1,4 +1,8 @@
-import { AbilityContext } from "@/lib/types";
+import {
+  AbilityContext,
+  AbilityResponse,
+  EMPTY_ABILITY_RESPONSE,
+} from "@/lib/types";
 import { mushroomEffect } from "@/lib/perks/tier 6/mushroom";
 import { honeyEffect } from "@/lib/perks/tier 1/honey";
 import { breadEffect } from "@/lib/perks/tier 4/bread";
@@ -8,28 +12,25 @@ import { TriggerPerk } from "@/lib/perks/perk";
 
 // Used for routing perk calls to their triggers.  Cannot be placed directly on the perk data itself, as it
 // functions present on the perk directly causes issues with serialization.
-export function triggerEffect(perk: TriggerPerk, ctx: AbilityContext) {
+export function triggerEffect(perk: TriggerPerk, ctx: AbilityContext): AbilityResponse {
   switch (perk.name) {
     case "Bread":
-      breadEffect(ctx);
-      break;
+      return breadEffect(ctx);
 
     case "Cake":
-      cakeEffect(ctx);
-      break;
+      return cakeEffect(ctx);
 
     case "Chili":
-      chiliEffect(ctx);
-      break;
+      return chiliEffect(ctx);
 
     case "Honey":
-      honeyEffect(ctx);
-      break;
+      return honeyEffect(ctx);
 
     case "Mushroom":
-      mushroomEffect(ctx);
-      break;
+      return mushroomEffect(ctx);
   }
+
+  return EMPTY_ABILITY_RESPONSE;
 }
 
 

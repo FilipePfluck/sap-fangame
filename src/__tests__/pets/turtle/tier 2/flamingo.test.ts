@@ -27,7 +27,6 @@ describe("Flamingo", () => {
     const { steps } = simulateBattle(
       [pet({ type: "Flamingo" }), pet({ health: 0 }), pet(), pet(), pet()],
       [pet(), pet()],
-      PET_REGISTRY
     );
 
     expect(steps[1].attackerTeam.length).toEqual(3);

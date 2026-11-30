@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { fireTrigger } from "@/lib/game/shop-ability";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
@@ -36,8 +36,6 @@ describe("Horse", () => {
     };
 
     fireTrigger(Trigger.summoned, ctx);
-
-    console.log(board.get(1)?.toString());
 
     expect(board.get(1)?.getAttack()).toBe(3);
     expect(board.get(1)?.getTempStats()).toEqual([2, 0]);

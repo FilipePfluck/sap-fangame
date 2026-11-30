@@ -31,7 +31,6 @@ describe("Ability order", () => {
     // Expected order:  middleDodo > backDodo > frontDodo
     // Order can be confirmed by Dodo attack scaling to give more or less based on activation order
 
-    console.log(new Board(steps[1].attackerTeam).toString());
     expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 13 });
     expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 13 });
     expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 20 });

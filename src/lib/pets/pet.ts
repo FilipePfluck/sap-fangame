@@ -6,7 +6,6 @@ import {
   type StaticPet,
   Trigger,
 } from "@/lib/types";
-import { getAbility, getTriggerCount } from "@/lib/pets/ability";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
@@ -16,10 +15,9 @@ import {
   DOES_NOT_DECAY,
   isDefensivePerk,
   isOffensivePerk,
-  isPerkUsed,
+  isPerkUsed, isTriggerPerk,
 } from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import { LocatedPet } from "@/lib/pets/locatedPet";
 
 let nextId = 0;
 
@@ -146,7 +144,7 @@ export class PetInstance {
     if (this.data.xp >= 2) return 2;
     return 1;
   };
-  setLevel = (level: number) => this.data.xp = getMinimumXpFor(level);
+  setLevel = (level: number) => (this.data.xp = getMinimumXpFor(level));
   getPerk = () => this.data.perk;
   setPerk = (perk: BasePerkType | null) => {
     if (perk == null) this.data.perk = null;
@@ -165,8 +163,11 @@ export class PetInstance {
     return desc;
   };
   getAbilities = () => this.getStatic().abilities;
-  hasAbility = (trigger: Trigger) => {
-    return this.getStatic().abilities?.has(trigger);
+  hasAbility = (trigger: Trigger) => this.getStatic().abilities?.has(trigger);
+  perkHasAbility = (trigger: Trigger) => {
+    const perk = this.getPerk();
+    if (perk && isTriggerPerk(perk)) return perk.trigger == trigger;
+    return false;
   };
 
   // Fetches the number of unresolved events (ex: Hurt) currently present on this PetInstance
@@ -241,7 +242,6 @@ export class PetInstance {
     const finalLevel = this.getLevel();
 
     if (finalLevel > initialLevel) {
-      console.log(finalLevel - initialLevel);
       this.incrementSellValue(finalLevel - initialLevel);
       this.logEvent(Trigger.level_up);
     }
@@ -383,7 +383,7 @@ export class PetInstance {
 
   storePet = (pet: PetInstance) => this.stored.push(pet);
   getStoredPets = () => this.stored;
-  clearStoredPets = () => this.stored = [];
+  clearStoredPets = () => (this.stored = []);
 
   toString(): string {
     return `${this.getType()} (${this.getAttack()}/${this.getHealth()}) [${this.getId()}]`;

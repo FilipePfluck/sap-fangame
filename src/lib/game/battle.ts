@@ -2,7 +2,7 @@ import {
   AbilityContext,
   AbilityResponse,
   ApiBoard,
-  BattleStep,
+  BattleStep, EMPTY_ABILITY_RESPONSE,
   PetData,
   StaticPet,
   Team,
@@ -84,7 +84,6 @@ export class Battle {
       playerFront.logEvent(Trigger.after_attack);
       enemyFront.logEvent(Trigger.after_attack);
 
-      this.fireAllStoredTriggers();
       this.resolveFaint();
 
       // Newly generated triggers include KO
@@ -124,17 +123,6 @@ export class Battle {
     this.opponentTeam.resolveSummonQueue();
 
     this.fireAllStoredTriggers();
-  }
-
-  private fireFor(trigger: Trigger, pets: LocatedPair[]) {
-    while (pets.length > 0) {
-      pets.sort((a, b) =>
-        sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
-      );
-      const pair = pets.pop();
-      if (pair == undefined) break;
-      this.fireAt(trigger, pair);
-    }
   }
 
   // Used for global events (ex: start_of_battle) that do not have a Pet as a source
@@ -178,20 +166,28 @@ export class Battle {
       ...this.opponentTeam.getEventsFor(trigger),
     ];
 
-    if (eventSource.length > 0)
+    if (eventSource.length > 0) {
       logFor(
         LOG_LEVEL.VERBOSE,
         `\t${Trigger[trigger]} event:\t${eventSource.map((p) => p.pet.toString()).join(",\t")}`
       );
-
-    this.fireFor(trigger, this.getLocatedPairs(trigger, eventSource));
+      this.fireFor(trigger, this.getLocatedPairs(trigger, eventSource));
+    }
     return eventSource.length == 0;
   }
 
-  private fireAt(trigger: Trigger, locatedPair: LocatedPair) {
-    this.firePetAbility(trigger, locatedPair);
-    this.firePerkAbility(trigger, locatedPair);
-    this.attemptTigerRetrigger(trigger, locatedPair);
+  private fireFor(trigger: Trigger, pets: LocatedPair[]) {
+    while (pets.length > 0) {
+      pets.sort((a, b) =>
+        sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
+      );
+      const pair = pets.pop();
+      if (pair == undefined) break;
+
+      this.firePetAbility(trigger, pair);
+      this.firePerkAbility(trigger, pair);
+      this.attemptTigerRetrigger(trigger, pair);
+    }
   }
 
   private firePetAbility(
@@ -211,14 +207,7 @@ export class Battle {
     const ability = activated.pet.getAbilities().get(trigger) as BattleAbility;
     const msg = ability.fn(ctx);
 
-    logFor(
-      LOG_LEVEL.VERBOSE,
-      [
-        "\t-- AbilityResponse",
-        `\t\tTargets: ${msg.target.map((p) => p.toString()).join(", ")}`,
-        `\t\tChange: ${msg.change}`,
-      ].join("\n")
-    );
+    if (msg.change != EMPTY_ABILITY_RESPONSE.change) this.logAbilityActivation(msg);
   }
 
   private attemptTigerRetrigger(trigger: Trigger, locatedPair: LocatedPair) {
@@ -241,7 +230,8 @@ export class Battle {
     if (!isTriggerPerk(perk)) return;
     if (perk.trigger !== trigger) return;
 
-    triggerEffect(perk, this.getContext(source, activated));
+    const msg = triggerEffect(perk, this.getContext(source, activated));
+    if (msg.change != EMPTY_ABILITY_RESPONSE.change) this.logAbilityActivation(msg);
   }
 
   private updateResult(): void {
@@ -290,6 +280,8 @@ export class Battle {
       for (const activated of potentiallyActivated) {
         if (activated.isActivatedBy(trigger, source))
           locatedPairs.push({ source, activated });
+        if (activated.pet.perkHasAbility(trigger))
+          locatedPairs.push({ source, activated });
       }
     }
     return locatedPairs;
@@ -303,13 +295,15 @@ export class Battle {
     return log.join("\n");
   }
 
-  private getLocatedPet(
-    pet: PetInstance,
-    team: Team,
-    index?: number
-  ): LocatedPet {
-    const board = team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
-    return new LocatedPet(pet, index ?? board.getIndexOf(pet.getId()), team);
+  private logAbilityActivation(msg: AbilityResponse) {
+    logFor(
+      LOG_LEVEL.VERBOSE,
+      [
+        "\t-- AbilityResponse",
+        `\t\tTargets: ${msg.target.map((p) => p.toString()).join(", ")}`,
+        `\t\tChange: ${msg.change}`,
+      ].join("\n")
+    );
   }
 }
 

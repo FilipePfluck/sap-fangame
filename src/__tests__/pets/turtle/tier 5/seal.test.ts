@@ -18,7 +18,6 @@ describe("Seal", () => {
     const board = new Board([pet({ type: "Seal" }), pet(), pet()]);
     applyFoodEffect(Apple, board, 1, PET_REGISTRY);
 
-    console.log(board.toString());
     expect(board.get(2)?.getAttack()).toBe(1);
   });
 });

@@ -23,10 +23,10 @@ export function chiliEffect(ctx: AbilityContext): AbilityResponse {
   if (!target) return EMPTY_ABILITY_RESPONSE;
 
   const logTarget = [target.clone()];
-  target.takeDamage(CHILI_DAMAGE, ctx.self.pet, DamageType.ABILITY);
+  const damage = target.takeDamage(CHILI_DAMAGE, ctx.self.pet, DamageType.ABILITY);
 
   return {
     target: logTarget,
-    change: `dealt ${CHILI_DAMAGE} damage`,
+    change: `dealt ${damage} damage`,
   }
 }

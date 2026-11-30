@@ -12,7 +12,6 @@ export const Pig: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      console.log("Activated");
       if (ctx.gold == undefined) ctx.gold = { delta: 0 };
       ctx.gold.delta += ctx.level;
 

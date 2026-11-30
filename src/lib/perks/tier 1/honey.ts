@@ -1,4 +1,4 @@
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 
@@ -10,12 +10,12 @@ export const HoneyPerk: TriggerPerk = {
   trigger: Trigger.faint,
 };
 
-export function honeyEffect(ctx: AbilityContext) {
-
-
+export function honeyEffect(ctx: AbilityContext): AbilityResponse {
   ctx.team.pushSummonQueue({
     index: 0,
     summoned: new PetInstance({ type: "Bee", attack: 1, health: 1 }),
     source: ctx.self.pet,
   });
+
+  return { change: "queued 1/1 Bee summon", target: [] };
 }

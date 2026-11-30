@@ -1,4 +1,4 @@
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 
@@ -10,9 +10,7 @@ export const MushroomPerk: TriggerPerk = {
   trigger: Trigger.faint,
 };
 
-export function mushroomEffect(ctx: AbilityContext) {
-
-
+export function mushroomEffect(ctx: AbilityContext): AbilityResponse {
   ctx.team.pushSummonQueue({
     summoned: new PetInstance({
       type: ctx.self.pet.getType(),
@@ -22,5 +20,7 @@ export function mushroomEffect(ctx: AbilityContext) {
     }),
     source: ctx.self.pet,
     index: ctx.self.index,
-  })
+  });
+
+  return { target: [], change: "queued 1/1 copy of this as a summon" };
 }

@@ -95,9 +95,18 @@ export class Board {
     this.pets.forEach((pet, index) => {
       if (pet === null) return;
       if (!pet.hasAbility(trigger)) return;
-      output.push(new LocatedPet(pet, this.team, index));
+      output.push(LocatedPet.fromIndex(this, index));
     });
 
+    return output;
+  }
+
+  getPerkAbilityFor(trigger: Trigger): LocatedPet[] {
+    const output: LocatedPet[] = [];
+    this.pets.forEach((pet, index) => {
+      if (pet === null) return;
+      if (pet.perkHasAbility(trigger)) output.push(LocatedPet.fromIndex(this, index));
+    })
     return output;
   }
 
@@ -107,14 +116,12 @@ export class Board {
     this.pets.forEach((pet, index) => {
       if (pet === null) return;
       if (pet.hasAbility(trigger)) {
-        output.push(new LocatedPet(pet, this.team, index));
+        output.push(LocatedPet.fromIndex(this, index));
         return;
       }
 
-      const perk = pet.getPerk();
-      if (!perk) return;
-      if (isTriggerPerk(perk) && perk.trigger == trigger)
-        output.push(new LocatedPet(pet, this.team, index));
+      if (pet.perkHasAbility(trigger))
+        output.push(LocatedPet.fromIndex(this, index));
     });
     return output;
   }
@@ -122,18 +129,20 @@ export class Board {
   getEventsFor(trigger: Trigger): LocatedPet[] {
     const output: LocatedPet[] = [];
 
-    // Special case, as these pets should be in the FaintQueue
-    if (trigger == Trigger.faint)
-      return this.faintQueue.filter((ref) => ref.pet.hasAbility(trigger));
-
     this.pets
       .filter((p) => p != null)
       .forEach((pet) => {
         while (pet.getLoggedEvents(trigger) > 0) {
           pet.resolveLoggedEventTrigger(trigger);
-          output.push(
-            new LocatedPet(pet, this.team, this.getIndexOf(pet.getId()))
-          );
+          output.push(LocatedPet.fromIndex(this, this.getIndexOf(pet.getId())));
+        }
+      });
+
+    this.faintQueue
+      .forEach((ref) => {
+        while (ref.pet.getLoggedEvents(trigger) > 0) {
+          ref.pet.resolveLoggedEventTrigger(trigger);
+          output.push(ref)
         }
       });
 
@@ -187,7 +196,7 @@ export class Board {
       if (pet == null) return null;
       if (pet.getLoggedEvents(Trigger.faint) == 0) return pet;
       this.faintQueue.push(
-        new LocatedPet(pet, this.team, this.getIndexOf(pet.getId()))
+        LocatedPet.fromIndex(this, this.getIndexOf(pet.getId()))
       );
       return null;
     });
