@@ -12,7 +12,7 @@ import { PetInstance } from "@/lib/pets/pet";
 import { triggerEffect } from "@/lib/perks";
 import { PET_REGISTRY } from "@/lib/pets";
 import { MAX_ROUNDS } from "@/lib/rules";
-import { isTriggerPerk } from "@/lib/perks/perk";
+import { isAbilityPerk } from "@/lib/perks/perk";
 import { Board } from "@/lib/game/board";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
@@ -227,7 +227,7 @@ export class Battle {
     if (activated.pet == null) return;
 
     const perk = activated.pet.getPerk();
-    if (!isTriggerPerk(perk)) return;
+    if (!isAbilityPerk(perk)) return;
     if (perk.trigger !== trigger) return;
 
     const msg = triggerEffect(perk, this.getContext(source, activated));

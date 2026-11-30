@@ -11,7 +11,7 @@ import { orderByAttack, sortAscending } from "@/lib/utils/random";
 import { compactApiBoard } from "@/lib/game/merge";
 import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
-import { isTriggerPerk } from "@/lib/perks/perk";
+import { isAbilityPerk } from "@/lib/perks/perk";
 import { Board } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
@@ -146,7 +146,7 @@ export function fireShopFaint(
 
   getAbility(def, Trigger.faint)?.fn(context(pet));
 
-  if (isTriggerPerk(pet.perk) && pet.perk.trigger === Trigger.faint) {
+  if (isAbilityPerk(pet.perk) && pet.perk.trigger === Trigger.faint) {
     const summonRequest = triggerEffect(pet.perk, { self: pet }).summonRequest;
     if (summonRequest) {
       summonRequests.push({ pet: summonRequest, afterIndex: selfIndex });
@@ -200,7 +200,7 @@ export function fireAllTriggers(
 
     const perk = pet.getPerk();
     if (perk == null) continue;
-    if (!isTriggerPerk(perk)) continue;
+    if (!isAbilityPerk(perk)) continue;
     if (perk.trigger !== trigger) continue;
 
     triggerEffect(perk, updatedCtx);

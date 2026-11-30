@@ -1,7 +1,7 @@
 import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
-import { BasePerkType, DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
+import { BasePerkType, DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 
-export const CakePerk: BasePerkType | TriggerPerk = {
+export const CakePerk: BasePerkType | AbilityPerk = {
   name: "Cake",
   description: "End turn: Increase sell value by 1 gold.",
   usesRemaining: DOES_NOT_DECAY,

@@ -2,7 +2,7 @@ import {
   BasePerkType,
   DefensivePerk,
   OffensivePerk,
-  TriggerPerk,
+  AbilityPerk,
 } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/game/board";
@@ -14,7 +14,7 @@ export type PetData = {
   health: number;
   maxAttack: number;
   maxHealth: number;
-  perk: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+  perk: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   xp: number;
   // TODO - Retrofit tests to remove "optional" tag
   sellValue: number;
@@ -174,7 +174,7 @@ export type StaticPet = {
   isToken: boolean;
   abilities: Map<Trigger, Ability>;
   innatePerk?:
-    BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+    BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   // Pet types this pet's abilities never activate on (e.g. Fly ignores a
   // fainting Zombie Fly).
   doesNotActivate?: string[];
@@ -197,7 +197,7 @@ export type FoodType = {
   sprite: string;
   tier: number;
   foodGroup?: "apple";
-  perk?: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+  perk?: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   isToken: boolean;
   cost?: number;
   effect?: {

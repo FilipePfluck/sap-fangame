@@ -1,7 +1,7 @@
 import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
-import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
+import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 
-export const BreadPerk: TriggerPerk = {
+export const BreadPerk: AbilityPerk = {
   name: "Bread",
   description: "End turn: Gain +7 health until next turn.",
   usesRemaining: DOES_NOT_DECAY,

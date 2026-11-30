@@ -1,8 +1,8 @@
 import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
-import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
+import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 
-export const MushroomPerk: TriggerPerk = {
+export const MushroomPerk: AbilityPerk = {
   name: "Mushroom",
   description: "Faint: Come back as a 1/1.",
   usesRemaining: DOES_NOT_DECAY,

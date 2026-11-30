@@ -22,7 +22,7 @@ export interface DefensivePerk extends BasePerkType {
 }
 
 
-export interface TriggerPerk extends BasePerkType {
+export interface AbilityPerk extends BasePerkType {
   trigger: Trigger;
 }
 
@@ -62,9 +62,9 @@ export function isDefensivePerk(
   }
 }
 
-export function isTriggerPerk(
+export function isAbilityPerk(
   object: BasePerkType | null
-): object is TriggerPerk {
+): object is AbilityPerk {
   if (object === null) return false;
   try {
     return "trigger" in object;

@@ -3,7 +3,7 @@ import { AbilityContext, ApiBoard, BuyResponse, PetData, ShopState, StaticPet, T
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
-import { isTriggerPerk } from "@/lib/perks/perk";
+import { isAbilityPerk } from "@/lib/perks/perk";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { fireTrigger } from "@/lib/game/shop-ability";

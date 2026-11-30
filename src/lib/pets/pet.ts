@@ -15,7 +15,8 @@ import {
   DOES_NOT_DECAY,
   isDefensivePerk,
   isOffensivePerk,
-  isPerkUsed, isTriggerPerk,
+  isPerkUsed,
+  isAbilityPerk,
 } from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 
@@ -166,7 +167,7 @@ export class PetInstance {
   hasAbility = (trigger: Trigger) => this.getStatic().abilities?.has(trigger);
   perkHasAbility = (trigger: Trigger) => {
     const perk = this.getPerk();
-    if (perk && isTriggerPerk(perk)) return perk.trigger == trigger;
+    if (perk && isAbilityPerk(perk)) return perk.trigger == trigger;
     return false;
   };
 

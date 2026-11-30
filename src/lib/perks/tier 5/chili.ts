@@ -5,11 +5,11 @@ import {
   EMPTY_ABILITY_RESPONSE,
   Trigger,
 } from "@/lib/types";
-import { DOES_NOT_DECAY, TriggerPerk } from "@/lib/perks/perk";
+import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 
 const CHILI_DAMAGE = 5;
 
-export const ChiliPerk: TriggerPerk = {
+export const ChiliPerk: AbilityPerk = {
   name: "Chili",
   description: `Attack second enemy for ${CHILI_DAMAGE} damage.`,
   usesRemaining: DOES_NOT_DECAY,
