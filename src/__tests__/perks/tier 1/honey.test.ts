@@ -12,6 +12,7 @@ describe("Honey", () => {
       attack: 1,
       health: 1,
     });
+    expect(steps[1].attackerTeam.length).toBe(1);
   });
 
   it("flings Honey's Bee when Cricket's Zombie Cricket fills the last slot", () => {

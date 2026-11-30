@@ -1,4 +1,10 @@
-import { AbilityRelation, PetData, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  PetData,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { ChiliPerk } from "@/lib/perks/tier 5/chili";
@@ -30,7 +36,7 @@ export const Deer: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `attempted to summon ${summonData.attack}/${summonData.health} Bus with Chili`,
+        change: `queued ${summonData.attack}/${summonData.health} Bus with Chili summon for ${Team[ctx.team.getTeam()]}`,
       };
     },
   }),

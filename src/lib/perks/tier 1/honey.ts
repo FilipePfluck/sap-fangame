@@ -1,4 +1,4 @@
-import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
+import { AbilityContext, AbilityResponse, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 
@@ -17,5 +17,5 @@ export function honeyEffect(ctx: AbilityContext): AbilityResponse {
     source: ctx.self.pet,
   });
 
-  return { change: "queued 1/1 Bee summon", target: [] };
+  return { change: `queued 1/1 Bee summon for ${Team[ctx.team.getTeam()]}`, target: [] };
 }

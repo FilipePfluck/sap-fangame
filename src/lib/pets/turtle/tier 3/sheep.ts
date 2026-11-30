@@ -3,6 +3,7 @@ import {
   AbilityResponse,
   PetData,
   StaticPet,
+  Team,
   Trigger,
 } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
@@ -36,7 +37,7 @@ export const Sheep: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `summoned two ${ctx.level * 2}/${ctx.level * 2} Rams`,
+        change: `queued two ${ctx.level * 2}/${ctx.level * 2} Rams summons for ${Team[ctx.team.getTeam()]}`,
       } as AbilityResponse;
     },
   }),

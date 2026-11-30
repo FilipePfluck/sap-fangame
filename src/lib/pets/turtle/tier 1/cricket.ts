@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 
@@ -25,7 +25,7 @@ export const Cricket: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `queued a ${ctx.level}/${ctx.level} Zombie Cricket summon`,
+        change: `queued a ${ctx.level}/${ctx.level} Zombie Cricket summon for ${Team[ctx.team.getTeam()]}`,
       };
     },
   }),

@@ -1,4 +1,10 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Whale: Readonly<StaticPet> = {
@@ -45,7 +51,7 @@ export const Whale: Readonly<StaticPet> = {
         }
         return {
           target,
-          change: "released",
+          change: `queued ${released.map((p) => p.toString()).join(",")} summons for ${Team[ctx.team.getTeam()]}`,
         };
       },
     }

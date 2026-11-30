@@ -1,4 +1,10 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  EMPTY_ABILITY_RESPONSE,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { ZombieFly } from "@/lib/pets/turtle/token/zombie-fly";
@@ -40,7 +46,7 @@ export const Fly: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `attempted to summon ${ctx.level * 4}/${ctx.level * 4} Zombie Fly`,
+        change: `queued ${ctx.level * 4}/${ctx.level * 4} Zombie Fly summon for ${Team[ctx.team.getTeam()]}`,
       };
     },
   }),

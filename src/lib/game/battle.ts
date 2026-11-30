@@ -8,7 +8,6 @@ import {
   Team,
   Trigger,
 } from "@/lib/types";
-import { PetInstance } from "@/lib/pets/pet";
 import { triggerEffect } from "@/lib/perks";
 import { PET_REGISTRY } from "@/lib/pets";
 import { MAX_ROUNDS } from "@/lib/rules";

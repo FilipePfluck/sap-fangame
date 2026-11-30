@@ -3,6 +3,7 @@ import {
   EMPTY_ABILITY_RESPONSE,
   PetData,
   StaticPet,
+  Team,
   Trigger,
 } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
@@ -42,7 +43,7 @@ export const Spider: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `attempted to summon a ${summonData.attack}/${summonData.health} ${summonData.type}`,
+        change: `queued a ${summonData.attack}/${summonData.health} ${summonData.type} summon for ${Team[ctx.team.getTeam()]}`,
       };
     },
   }),

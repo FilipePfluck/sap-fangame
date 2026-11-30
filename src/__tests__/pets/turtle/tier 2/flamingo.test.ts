@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
 import { simulateBattle } from "@/lib/game/battle";
 
 describe("Flamingo", () => {

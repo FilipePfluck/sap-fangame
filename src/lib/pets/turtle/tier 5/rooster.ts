@@ -2,6 +2,7 @@ import {
   AbilityRelation,
   EMPTY_ABILITY_RESPONSE,
   StaticPet,
+  Team,
   Trigger,
 } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
@@ -33,7 +34,7 @@ export const Rooster: Readonly<StaticPet> = {
 
       return {
         target: [],
-        change: `attempted to summon ${ctx.level} ${attack}/1 Chick(s)`,
+        change: `queued ${ctx.level} ${attack}/1 Chick summon(s) for ${Team[ctx.team.getTeam()]}`,
       };
     },
   }),
