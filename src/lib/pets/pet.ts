@@ -401,10 +401,10 @@ export class PetInstance {
     }
 
     const keepXp = options.experience ?? true;
-    if (!keepXp) this.setXp(0);
+    if (!keepXp) this.setXp(getMinimumXpFor(this.getLevel()));
 
     const keepLevel = options.level ?? true;
-    if (!keepLevel) this.setXp(getMinimumXpFor(this.getLevel()));
+    if (!keepLevel) this.setXp(0);
 
     const keepPerk = options.perk ?? true;
     if (!keepPerk) this.setPerk(into.innatePerk ?? null);

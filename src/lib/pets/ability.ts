@@ -40,6 +40,7 @@ export type ChangeRequest = {
     value: number[];
     temporary?: boolean;
   };
+  xp?: number;
   transform?: {
     into: StaticPet;
     options: TransformPreserve;
@@ -125,6 +126,7 @@ export class ProcessChange {
       this.processDamage(target);
       this.processReduce(target);
       this.processStats(target);
+      this.processXp(target);
       this.processPerk(target);
     }
     this.processSummons();
@@ -159,6 +161,11 @@ export class ProcessChange {
     if (this.change.stats.temporary)
       target.addTempStats(this.change.stats.value);
     else target.addStats(this.change.stats.value);
+  }
+
+  private processXp(target: PetInstance) {
+    if (this.change.xp == undefined) return;
+    target.addXp(this.change.xp);
   }
 
   private processSummons() {

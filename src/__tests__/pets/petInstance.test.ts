@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PetInstance } from "@/lib/pets/pet";
-import { makeShop, pet, petInstance } from "@/__tests__/helpers";
-import { AbilityContext, PetData, Team, Trigger } from "@/lib/types";
+import { makeShop, petInstance } from "@/__tests__/helpers";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
-import { removeHealth, removePercentageHealth } from "@/lib/utils/combat";
 import { Ability } from "@/lib/pets/ability";
 
 describe("from Merge", () => {
@@ -304,4 +303,28 @@ describe("Health removal", () => {
       expect(pet.getPerk()).toMatchObject(MelonPerk);
     });
   });
+});
+
+describe.todo("Transform", () => {
+  it("if TransformPreserve.XP is enabled, keeps XP", () => {});
+  it("if TransformPreserve.XP is disabled, resets to nearest level", () => {});
+
+  describe("if TransformPreserve.stats is enabled", () => {
+    it("keeps stats", () => {});
+    it("keeps temporary stats", () => {});
+  });
+
+  describe("if TransformPreserve.stats is disabled", () => {
+    it("resets to new StaticPet's stats", () => {});
+    it("removes temporary stats", () => {});
+  });
+
+  it("if TransformPreserve.perk is enabled, keeps perk", () => {})
+  describe("if TransformPreserve.perk is disabled", () => {
+    it("gains StaticPet's innate perk", () => {});
+    it("loses perk if StaticPet has no innate perk", () => {});
+  });
+
+  it("if Transform.Preserve.level is enabled, keeps experience", () => {});
+  it("if Transform.Preserve.level is disabled, resets to 0 experience", () => {});
 });

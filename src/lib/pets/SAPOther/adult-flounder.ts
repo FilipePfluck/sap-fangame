@@ -1,7 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-
-const FRIENDS_GIVEN_EXPERIENCE = 2;
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const AdultFlounder: Readonly<StaticPet> = {
   name: "Adult Flounder",
@@ -14,14 +12,9 @@ export const AdultFlounder: Readonly<StaticPet> = {
     trigger: Trigger.transformed,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const targets = ctx.team.getOther(ctx.self.pet).slice(-FRIENDS_GIVEN_EXPERIENCE);
-      const logTargets = targets.map(p => p.clone());
-      for (const friend of targets) friend.addXp(ctx.level);
-
-      return {
-        targets: logTargets,
-        change: `gave +${ctx.level} experience`,
-      }
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet).slice(-2), {
+        xp: ctx.level,
+      }).response;
     },
   }),
   description: (level: number) =>

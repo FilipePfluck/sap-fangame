@@ -4,16 +4,18 @@ import { Board } from "@/lib/game/board";
 import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { pet, staticPet } from "@/__tests__/helpers";
 import { PetInstance } from "@/lib/pets/pet";
-import { AbilityResponse } from "@/lib/pets/ability";
+import {
+  AbilityResponse,
+  GET_EMPTY_ABILITY_RESPONSE,
+} from "@/lib/pets/ability";
 
 function createContext(relation: AbilityRelation) {
   const relativePet = new PetInstance(
     {},
     {
       type: staticPet("test", {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         fn(_ctx: AbilityContext): AbilityResponse {
-          return EMPTY_ABILITY_RESPONSE;
+          return GET_EMPTY_ABILITY_RESPONSE(_ctx.self);
         },
         relation,
         trigger: Trigger.pet_buy,

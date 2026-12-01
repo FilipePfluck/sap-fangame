@@ -1,5 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const SHOP_EXPERIENCE = 1;
 const BATTLE_EXPERIENCE = 3;
@@ -19,15 +23,11 @@ export const Alpaca: Readonly<StaticPet> = {
         Trigger.summoned,
         ctx.level
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      const target = [ctx.source.pet.clone()];
-      ctx.source.pet.addXp(ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE);
-
-      return {
-        targets: target,
-        change: `gave +${ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE} experience`
-      }
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        xp: ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE,
+      }).response;
     },
   }),
   description: (level: number) =>

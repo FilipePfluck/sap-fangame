@@ -15,7 +15,6 @@ describe("Fly", () => {
         [pet()]
       );
 
-      console.log(steps[1].attackerTeam)
       expect(steps[1].attackerTeam[0]).toMatchObject({
         type: "Zombie Fly",
         attack: stats,

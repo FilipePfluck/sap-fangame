@@ -15,7 +15,7 @@ export const Flounder: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food);
+      const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
       if (current < REQUIRED)
         return {
           targets: [],
@@ -23,7 +23,7 @@ export const Flounder: Readonly<StaticPet> = {
           change: { progress: { current, required: REQUIRED } },
         };
 
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange(ctx, [ctx.self.pet], {
         transform: { into: AdultFlounder, options: { experience: false } },
       }).response;
     },
