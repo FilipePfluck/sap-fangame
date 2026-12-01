@@ -1,23 +1,10 @@
-import {
-  AbilityContext,
-  AbilityRelation,
-  DamageType,
-  FoodType,
-  StaticPet,
-  Team,
-  Trigger,
-} from "@/lib/types";
+import { AbilityContext, AbilityRelation, DamageType, FoodType, StaticPet, Team, Trigger, } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 import { SummonReference } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import {
-  AbilityPerk,
-  BasePerkType,
-  DefensivePerk,
-  OffensivePerk,
-} from "@/lib/perks/perk";
+import { AbilityPerk, BasePerkType, DefensivePerk, OffensivePerk, } from "@/lib/perks/perk";
 
 export type Ability = {
   trigger: Trigger;
@@ -31,10 +18,10 @@ export type Ability = {
 export type AbilityResponse = {
   source: LocatedPet;
   targets: PetInstance[];
-  change: PetChange;
+  change: ChangeRequest;
 };
 
-export type PetChange = {
+export type ChangeRequest = {
   damage?: {
     value: number;
     type?: DamageType;
@@ -52,6 +39,10 @@ export type PetChange = {
   stats?: {
     value: number[];
     temporary?: boolean;
+  };
+  transform?: {
+    into: StaticPet;
+    options: TransformPreserve;
   };
   shop?: {
     stocked?: {
@@ -84,7 +75,18 @@ export type PetChange = {
   };
 };
 
-export const NO_CHANGE_ABILITY = {} as PetChange;
+export type TransformPreserve = {
+  // Maintains original stats if true, uses new pet's stats if false
+  stats?: boolean;
+  // Maintains original perk if true, replaces it with new pet's perks if false
+  perk?: boolean;
+  // Maintains original level if true, reduces to level 1 if false
+  level?: boolean;
+  // Maintains original xp if true, reduces to nearest level if false
+  experience?: boolean;
+};
+
+export const NO_CHANGE_ABILITY = {} as ChangeRequest;
 
 export function GET_EMPTY_ABILITY_RESPONSE(
   source: LocatedPet
@@ -101,9 +103,9 @@ export class ProcessChange {
   response: AbilityResponse;
   private readonly ctx: AbilityContext;
   private readonly targets: PetInstance[];
-  private change: PetChange;
+  private change: ChangeRequest;
 
-  constructor(ctx: AbilityContext, targets: PetInstance[], change: PetChange) {
+  constructor(ctx: AbilityContext, targets: PetInstance[], change: ChangeRequest) {
     this.ctx = ctx;
     this.targets = targets;
     this.change = change;
@@ -119,6 +121,7 @@ export class ProcessChange {
 
   private process() {
     for (const target of this.targets) {
+      this.processTransform(target);
       this.processDamage(target);
       this.processReduce(target);
       this.processStats(target);
@@ -181,6 +184,11 @@ export class ProcessChange {
     if (replace) target.setPerk(this.change.perk.type);
     else if (target.getPerk() != this.change.perk.type)
       target.setPerk(this.change.perk.type);
+  }
+
+  private processTransform(target: PetInstance) {
+    if (this.change.transform == undefined) return;
+    target.transform(this.change.transform.into, this.change.transform.options);
   }
 
   private processShop() {

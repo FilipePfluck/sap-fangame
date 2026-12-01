@@ -13,26 +13,27 @@ import {
   BasePerkType,
   decayPerk,
   DOES_NOT_DECAY,
+  isAbilityPerk,
   isDefensivePerk,
   isOffensivePerk,
   isPerkUsed,
-  isAbilityPerk,
 } from "@/lib/perks/perk";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import { TransformPreserve } from "@/lib/pets/ability";
 
 let nextId = 0;
 
 type OptionalConstructor = {
-  type?: StaticPet,
-  id?: number,
-}
+  type?: StaticPet;
+  id?: number;
+};
 
 export class PetInstance {
   private readonly id: number = 0;
   private readonly data: PetData;
   // Identifies the number of events (ex: Hurt: 2) that are unresolved on this PetInstance
   private eventStacks: Map<Trigger, number> = new Map();
-  private readonly type: StaticPet;
+  private type: StaticPet;
   private stored: PetInstance[] = [];
 
   static fromType(type: StaticPet): PetInstance {
@@ -140,6 +141,7 @@ export class PetInstance {
   getTempStats = () => [this.data.tempAttack, this.data.tempHealth];
   getMaxStats = () => [this.data.maxAttack, this.data.maxHealth];
   getXp = () => this.data.xp;
+  setXp = (value: number) => (this.data.xp = value);
   getLevel = () => {
     if (this.data.xp >= 5) return 3;
     if (this.data.xp >= 2) return 2;
@@ -361,6 +363,7 @@ export class PetInstance {
     return count < activationLimit;
   }
 
+  // Increments ability counter and returns the current value
   logAbilityActivated(trigger: Trigger, activations = 1): number {
     const count = this.data.abilityActivationsThisTurn[trigger] ?? 0;
     this.data.abilityActivationsThisTurn[trigger] = count + activations;
@@ -385,6 +388,27 @@ export class PetInstance {
   storePet = (pet: PetInstance) => this.stored.push(pet);
   getStoredPets = () => this.stored;
   clearStoredPets = () => (this.stored = []);
+
+  transform(into: StaticPet, options: TransformPreserve) {
+    this.logEvent(Trigger.transformed);
+
+    this.type = into;
+
+    const keepStats = options.stats ?? true;
+    if (!keepStats) {
+      this.setStats([into.baseAttack, into.baseHealth]);
+      this.clearTemporaryStats();
+    }
+
+    const keepXp = options.experience ?? true;
+    if (!keepXp) this.setXp(0);
+
+    const keepLevel = options.level ?? true;
+    if (!keepLevel) this.setXp(getMinimumXpFor(this.getLevel()));
+
+    const keepPerk = options.perk ?? true;
+    if (!keepPerk) this.setPerk(into.innatePerk ?? null);
+  }
 
   toString(): string {
     return `${this.getType()} (${this.getAttack()}/${this.getHealth()}) [${this.getId()}]`;
@@ -422,53 +446,4 @@ export function createPet(def: StaticPet, tempHealthBonus = 0): PetData {
     sellValue: 1,
     abilityActivationsThisTurn: {} as Record<Trigger, number>,
   };
-}
-
-// What a transform keeps from the old pet; see transformPet.
-export enum TransformPreserve {
-  stats,
-  perk,
-  level,
-  experience,
-}
-
-const DEFAULT_TRANSFORM_PRESERVE: ReadonlyMap<TransformPreserve, boolean> =
-  new Map([
-    [TransformPreserve.stats, true],
-    [TransformPreserve.perk, true],
-    [TransformPreserve.level, true],
-    [TransformPreserve.experience, true],
-  ]);
-
-// Turns `pet` into `into` in place (same position), keeping whatever
-// `preserve` doesn't set to false, then fires the new form's "transformed"
-// ability. Dropping stats gives `into`'s base stats, dropping the perk gives
-// its innate perk, dropping the level resets to level 1 with no experience,
-// and dropping experience removes progress beyond the current level.
-export function transformPet(
-  pet: PetData,
-  into: StaticPet,
-  friends: PetData[],
-  preserve: ReadonlyMap<TransformPreserve, boolean> = new Map()
-): void {
-  const keeps = (part: TransformPreserve) =>
-    preserve.get(part) ?? DEFAULT_TRANSFORM_PRESERVE.get(part);
-
-  pet.type = into.name;
-  if (!keeps(TransformPreserve.stats)) {
-    pet.attack = into.baseAttack;
-    pet.health = into.baseHealth;
-    delete pet.tempAttack;
-    delete pet.tempHealth;
-  }
-  if (!keeps(TransformPreserve.perk)) pet.perk = into.innatePerk ?? null;
-  if (!keeps(TransformPreserve.level)) pet.level = 1;
-  if (!keeps(TransformPreserve.level) || !keeps(TransformPreserve.experience)) {
-    pet.xp = getMinimumXpFor(pet.level);
-  }
-  getAbility(into, Trigger.transformed)?.fn({
-    source: pet,
-    friends,
-    level: pet.level,
-  });
 }

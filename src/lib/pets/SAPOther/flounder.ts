@@ -1,9 +1,8 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { transformPet, TransformPreserve, } from "@/lib/pets/pet";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
 
-const FOODS_TO_TRANSFORM = 2;
+const REQUIRED = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
@@ -16,31 +15,17 @@ export const Flounder: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (!ctx.bought?.food?.fed.includes(ctx.self.pet))
-        return EMPTY_ABILITY_RESPONSE;
-
-      const notActivated = ctx.self.pet.logAndVerifyAbilityLimit(
-        Trigger.ate_food,
-        FOODS_TO_TRANSFORM
-      );
-
-      if (notActivated)
+      const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food);
+      if (current < REQUIRED)
         return {
           targets: [],
-          change: `${ctx.self.pet.getAbilityActivation(Trigger.ate_food) + 1}/ ${FOODS_TO_TRANSFORM}`,
+          source: ctx.self,
+          change: { progress: { current, required: REQUIRED } },
         };
 
-      transformPet(
-        ctx.self,
-        AdultFlounder,
-        ctx.friends,
-        new Map([[TransformPreserve.experience, false]])
-      );
-
-      return {
-        targets: [ctx.self],
-        change: 'transformed into Adult Flounder'
-      }
+      return new ProcessChange(ctx, [], {
+        transform: { into: AdultFlounder, options: { experience: false } },
+      }).response;
     },
   }),
   description: (level: number) =>
