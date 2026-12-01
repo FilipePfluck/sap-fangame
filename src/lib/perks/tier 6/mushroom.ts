@@ -1,7 +1,8 @@
 import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
-import { AbilityResponse } from "@/lib/pets/ability";
+import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { SummonPriority } from "@/lib/game/board";
 
 export const MushroomPerk: AbilityPerk = {
   name: "Mushroom",
@@ -12,19 +13,20 @@ export const MushroomPerk: AbilityPerk = {
 };
 
 export function mushroomEffect(ctx: AbilityContext): AbilityResponse {
-  ctx.team.pushSummonQueue({
-    summoned: new PetInstance({
-      type: ctx.self.pet.getType(),
-      attack: 1,
-      health: 1,
-      xp: ctx.self.pet.getXp(),
-    }),
-    source: ctx.self.pet,
-    index: ctx.self.index,
-  });
-
-  return {
-    targets: [],
-    change: `queued 1/1 copy of this as a summon for ${Team[ctx.team.getTeam()]}`,
-  };
+  return new ProcessChange(ctx, [], {
+    queuedSummon: {
+      reference: {
+        summoned: new PetInstance({
+          type: ctx.self.pet.getType(),
+          attack: 1,
+          health: 1,
+          xp: ctx.self.pet.getXp(),
+        }),
+        source: ctx.self.pet,
+        index: ctx.self.index,
+        priority: SummonPriority.PERK,
+      },
+      team: Team.PLAYER,
+    },
+  }).response;
 }

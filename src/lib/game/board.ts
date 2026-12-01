@@ -1,9 +1,16 @@
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE, } from "@/lib/rules";
-import { AbilityContext, ApiBoard, BuyResponse, PetData, ShopState, StaticPet, Team, Trigger, } from "@/lib/types";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE } from "@/lib/rules";
+import {
+  AbilityContext,
+  ApiBoard,
+  PetData,
+  ShopState,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
-import { isAbilityPerk } from "@/lib/perks/perk";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { fireTrigger } from "@/lib/game/shop-ability";
@@ -51,10 +58,18 @@ export async function getLastBoardState(
   };
 }
 
+export enum SummonPriority {
+  HIGH,
+  STANDARD,
+  PERK,
+  WAITS,
+}
+
 export type SummonReference = {
   summoned: PetInstance;
   index: number;
   source: PetInstance;
+  priority?: SummonPriority;
   skipsFriendSummoned?: boolean;
   waitsForSpace?: boolean;
 };
@@ -105,8 +120,9 @@ export class Board {
     const output: LocatedPet[] = [];
     this.pets.forEach((pet, index) => {
       if (pet === null) return;
-      if (pet.perkHasAbility(trigger)) output.push(LocatedPet.fromIndex(this, index));
-    })
+      if (pet.perkHasAbility(trigger))
+        output.push(LocatedPet.fromIndex(this, index));
+    });
     return output;
   }
 
@@ -138,13 +154,12 @@ export class Board {
         }
       });
 
-    this.faintQueue
-      .forEach((ref) => {
-        while (ref.pet.getLoggedEvents(trigger) > 0) {
-          ref.pet.resolveLoggedEventTrigger(trigger);
-          output.push(ref)
-        }
-      });
+    this.faintQueue.forEach((ref) => {
+      while (ref.pet.getLoggedEvents(trigger) > 0) {
+        ref.pet.resolveLoggedEventTrigger(trigger);
+        output.push(ref);
+      }
+    });
 
     return output;
   }
@@ -209,18 +224,33 @@ export class Board {
     for (const ref of this.summonQueue) {
       ref.skipsFriendSummoned = ref.skipsFriendSummoned ?? false;
       ref.waitsForSpace = ref.waitsForSpace ?? false;
+      ref.priority = ref.priority ?? SummonPriority.STANDARD;
+      if (ref.waitsForSpace) ref.priority = SummonPriority.WAITS;
     }
 
-    const defaultPriority = this.summonQueue.filter((r) => !r.waitsForSpace);
-    const lowPriority = this.summonQueue.filter((r) => r.waitsForSpace);
-
-    this.attemptSummonForAll(defaultPriority);
-    const refundFailure = this.attemptSummonForAll(lowPriority);
-
-    for (const ref of refundFailure)
-      ref.summoned.refundAbilityActivation(Trigger.faint);
-
+    const priorityOrder = [
+      SummonPriority.HIGH,
+      SummonPriority.STANDARD,
+      SummonPriority.PERK,
+      SummonPriority.WAITS,
+    ];
+    const flung: SummonReference[] = [];
+    for (const priority of priorityOrder) {
+      const queue = this.summonQueue.filter((r) => r.priority == priority);
+      const failures = this.attemptSummonForAll(queue);
+      for (const failure of failures) {
+        if (failure.waitsForSpace)
+          failure.source.refundAbilityActivation(Trigger.faint);
+        else flung.push(failure);
+      }
+    }
     this.summonQueue = [];
+
+    if (flung.length > 0)
+      logFor(
+        LOG_LEVEL.STANDARD,
+        `\tFlung ${flung.map((r) => r.summoned.toString()).join(", ")}`
+      );
 
     this.march();
   }
@@ -283,7 +313,6 @@ export class Board {
       this.pets[i] = newPet;
       newPet.logEvent(Trigger.summoned);
       return newPet;
-
     } else throw new Error("Board is full");
   }
 

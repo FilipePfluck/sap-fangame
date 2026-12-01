@@ -54,6 +54,7 @@ export type ChangeRequest = {
     temporary?: boolean;
   };
   xp?: number;
+  sellValue?: number;
   transform?: {
     into: StaticPet;
     options: TransformPreserve;
@@ -145,6 +146,7 @@ export class ProcessChange {
       this.processReduce(target);
       this.processStats(target);
       this.processXp(target);
+      this.processSellValue(target);
       this.processPerk(target);
     }
     this.processSummons();
@@ -184,6 +186,11 @@ export class ProcessChange {
   private processXp(target: PetInstance) {
     if (this.change.xp == undefined) return;
     target.addXp(this.change.xp);
+  }
+
+  private processSellValue(target: PetInstance) {
+    if (this.change.sellValue == undefined) return;
+    target.incrementSellValue(this.change.sellValue);
   }
 
   private processSummons() {
@@ -320,6 +327,9 @@ export class ProcessChange {
     }
 
     if (this.change.xp) output.push(`gained +${this.change.xp} XP`);
+
+    if (this.change.sellValue)
+      output.push(`gained +${this.change.sellValue}g sell value`);
 
     if (this.change.transform) {
       const transform = this.change.transform;

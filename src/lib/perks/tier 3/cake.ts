@@ -1,6 +1,6 @@
 import { AbilityContext, Trigger } from "@/lib/types";
 import { BasePerkType, DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
-import { AbilityResponse } from "@/lib/pets/ability";
+import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
 
 export const CakePerk: BasePerkType | AbilityPerk = {
   name: "Cake",
@@ -11,7 +11,5 @@ export const CakePerk: BasePerkType | AbilityPerk = {
 };
 
 export function cakeEffect(ctx: AbilityContext): AbilityResponse {
-  ctx.self.pet.incrementSellValue(1);
-
-  return { change: "gained +1 sell value", targets: [ctx.self.pet] };
+  return new ProcessChange(ctx, [], { sellValue: 1 }).response;
 }

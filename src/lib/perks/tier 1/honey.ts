@@ -1,7 +1,8 @@
 import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
-import { AbilityResponse } from "@/lib/pets/ability";
+import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { SummonPriority } from "@/lib/game/board";
 
 export const HoneyPerk: AbilityPerk = {
   name: "Honey",
@@ -12,11 +13,19 @@ export const HoneyPerk: AbilityPerk = {
 };
 
 export function honeyEffect(ctx: AbilityContext): AbilityResponse {
-  ctx.team.pushSummonQueue({
-    index: 0,
-    summoned: new PetInstance({ type: "Bee", attack: 1, health: 1 }),
-    source: ctx.self.pet,
-  });
-
-  return { change: `queued 1/1 Bee summon for ${Team[ctx.team.getTeam()]}`, targets: [] };
+  return new ProcessChange(ctx, [], {
+    queuedSummon: {
+      reference: {
+        summoned: new PetInstance({
+          type: "Bee",
+          attack: ctx.level,
+          health: ctx.level,
+        }),
+        index: ctx.self.index,
+        source: ctx.self.pet,
+        priority: SummonPriority.PERK,
+      },
+      team: Team.PLAYER,
+    },
+  }).response;
 }

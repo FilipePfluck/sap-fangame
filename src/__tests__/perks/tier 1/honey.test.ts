@@ -4,7 +4,7 @@ import { simulateBattle } from "@/lib/game/battle";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 
 describe("Honey", () => {
-  it("summons a 1/1 Bee when a Honey-perked pet faints", () => {
+  it("summons a 1/1 Bee when a Honey pet faints", () => {
     const { steps } = simulateBattle([pet({ perk: HoneyPerk })], [pet()]);
 
     expect(steps[1].attackerTeam[0]).toMatchObject({
@@ -14,6 +14,13 @@ describe("Honey", () => {
     });
     expect(steps[1].attackerTeam.length).toBe(1);
   });
+
+  it("does not summon for enemy", () => {
+    const { steps } = simulateBattle([pet({ perk: HoneyPerk })], [pet()]);
+
+    expect(steps[1].defenderTeam.some((p) => p.type == "Bee")).toBe(false);
+  });
+
 
   it("flings Honey's Bee when Cricket's Zombie Cricket fills the last slot", () => {
     const { steps } = simulateBattle(
