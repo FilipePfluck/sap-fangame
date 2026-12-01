@@ -19,11 +19,13 @@ describe("Ability order", () => {
   });
 
   it("fires in battle abilities from highest to lowest, not board position", () => {
-    const frontDodo = pet({ type: "Dodo", attack: 1, level: 2 });
-    const middleDodo = pet({ type: "Dodo", attack: 12, level: 2 });
-    const backDodo = pet({ type: "Dodo", attack: 8, level: 2 });
     const { steps } = simulateBattle(
-      [pet({ type: "Sloth", attack: 0 }), frontDodo, middleDodo, backDodo],
+      [
+        pet({ type: "Sloth", attack: 0 }),
+        pet({ type: "Dodo", attack: 2 }),
+        pet({ type: "Dodo", attack: 12 }),
+        pet({ type: "Dodo", attack: 8 }),
+      ],
       [pet({ type: "Sloth", attack: 0 })]
     );
 
@@ -31,19 +33,21 @@ describe("Ability order", () => {
     // Expected order:  middleDodo > backDodo > frontDodo
     // Order can be confirmed by Dodo attack scaling to give more or less based on activation order
 
-    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 13 });
-    expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 13 });
-    expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 20 });
+    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 4 });
+    expect(steps[1].attackerTeam[1]).toMatchObject({ attack: 8 });
+    expect(steps[1].attackerTeam[2]).toMatchObject({ attack: 16 });
     expect(steps[1].attackerTeam[3]).toMatchObject({ attack: 8 });
   });
 
   it("ability order dynamically updates based on attack", () => {
-    const frontDodo = pet({ type: "Dodo", attack: 8, level: 2 });
-    const middleDodo = pet({ type: "Dodo", attack: 4, level: 2 });
-    const backDodo = pet({ type: "Dodo", attack: 12, level: 2 });
-
+    const level = 2;
     const { steps } = simulateBattle(
-      [pet({ type: "Sloth", attack: 0 }), frontDodo, middleDodo, backDodo],
+      [
+        pet({ type: "Sloth", attack: 0 }),
+        pet({ type: "Dodo", attack: 8, level }),
+        pet({ type: "Dodo", attack: 4, level }),
+        pet({ type: "Dodo", attack: 12, level }),
+      ],
       [pet({ type: "Sloth", attack: 0 })]
     );
 

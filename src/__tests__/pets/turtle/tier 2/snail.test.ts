@@ -22,6 +22,7 @@ describe("Snail", () => {
       expect(result.get(1)?.getAttack()).toBe(expected);
       expect(result.get(2)?.getAttack()).toBe(expected);
       expect(result.get(3)?.getAttack()).toBe(expected);
+      expect(result.get(4)?.getAttack()).toBe(1);
     }
   );
 

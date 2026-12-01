@@ -1,10 +1,23 @@
-import { AbilityContext, AbilityRelation, DamageType, FoodType, StaticPet, Team, Trigger, } from "@/lib/types";
+import {
+  AbilityContext,
+  AbilityRelation,
+  DamageType,
+  FoodType,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 import { SummonReference } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import { AbilityPerk, BasePerkType, DefensivePerk, OffensivePerk, } from "@/lib/perks/perk";
+import {
+  AbilityPerk,
+  BasePerkType,
+  DefensivePerk,
+  OffensivePerk,
+} from "@/lib/perks/perk";
 
 export type Ability = {
   trigger: Trigger;
@@ -106,7 +119,11 @@ export class ProcessChange {
   private readonly targets: PetInstance[];
   private change: ChangeRequest;
 
-  constructor(ctx: AbilityContext, targets: PetInstance[], change: ChangeRequest) {
+  constructor(
+    ctx: AbilityContext,
+    targets: PetInstance[],
+    change: ChangeRequest
+  ) {
     this.ctx = ctx;
     this.targets = targets;
     this.change = change;
@@ -117,6 +134,7 @@ export class ProcessChange {
       change,
     };
 
+    logFor(LOG_LEVEL.STANDARD, this.toString());
     this.process();
   }
 
@@ -265,6 +283,118 @@ export class ProcessChange {
         );
       }
     }
+  }
+
+  toString() {
+    const output = ["\n\t>> Ability activated <<"];
+    output.push(`of:\t${this.ctx.self.pet.toString()}`);
+
+    if (this.ctx.source) output.push(`by:\t${this.ctx.source.pet.toString()}`);
+
+    if (this.targets.length > 0)
+      output.push(`to:\t${this.targets.map((p) => p.toString()).join(", ")}`);
+
+    if (this.change.damage)
+      output.push(`took ${this.change.damage.value} damage`);
+
+    if (this.change.reduce) {
+      const reduce = this.change.reduce;
+      const msg = [reduce.stat.toLowerCase()];
+      msg.push("reduced by");
+      if (reduce.type == "PERCENTAGE") msg.push(`${reduce.value * 100}%`)
+      else msg.push(`${reduce.value}`);
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.progress) {
+      const progress = this.change.progress;
+      output.push(`reached ${progress.current}/${progress.required}`);
+    }
+
+    if (this.change.stats) {
+      const stats = this.change.stats;
+      const msg = ["gained"];
+      if (stats.temporary) msg.push("temporary");
+      msg.push(`+${stats.value.join("/")}`);
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.xp) output.push(`gained +${this.change.xp} XP`);
+
+    if (this.change.transform) {
+      const transform = this.change.transform;
+      const msg = [`transformed into ${transform.into.name}`];
+
+      if (transform.options.stats === false)
+        msg.push(
+          `with ${transform.into.baseAttack}/${transform.into.baseHealth}`
+        );
+
+      if (transform.options.perk === false) {
+        const newPerk = transform.into.innatePerk;
+        if (newPerk == null) msg.push("with perk removed");
+        else msg.push(`with ${newPerk.name}`);
+      }
+
+      if (transform.options.level === false) msg.push("with no experience");
+
+      if (transform.options.experience === false)
+        msg.push("reduced to nearest level");
+
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.shop) {
+      const shop = this.change.shop;
+      if (shop.stocked) {
+        const msg = [shop.stocked.replaced ? "replaced" : "stocked"];
+        if (shop.stocked.quantity && shop.stocked.quantity > 1)
+          msg.push(shop.stocked.quantity.toString());
+        else
+          msg.push("a(n)");
+        if (shop.stocked.pet) msg.push(shop.stocked.pet.name);
+        if (shop.stocked.food) msg.push(shop.stocked.food.name);
+        if (shop.stocked.discount && shop.stocked.discount > 0)
+          msg.push(`with ${shop.stocked.discount.toString()}g discount`);
+        output.push(msg.join(" "));
+      }
+
+      if (shop.multiplier)
+        output.push(`applied x${shop.multiplier + 1} to food`);
+
+      if (shop.discount) {
+        if (shop.discount.pet)
+          output.push(`discounted shop pets by ${shop.discount.value}`);
+        if (shop.discount.food)
+          output.push(`discounted shop food by ${shop.discount.value}`);
+      }
+
+      if (shop.gaveGold) output.push(`gave +${shop.gaveGold} gold`);
+
+      if (shop.stats) {
+        const amount = shop.stats.value.join("/");
+        const target = shop.stats.for.toLowerCase();
+        output.push(`gave +${amount} to ${target} shop pets`);
+      }
+    }
+
+    if (this.change.perk) output.push(`gained ${this.change.perk.type.name}`);
+
+    if (this.change.queuedSummon) {
+      const queued = this.change.queuedSummon;
+      const msg = ["queued"];
+      if (queued.quantity && queued.quantity > 1)
+        msg.push(queued.quantity.toString());
+      msg.push(queued.reference.summoned.toString());
+      if (queued.team == Team.ENEMY) msg.push("for enemy");
+      msg.push(`at ${queued.reference.index}`);
+      if (queued.reference.waitsForSpace) msg.push("if there's space");
+      if (queued.reference.skipsFriendSummoned)
+        msg.push("without activating summoned abilities");
+      output.push(msg.join(" "));
+    }
+
+    return output.join("\n\t> ") + "\n";
   }
 }
 
