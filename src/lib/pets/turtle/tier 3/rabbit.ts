@@ -1,6 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { pickN } from "@/lib/utils/random";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
 
@@ -19,14 +22,11 @@ export const Rabbit: Readonly<StaticPet> = {
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE
-      const logTarget = [ctx.source.pet.clone()]
-      ctx.source.pet.addHealth(ctx.level);
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return {
-        target: logTarget,
-        change: `gave +${ctx.level} health`,
-      };
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        stats: { value: [0, 1] },
+      }).response;
     },
   }),
   description: (level: number) =>

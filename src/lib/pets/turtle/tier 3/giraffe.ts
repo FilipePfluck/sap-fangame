@@ -1,10 +1,9 @@
 import {
   AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Giraffe: Readonly<StaticPet> = {
   name: "Giraffe",
@@ -17,18 +16,11 @@ export const Giraffe: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team?.allAhead(ctx.self.index).slice(-ctx.level);
-
-      if (!friends) return EMPTY_ABILITY_RESPONSE;
-      if (friends.length === 0) return EMPTY_ABILITY_RESPONSE;
-
-      const target = friends.map((p) => p.clone());
-      for (const friend of friends) friend.addStats([1, 1]);
-
-      return {
-        target: target,
-        change: "gave +1/+1",
-      };
+      return new ProcessChange(
+        ctx,
+        ctx.team.allAhead(ctx.self.index).slice(-ctx.level),
+        { stats: { value: [1, 1] } }
+      ).response;
     },
   }),
   description: (level: number) =>

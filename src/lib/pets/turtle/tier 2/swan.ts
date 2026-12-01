@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Swan: Readonly<StaticPet> = {
   name: "Swan",
@@ -12,13 +12,9 @@ export const Swan: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.gold?.delta == undefined) ctx.gold = { delta: 0 };
-      ctx.gold.delta += ctx.level;
-
-      return {
-        target: [],
-        change: `gained ${ctx.level} gold`,
-      };
+      return new ProcessChange(ctx, [], {
+        shop: { gaveGold: ctx.level },
+      }).response;
     },
   }),
   description: (level: number) => `Start of turn: Gain +${level} gold.`,

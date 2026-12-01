@@ -1,11 +1,11 @@
 import {
   AbilityContext,
-  AbilityResponse,
   DamageType,
   EMPTY_ABILITY_RESPONSE,
   Trigger,
 } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
+import { AbilityResponse } from "@/lib/pets/ability";
 
 const CHILI_DAMAGE = 5;
 
@@ -26,7 +26,7 @@ export function chiliEffect(ctx: AbilityContext): AbilityResponse {
   const damage = target.takeDamage(CHILI_DAMAGE, ctx.self.pet, DamageType.ABILITY);
 
   return {
-    target: logTarget,
+    targets: logTarget,
     change: `dealt ${damage} damage`,
   }
 }

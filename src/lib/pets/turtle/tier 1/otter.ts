@@ -1,12 +1,7 @@
-import {
-  AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Otter: Readonly<StaticPet> = {
   name: "Otter",
@@ -20,16 +15,9 @@ export const Otter: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.source.pet);
-      if (friends == undefined || friends.length === 0)
-        return EMPTY_ABILITY_RESPONSE;
-      const targets = pickN(friends, ctx.level);
-      const logTargets = targets.map((p) => p.clone());
-      for (const target of targets) target.addHealth(1);
-
-      return {
-        target: logTargets,
-        change: "gave +1 health",
-      };
+      return new ProcessChange(ctx, pickN(friends, ctx.level), {
+        stats: { value: [0, 1] },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -23,7 +23,7 @@ export const SugarGlider: Readonly<StaticPet> = {
       });
 
       return {
-        target: [],
+        targets: [],
         change: `stocked one free Cupcake${EFFECT_BY_LEVEL[ctx.level - 1]}`,
       }
     },

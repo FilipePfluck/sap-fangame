@@ -24,7 +24,7 @@ export const Jerboa: Readonly<StaticPet> = {
       for (const target of targets) target.addStats([ctx.level, ctx.level]);
 
       return {
-        target: logTargets,
+        targets: logTargets,
         change: `gave +${ctx.level}/${ctx.level}`
       }
     },

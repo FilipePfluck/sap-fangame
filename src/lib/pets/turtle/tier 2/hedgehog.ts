@@ -1,10 +1,12 @@
 import {
   AbilityRelation,
-  DamageType,
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Hedgehog: Readonly<StaticPet> = {
   name: "Hedgehog",
@@ -17,16 +19,13 @@ export const Hedgehog: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
+      const targets = ctx.enemyTeam
+        ? [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]
+        : ctx.team.getLiving();
 
-      const targets = [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]
-      const logTargets = targets.map(p => p.clone());
-      for (const target of targets) target.takeDamage(2 * ctx.level, ctx.self.pet, DamageType.ABILITY);
-
-      return {
-        target: logTargets,
-        change: `dealt +${2 * ctx.level} damage`,
-      };
+      return new ProcessChange(ctx, targets, {
+        damage: { value: ctx.level * 2 },
+      }).response;
     },
   }),
   description: (level: number) =>

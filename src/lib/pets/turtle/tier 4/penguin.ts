@@ -1,6 +1,6 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Penguin: Readonly<StaticPet> = {
   name: "Penguin",
@@ -13,17 +13,13 @@ export const Penguin: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const validTargets = ctx.team
+      const targets = ctx.team
         .getOther(ctx.self.pet)
         .filter((p) => p.getLevel() > 1);
-      const targets = pickN(validTargets, 2);
-      const logTargets = targets.map((p) => p.clone());
-      for (const friend of targets) friend.addStats([ctx.level, ctx.level]);
 
-      return {
-        target: logTargets,
-        change: `gained ${ctx.level}/${ctx.level}`,
-      };
+      return new ProcessChange(ctx, pickN(targets, 2), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

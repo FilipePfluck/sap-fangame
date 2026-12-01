@@ -15,7 +15,6 @@ import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
 import {
-  AbilityContext,
   SelflessAbilityContext,
   ShopState,
   Trigger,

@@ -11,6 +11,12 @@ export class LocatedPet {
   private readonly AHEAD = 1;
   private readonly BEHIND = -1;
 
+  static fromId(board: Board, id: number): LocatedPet {
+    const index = board.getIndexOf(id);
+    if (index) return LocatedPet.fromIndex(board, index);
+    else throw new Error("Could not find ID on board");
+  }
+
   static fromIndex(board: Board, index: number) {
     const pet = board.get(index);
     if (pet == null) throw new Error("Could not find pet.");

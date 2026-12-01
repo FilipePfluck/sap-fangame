@@ -1,5 +1,6 @@
-import { AbilityContext, AbilityResponse, Trigger } from "@/lib/types";
+import { AbilityContext, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
+import { AbilityResponse } from "@/lib/pets/ability";
 
 export const BreadPerk: AbilityPerk = {
   name: "Bread",
@@ -15,5 +16,5 @@ export function breadEffect(ctx: AbilityContext): AbilityResponse {
   ctx.self.pet.addTempStats([0, BREAD_STRENGTH]);
   const final = ctx.self.pet.getTempStats();
 
-  return { change: `gained ${final[1] - initial[1]}`, target: [ctx.self.pet] }
+  return { change: `gained ${final[1] - initial[1]}`, targets: [ctx.self.pet] }
 }

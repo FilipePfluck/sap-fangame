@@ -1,11 +1,9 @@
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import {
-  AbilityRelation,
   AbilityResponse,
-  DamageType,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Elephant: Readonly<StaticPet> = {
   name: "Elephant",
@@ -18,20 +16,19 @@ export const Elephant: Readonly<StaticPet> = {
     trigger: Trigger.after_attack,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-
-      const response: AbilityResponse = {
-        target: [],
-        change: "dealt 1 damage",
-      };
-
+      const responses: AbilityResponse[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.team.behind(ctx.self.index);
-        if (!target) return response;
-        response.target.push(target.clone());
-        target.takeDamage(1, ctx.self.pet, DamageType.ABILITY);
+        if (target)
+          responses.push(
+            new ProcessChange(ctx, [target], { damage: { value: 1 } }).response
+          );
       }
 
-      return response;
+      return {
+        ...responses[0],
+        targets: responses.map((v) => v.targets[0]),
+      };
     },
   }),
   description: (level: number) =>

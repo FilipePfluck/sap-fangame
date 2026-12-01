@@ -1,5 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const FRIENDS_HURT_PER_ACTIVATION = 4;
 // Modulus goes from 0 - MAX_VALUE - 1; we want to count from 1 to MAX_VALUE
@@ -24,19 +28,23 @@ export const Wolverine: Readonly<StaticPet> = {
 
       const counter = (friendsHurt % FRIENDS_HURT_PER_ACTIVATION) + OFFSET;
       if (counter != FRIENDS_HURT_PER_ACTIVATION)
-        return { target: [], change: `Progressed to ${counter}/${FRIENDS_HURT_PER_ACTIVATION}` };
+        return {
+          targets: [],
+          source: ctx.self,
+          change: {
+            progress: {
+              required: FRIENDS_HURT_PER_ACTIVATION,
+              current: counter,
+            },
+          },
+        };
 
       // If hurt in shop, the triggers increment but the enemy does not exist
-      if (ctx.enemyTeam == undefined) return EMPTY_ABILITY_RESPONSE;
+      if (ctx.enemyTeam == undefined) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      const targets = ctx.enemyTeam.getLiving();
-      const logTargets = targets.map((p) => p.clone());
-      for (const enemy of targets) enemy.removeHealth(3 * ctx.level);
-
-      return {
-        target: logTargets,
-        change: `removed ${3 * ctx.level} health`,
-      };
+      return new ProcessChange(ctx, ctx.enemyTeam.getLiving(), {
+        reduce: { value: 3 * ctx.level, stat: "HEALTH", type: "FLAT" },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,11 +1,14 @@
 import {
   AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
 } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Ant: Readonly<StaticPet> = {
   name: "Ant",
@@ -19,15 +22,12 @@ export const Ant: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.source.pet);
-      if (!friends || friends.length === 0) return EMPTY_ABILITY_RESPONSE;
-      const target = pickRandom(friends);
-      target.addAttack(ctx.level);
-      target.addHealth(ctx.level);
+      if (!friends || friends.length === 0)
+        return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return {
-        target: [target],
-        change: `gave +${ctx.level}/+${ctx.level}`,
-      };
+      return new ProcessChange(ctx, [pickRandom(friends)], {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

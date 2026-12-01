@@ -1,8 +1,7 @@
 import {
   AbilityContext,
-  AbilityResponse,
   ApiBoard,
-  BattleStep, EMPTY_ABILITY_RESPONSE,
+  BattleStep,
   PetData,
   StaticPet,
   Team,
@@ -16,6 +15,11 @@ import { Board } from "@/lib/game/board";
 import { sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import {
+  Ability,
+  AbilityResponse,
+  NO_CHANGE_ABILITY,
+} from "@/lib/pets/ability";
 
 export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
 
@@ -24,7 +28,6 @@ export type BattleSimulationResult = {
   steps: BattleStep[];
 };
 
-type BattleAbility = { fn: (ctx: AbilityContext) => AbilityResponse };
 
 export function simulateBattle(
   playerTeam: (PetData | null)[],
@@ -203,10 +206,10 @@ export class Battle {
 
     const ctx = this.getContext(source, activated);
     if (override) ctx.level = override;
-    const ability = activated.pet.getAbilities().get(trigger) as BattleAbility;
+    const ability = activated.pet.getAbilities().get(trigger) as Ability;
     const msg = ability.fn(ctx);
 
-    if (msg.change != EMPTY_ABILITY_RESPONSE.change) this.logAbilityActivation(msg);
+    if (msg.change != NO_CHANGE_ABILITY) this.logAbilityActivation(msg);
   }
 
   private attemptTigerRetrigger(trigger: Trigger, locatedPair: LocatedPair) {
@@ -230,7 +233,7 @@ export class Battle {
     if (perk.trigger !== trigger) return;
 
     const msg = triggerEffect(perk, this.getContext(source, activated));
-    if (msg.change != EMPTY_ABILITY_RESPONSE.change) this.logAbilityActivation(msg);
+    if (msg.change != NO_CHANGE_ABILITY) this.logAbilityActivation(msg);
   }
 
   private updateResult(): void {
@@ -294,12 +297,13 @@ export class Battle {
     return log.join("\n");
   }
 
+  // TODO - Update logging to be sensible with new change system
   private logAbilityActivation(msg: AbilityResponse) {
     logFor(
       LOG_LEVEL.VERBOSE,
       [
         "\t-- AbilityResponse",
-        `\t\tTargets: ${msg.target.map((p) => p.toString()).join(", ")}`,
+        `\t\tTargets: ${msg.targets.map((p) => p.toString()).join(", ")}`,
         `\t\tChange: ${msg.change}`,
       ].join("\n")
     );

@@ -1,12 +1,13 @@
 import {
+  AbilityPerk,
   BasePerkType,
   DefensivePerk,
   OffensivePerk,
-  AbilityPerk,
 } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { Ability } from "@/lib/pets/ability";
 
 export type PetData = {
   type: string;
@@ -100,12 +101,12 @@ export type AbilityContext = {
 export type SelflessAbilityContext = Partial<AbilityContext> & {
   source: LocatedPet;
   team: Board;
-}
+};
 
 // Used for events where there is no source pet (ex: Start of Turn, End Turn)
 export type SourcelessAbilityContext = Partial<AbilityContext> & {
   team: Board;
-}
+};
 
 export enum Trigger {
   sell,
@@ -140,27 +141,6 @@ export enum AbilityRelation {
   ANY_BEHIND,
   OPPOSITE,
 }
-
-export type Ability = {
-  trigger: Trigger;
-  // Which team and related pets should activate the ability
-  // Ex: Hedgehog (team: player, relation: self) - Activates when it itself faints
-  // Ex: Turkey (team: player, relation: friend) - Activates on another pet summoning
-  // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
-  relation: AbilityRelation;
-  fn: (ctx: AbilityContext) => AbilityResponse;
-};
-
-export type AbilityResponse = {
-  target: PetInstance[];
-  // TODO - This should be updated to perform more than logging
-  change: string;
-};
-
-export const EMPTY_ABILITY_RESPONSE: AbilityResponse = {
-  target: [],
-  change: "No-op ability",
-};
 
 export type AbilityData = Pick<Ability, "trigger">;
 

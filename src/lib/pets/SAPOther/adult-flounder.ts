@@ -19,7 +19,7 @@ export const AdultFlounder: Readonly<StaticPet> = {
       for (const friend of targets) friend.addXp(ctx.level);
 
       return {
-        target: logTargets,
+        targets: logTargets,
         change: `gave +${ctx.level} experience`,
       }
     },

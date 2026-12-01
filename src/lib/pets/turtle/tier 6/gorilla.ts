@@ -1,5 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
@@ -14,13 +18,11 @@ export const Gorilla: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
-      ctx.self.pet.setPerk(CoconutPerk);
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return {
-        target: [ctx.self.pet],
-        change: "gained Coconut",
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        perk: { type: CoconutPerk },
+      }).response;
     },
   }),
   description: (level: number) =>

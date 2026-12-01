@@ -4,13 +4,13 @@ import { Board } from "@/lib/game/board";
 import {
   AbilityContext,
   AbilityRelation,
-  AbilityResponse,
   EMPTY_ABILITY_RESPONSE,
   Team,
   Trigger,
 } from "@/lib/types";
 import { pet, staticPet } from "@/__tests__/helpers";
 import { PetInstance } from "@/lib/pets/pet";
+import { AbilityResponse } from "@/lib/pets/ability";
 
 function createContext(relation: AbilityRelation) {
   const relativePet = new PetInstance(

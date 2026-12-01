@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { PetInstance } from "@/lib/pets/pet";
 import { makeShop, pet, petInstance } from "@/__tests__/helpers";
-import { Ability, AbilityContext, PetData, Team, Trigger } from "@/lib/types";
+import { AbilityContext, PetData, Team, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { removeHealth, removePercentageHealth } from "@/lib/utils/combat";
+import { Ability } from "@/lib/pets/ability";
 
 describe("from Merge", () => {
   describe("mergePets", () => {

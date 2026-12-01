@@ -1,13 +1,13 @@
 import { PET_REGISTRY } from "@/lib/pets";
 import { getMinimumXpFor } from "@/lib/game/board";
 import {
-  Ability,
   PetData,
   ShopState,
   StaticPet,
   Trigger,
 } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
+import { Ability } from "@/lib/pets/ability";
 
 export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
 

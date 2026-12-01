@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Mammoth: Readonly<StaticPet> = {
   name: "Mammoth",
@@ -12,14 +12,9 @@ export const Mammoth: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const targets = ctx.team.getOther(ctx.self.pet);
-      const logTargets = targets.map(p => p.clone());
-      for (const friend of targets) friend.addStats([ 2 * ctx.level, 2 * ctx.level ]);
-
-      return {
-        target: logTargets,
-        change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
-      };
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [2 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

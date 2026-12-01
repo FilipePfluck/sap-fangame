@@ -1,5 +1,8 @@
 import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 
 export const Cricket: Readonly<StaticPet> = {
@@ -13,20 +16,20 @@ export const Cricket: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      ctx.team?.pushSummonQueue({
-        summoned: new PetInstance({
-          type: "Zombie Cricket",
-          attack: ctx.level,
-          health: ctx.level,
-        }),
-        index: ctx.self.index,
-        source: ctx.self.pet,
-      });
-
-      return {
-        target: [],
-        change: `queued a ${ctx.level}/${ctx.level} Zombie Cricket summon for ${Team[ctx.team.getTeam()]}`,
-      };
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Zombie Cricket",
+              attack: ctx.level,
+              health: ctx.level,
+            }),
+            index: ctx.self.index,
+            source: ctx.self.pet,
+          },
+          team: Team.PLAYER,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -25,7 +25,7 @@ export const Alpaca: Readonly<StaticPet> = {
       ctx.source.pet.addXp(ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE);
 
       return {
-        target,
+        targets: target,
         change: `gave +${ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE} experience`
       }
     },
