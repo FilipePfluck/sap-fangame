@@ -1,11 +1,9 @@
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
 import {
-  AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Team,
-  Trigger,
-} from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { ZombieFly } from "@/lib/pets/turtle/token/zombie-fly";
 import { getMinimumXpFor } from "@/lib/game/board";
@@ -27,27 +25,24 @@ export const Fly: Readonly<StaticPet> = {
         Trigger.faint,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      const zombieFly = new PetInstance({
-        type: "Zombie Fly",
-        attack: ctx.level * 4,
-        health: ctx.level * 4,
-        xp: getMinimumXpFor(ctx.level),
-      });
-
-      ctx.team.pushSummonQueue({
-        index: ctx.source.index,
-        summoned: zombieFly,
-        source: ctx.self.pet,
-        waitsForSpace: true,
-      });
-
-
-      return {
-        target: [],
-        change: `queued ${ctx.level * 4}/${ctx.level * 4} Zombie Fly summon for ${Team[ctx.team.getTeam()]}`,
-      };
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Zombie Fly",
+              attack: 4 * ctx.level,
+              health: 4 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            index: ctx.source.index,
+            source: ctx.self.pet,
+            waitsForSpace: true,
+          },
+          team: Team.PLAYER,
+        },
+      }).response;
     },
   }),
   doesNotActivate: [ZombieFly.name],

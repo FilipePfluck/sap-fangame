@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Duck: Readonly<StaticPet> = {
   name: "Duck",
@@ -12,14 +12,9 @@ export const Duck: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.shop == undefined) throw new Error("Shop undefined");
-      for (const shopPet of ctx.shop.pets)
-        shopPet.tempHealthBonus = (shopPet.tempHealthBonus ?? 0) + ctx.level;
-
-      return {
-        target: [],
-        change: `gave +${ctx.level} health to shop pets`,
-      };
+      return new ProcessChange(ctx, [], {
+        shop: { stats: { value: [0, ctx.level], for: "Current" } },
+      }).response;
     },
   }),
   description: (level: number) => `Sell: Give shop pets +${level} health.`,

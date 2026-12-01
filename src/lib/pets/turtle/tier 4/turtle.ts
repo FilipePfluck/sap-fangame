@@ -1,7 +1,7 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turtle: Readonly<StaticPet> = {
   name: "Turtle",
@@ -17,14 +17,10 @@ export const Turtle: Readonly<StaticPet> = {
       const targets = ctx.team.allBehind(ctx.source.index)
         .filter(p => p.getPerk()?.name != MelonPerk.name)
         .slice(0, ctx.level);
-      const logTargets = targets.map(p => p.clone());
 
-      for (const target of targets) target.setPerk(MelonPerk);
-
-      return {
-        target: logTargets,
-        change: `gave Melon`,
-      };
+      return new ProcessChange(ctx, targets, {
+        perk: { type: MelonPerk },
+      }).response;
     },
   }),
   description: (level: number) =>

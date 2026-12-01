@@ -1,11 +1,14 @@
 import {
   AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Team,
   Trigger,
 } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
@@ -20,7 +23,7 @@ export const Whale: Readonly<StaticPet> = {
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const target = ctx.team.ahead(ctx.self.index);
-        if (!target) return EMPTY_ABILITY_RESPONSE;
+        if (!target) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
         const swallowed = target.clone();
         swallowed.setLevel(ctx.level);
@@ -28,31 +31,27 @@ export const Whale: Readonly<StaticPet> = {
         ctx.self.pet.storePet(swallowed);
         target.setEvent(Trigger.faint, 1);
 
-        return {
-          target: [target],
-          change: `swallowed`,
-        };
+        // TODO - Ability feels a bit specific - should likely still include in ProcessChange
+        return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
       },
     },
     {
       trigger: Trigger.faint,
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
-        const released = ctx.self.pet.getStoredPets()
-        if (released.length == 0) return EMPTY_ABILITY_RESPONSE;
-        const target = released.map((p) => p.clone());
+        const released = ctx.self.pet.getStoredPets().pop();
+        if (!released) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-        for (const releasee of released) {
-          ctx.team.pushSummonQueue({
-            index: ctx.self.index,
-            source: ctx.self.pet,
-            summoned: releasee,
-          });
-        }
-        return {
-          target,
-          change: `queued ${released.map((p) => p.toString()).join(",")} summons for ${Team[ctx.team.getTeam()]}`,
-        };
+        return new ProcessChange(ctx, [], {
+          queuedSummon: {
+            reference: {
+              index: ctx.self.index,
+              source: ctx.self.pet,
+              summoned: released,
+            },
+            team: Team.PLAYER,
+          },
+        }).response;
       },
     }
   ),

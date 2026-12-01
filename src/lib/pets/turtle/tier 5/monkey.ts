@@ -1,5 +1,5 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Monkey: Readonly<StaticPet> = {
   name: "Monkey",
@@ -12,15 +12,9 @@ export const Monkey: Readonly<StaticPet> = {
     trigger: Trigger.end_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const frontFriendly = ctx.team?.front()[0];
-      if (!frontFriendly) return EMPTY_ABILITY_RESPONSE;
-      const target = frontFriendly.clone();
-      frontFriendly.addStats([2 * ctx.level, 2 * ctx.level]);
-
-      return {
-        target: [target],
-        change: `gave +${ctx.level * 2}/${ctx.level * 2}`,
-      };
+      return new ProcessChange(ctx, [ctx.team.front()[0]], {
+        stats: { value: [2 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

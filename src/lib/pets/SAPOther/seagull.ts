@@ -21,7 +21,7 @@ export const Seagull: Readonly<StaticPet> = {
       ctx.source.pet.setPerk(perk);
 
       return {
-        target: [ctx.source.pet],
+        targets: [ctx.source.pet],
         change: `gave ${perk.name}`
       };
     },

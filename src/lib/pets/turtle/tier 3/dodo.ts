@@ -1,10 +1,9 @@
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import {
-  AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Dodo: Readonly<StaticPet> = {
   name: "Dodo",
@@ -18,15 +17,13 @@ export const Dodo: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friend = ctx.team.ahead(ctx.self.index);
-      if (!friend) return EMPTY_ABILITY_RESPONSE;
-      const target = friend.clone();
-      const change = Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level);
-      friend.addAttack(change);
+      if (!friend) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return {
-        target: [target],
-        change: `gave +${change} attack`,
-      };
+      return new ProcessChange(ctx, [friend], {
+        stats: {
+          value: [Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level), 0],
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

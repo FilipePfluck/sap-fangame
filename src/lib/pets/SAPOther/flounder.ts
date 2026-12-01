@@ -26,7 +26,7 @@ export const Flounder: Readonly<StaticPet> = {
 
       if (notActivated)
         return {
-          target: [],
+          targets: [],
           change: `${ctx.self.pet.getAbilityActivation(Trigger.ate_food) + 1}/ ${FOODS_TO_TRANSFORM}`,
         };
 
@@ -38,7 +38,7 @@ export const Flounder: Readonly<StaticPet> = {
       );
 
       return {
-        target: [ctx.self],
+        targets: [ctx.self],
         change: 'transformed into Adult Flounder'
       }
     },

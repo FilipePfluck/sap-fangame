@@ -1,5 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
 
@@ -18,14 +22,10 @@ export const Hippo: Readonly<StaticPet> = {
         Trigger.knock_out,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
-      const target = [ctx.self.pet.clone()];
-      ctx.self.pet.addStats([3 * ctx.level, 3 * ctx.level]);
-
-      return {
-        target,
-        change: `gained +${ctx.level * 3}/+${ctx.level * 3}`,
-      };
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [3 * ctx.level, 3 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

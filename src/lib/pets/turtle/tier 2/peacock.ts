@@ -1,5 +1,12 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  AbilityRelation,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Peacock: Readonly<StaticPet> = {
   name: "Peacock",
@@ -12,13 +19,9 @@ export const Peacock: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const target = [ctx.source.pet.clone()];
-      ctx.source.pet.addAttack(3 * ctx.level);
-
-      return {
-        target,
-        change: `gained +${ctx.level * 3} attack`,
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [3 * ctx.level, 0] },
+      }).response;
     },
   }),
   description: (level: number) => `Hurt: Gain +${3 * level} attack.`,

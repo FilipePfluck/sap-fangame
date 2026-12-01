@@ -1,6 +1,7 @@
-import { AbilityContext, AbilityResponse, Team, Trigger } from "@/lib/types";
+import { AbilityContext, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
+import { AbilityResponse } from "@/lib/pets/ability";
 
 export const MushroomPerk: AbilityPerk = {
   name: "Mushroom",
@@ -23,7 +24,7 @@ export function mushroomEffect(ctx: AbilityContext): AbilityResponse {
   });
 
   return {
-    target: [],
+    targets: [],
     change: `queued 1/1 copy of this as a summon for ${Team[ctx.team.getTeam()]}`,
   };
 }

@@ -1,6 +1,6 @@
-import  { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { PeanutPerk } from "@/lib/perks/tier 7/peanut";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Scorpion: Readonly<StaticPet> = {
   name: "Scorpion",
@@ -13,12 +13,9 @@ export const Scorpion: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      ctx.self.pet.setPerk(PeanutPerk);
-
-      return {
-        target: [ctx.self.pet],
-        change: `gained Peanut`,
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        perk: { type: PeanutPerk },
+      }).response;
     },
   }),
   description: "Summoned: Gain Peanut perk.",

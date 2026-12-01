@@ -1,12 +1,10 @@
-import {
-  AbilityRelation,
-  DamageType,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Blowfish: Readonly<StaticPet> = {
   name: "Blowfish",
@@ -19,16 +17,13 @@ export const Blowfish: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
-      const enemy = pickRandom(ctx.enemyTeam.getLiving());
-      if (!enemy) return EMPTY_ABILITY_RESPONSE;
-      const enemyLog = enemy.clone();
-      enemy.takeDamage(3 * ctx.level, ctx.self.pet, DamageType.ABILITY);
-
-      return {
-        target: [enemyLog],
-        change: `dealt ${ctx.level * 3} damage`,
-      };
+      if (ctx.enemyTeam == undefined)
+        return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      const target = pickRandom(ctx.enemyTeam.getLiving());
+      if (!target) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      return new ProcessChange(ctx, [target], {
+        damage: { value: 3 * ctx.level },
+      }).response;
     },
   }),
   description: (level: number) =>

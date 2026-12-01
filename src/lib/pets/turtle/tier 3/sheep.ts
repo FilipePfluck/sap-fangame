@@ -1,12 +1,5 @@
-import {
-  AbilityRelation,
-  AbilityResponse,
-  PetData,
-  StaticPet,
-  Team,
-  Trigger,
-} from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/game/board";
 
@@ -21,24 +14,22 @@ export const Sheep: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const ram: Partial<PetData> = {
-        type: "Ram",
-        attack: 2 * ctx.level,
-        health: 2 * ctx.level,
-        xp: getMinimumXpFor(ctx.level),
-      }
-
-      for (let i = 0; i < 2; i++)
-        ctx.team.pushSummonQueue({
-          summoned: new PetInstance(ram),
-          source: ctx.source.pet,
-          index: ctx.source.index,
-        })
-
-      return {
-        target: [],
-        change: `queued two ${ctx.level * 2}/${ctx.level * 2} Rams summons for ${Team[ctx.team.getTeam()]}`,
-      } as AbilityResponse;
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Ram",
+              attack: 2 * ctx.level,
+              health: 2 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            source: ctx.source.pet,
+            index: ctx.source.index,
+          },
+          team: Team.PLAYER,
+          quantity: 2,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

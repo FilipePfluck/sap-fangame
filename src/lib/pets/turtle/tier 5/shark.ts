@@ -1,7 +1,6 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
-const STATS_PER_LEVEL = 2;
 
 export const Shark: Readonly<StaticPet> = {
   name: "Shark",
@@ -14,18 +13,11 @@ export const Shark: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const logTarget = [ctx.self.pet.clone()];
-      ctx.self.pet.addStats([
-        STATS_PER_LEVEL * ctx.level,
-        STATS_PER_LEVEL * ctx.level,
-      ]);
-
-      return {
-        target: logTarget,
-        change: `gained +${ctx.level * STATS_PER_LEVEL}/${ctx.level * STATS_PER_LEVEL}`,
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [2 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>
-    `Friend faints: Gain +${STATS_PER_LEVEL * level} attack and +${STATS_PER_LEVEL * level} health.`,
+    `Friend faints: Gain +${2 * level} attack and +${2 * level} health.`,
 };

@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
@@ -12,13 +12,9 @@ export const Pig: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.gold == undefined) ctx.gold = { delta: 0 };
-      ctx.gold.delta += ctx.level;
-
-      return {
-        target: [],
-        change: `gave +${ctx.level} gold`,
-      };
+      return new ProcessChange(ctx, [], {
+        shop: { gaveGold: ctx.level },
+      }).response;
     },
   }),
   description: (level: number) => `Sell: Gain +${level} gold.`,

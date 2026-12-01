@@ -1,6 +1,10 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
 
@@ -20,16 +24,11 @@ export const Ox: Readonly<StaticPet> = {
         TRIGGER_LIMIT
       );
 
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
-      const logTarget = [ctx.self.pet.clone()];
-
-      ctx.self.pet.addAttack(1);
-      ctx.self.pet.setPerk(MelonPerk);
-
-      return {
-        target: logTarget,
-        change: `gained +1 attack and Melon`,
-      };
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [1, 0] },
+        perk: { type: MelonPerk },
+      }).response;
     },
   }),
   description: (level: number) =>

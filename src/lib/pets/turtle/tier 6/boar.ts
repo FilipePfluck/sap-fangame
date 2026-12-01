@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Boar: Readonly<StaticPet> = {
   name: "Boar",
@@ -12,13 +12,9 @@ export const Boar: Readonly<StaticPet> = {
     trigger: Trigger.before_attack,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const target = [ctx.self.pet.clone()];
-      ctx.self.pet.addStats([4 * ctx.level, 2 * ctx.level]);
-
-      return {
-        target,
-        change: `gained +${ctx.level * 4}/${ctx.level * 2}`,
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [4 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

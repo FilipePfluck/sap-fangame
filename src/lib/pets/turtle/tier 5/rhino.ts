@@ -1,11 +1,9 @@
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import {
-  AbilityRelation,
-  DamageType,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Rhino: Readonly<StaticPet> = {
   name: "Rhino",
@@ -20,16 +18,13 @@ export const Rhino: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const target = ctx.enemyTeam.front()[0];
-      if (!target) return EMPTY_ABILITY_RESPONSE;
-
-      const logTarget = target.clone();
+      if (target == undefined) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
       const isTier1 = ctx.enemyTeam.getPetRegistry()[target.getType()]?.tier === 1;
-      target.takeDamage((isTier1 ? 8 : 4) * ctx.level, ctx.self.pet, DamageType.ABILITY);
+      const damage = (isTier1 ? 8 : 4) * ctx.level;
 
-      return {
-        target: [logTarget],
-        change: `dealt ${isTier1 ? ctx.level * 8 : ctx.level * 4} damage`,
-      };
+      return new ProcessChange(ctx, [target], {
+        damage: { value: damage },
+      }).response;
     },
   }),
   description: (level: number) =>

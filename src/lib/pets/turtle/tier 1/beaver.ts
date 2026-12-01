@@ -1,6 +1,10 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Beaver: Readonly<StaticPet> = {
   name: "Beaver",
@@ -14,14 +18,9 @@ export const Beaver: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team.getOther(ctx.source.pet);
-      const targets = pickN(friends, 2);
-      const logTargets = targets.map((p) => p.clone());
-      for (const target of targets) target.addAttack(ctx.level);
-
-      return {
-        target: logTargets,
-        change: `gave +${ctx.level} attack`,
-      };
+      return new ProcessChange(ctx, pickN(friends, 2), {
+        stats: { value: [ctx.level, 0] },
+      }).response;
     },
   }),
   description: (level: number) =>

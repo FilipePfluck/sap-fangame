@@ -1,12 +1,10 @@
-import {
-  AbilityRelation,
-  DamageType,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Mosquito: Readonly<StaticPet> = {
   name: "Mosquito",
@@ -20,14 +18,11 @@ export const Mosquito: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
-      const targets = pickN(ctx.enemyTeam.getLiving(), ctx.level);
-      const targetLog = targets.map((p) => p.clone());
-      for (const target of targets) target.takeDamage(1, ctx.self.pet, DamageType.ABILITY);
-
-      return {
-        target: targetLog,
-        change: "dealt 1 damage",
-      };
+      return new ProcessChange(
+        ctx,
+        pickN(ctx.enemyTeam.getLiving(), ctx.level),
+        { damage: { value: 1 } }
+      ).response;
     },
   }),
   description: (level: number) =>

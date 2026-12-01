@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Squirrel: Readonly<StaticPet> = {
   name: "Squirrel",
@@ -12,14 +12,9 @@ export const Squirrel: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.shop == undefined) throw new Error("Expected shop to be defined");
-      for (const food of ctx.shop.foods)
-        food.discount = (food.discount ?? 0) + ctx.level;
-
-      return {
-        target: [],
-        change: `discounted ${ctx.shop.foods.map((f) => f.type).join(", ")} by ${ctx.level}`,
-      };
+      return new ProcessChange(ctx, [], {
+        shop: { discount: { value: ctx.level, food: true } },
+      }).response;
     },
   }),
   description: (level: number) =>

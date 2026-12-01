@@ -1,6 +1,9 @@
-import { AbilityRelation, DamageType, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { PetInstance } from "@/lib/pets/pet";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityResponse,
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",
@@ -15,17 +18,18 @@ export const Crocodile: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
 
-      const targets: PetInstance[] = [];
+      const responses: AbilityResponse[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.enemyTeam.back()[0];
         if (!target) break;
-        targets.push(target.clone());
-        target.takeDamage(8, ctx.self.pet, DamageType.ABILITY);
+        responses.push(
+          new ProcessChange(ctx, [target], { damage: { value: 8 } }).response
+        );
       }
 
       return {
-        target: targets,
-        change: "dealt 8 damage",
+        ...responses[0],
+        targets: responses.map((v) => v.targets[0]),
       };
     },
   }),

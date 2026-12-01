@@ -1,6 +1,10 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Fish: Readonly<StaticPet> = {
   name: "Fish",
@@ -12,17 +16,12 @@ export const Fish: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.level_up,
     relation: AbilityRelation.SELF,
-    // ctx.level is the OLD level (before level-up)
     fn: (ctx) => {
       const friends = ctx.team.getOther(ctx.source.pet);
-      const targets = pickN(friends, 2);
-      const logTargets = targets.map((p) => p.clone());
-      for (const target of targets) target.addStats([ctx.level, ctx.level]);
 
-      return {
-        target: logTargets,
-        change: `gave +${ctx.level}/+${ctx.level}`,
-      };
+      return new ProcessChange(ctx, pickN(friends, 2), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

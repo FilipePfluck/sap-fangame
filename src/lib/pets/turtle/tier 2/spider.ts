@@ -1,13 +1,11 @@
 import {
   AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
-  PetData,
   StaticPet,
   Team,
   Trigger,
 } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/game/board";
 
@@ -26,25 +24,22 @@ export const Spider: Readonly<StaticPet> = {
     fn: (ctx) => {
       const pack = Object.values(ctx.team.getPetRegistry());
       const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
-      if (pool.length === 0) return EMPTY_ABILITY_RESPONSE;
 
-      const summonData: Partial<PetData> = {
-        type: pickRandom(pool).name,
-        attack: 2 * ctx.level,
-        health: 2 * ctx.level,
-        xp: getMinimumXpFor(ctx.level),
-      }
-
-      ctx.team.pushSummonQueue({
-        summoned: new PetInstance(summonData),
-        index: ctx.source.index,
-        source: ctx.source.pet,
-      })
-
-      return {
-        target: [],
-        change: `queued a ${summonData.attack}/${summonData.health} ${summonData.type} summon for ${Team[ctx.team.getTeam()]}`,
-      };
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: pickRandom(pool).name,
+              attack: 2 * ctx.level,
+              health: 2 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            index: ctx.source.index,
+            source: ctx.source.pet,
+          },
+          team: Team.PLAYER,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

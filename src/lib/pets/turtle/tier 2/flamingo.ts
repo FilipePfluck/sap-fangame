@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Flamingo: Readonly<StaticPet> = {
   name: "Flamingo",
@@ -12,14 +12,11 @@ export const Flamingo: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.source.index == undefined) throw new Error("Index not defined for fainting pet");
-      const targets = ctx.team.allBehind(ctx.source.index).slice(0, 2);
-      for (const friend of targets) friend.addStats([ctx.level, ctx.level]);
-
-      return {
-        target: targets,
-        change: `gave +${ctx.level}/${ctx.level}`,
-      };
+      return new ProcessChange(
+        ctx,
+        ctx.team.allBehind(ctx.source.index).slice(0, 2),
+        { stats: { value: [ctx.level, ctx.level] } }
+      ).response;
     },
   }),
   description: (level: number) =>

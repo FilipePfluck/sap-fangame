@@ -1,5 +1,9 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 4;
 
@@ -17,22 +21,17 @@ export const Dragon: Readonly<StaticPet> = {
       if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
 
       const tier = ctx.bought.pet.tier;
-      if (tier != 1) return EMPTY_ABILITY_RESPONSE;
+      if (tier != 1) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.pet_buy,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      const buffTargets = ctx.team.getOther(ctx.self.pet)
-      const target = buffTargets.map((p) => p.clone());
-      buffTargets.forEach((target) => target.addStats([ctx.level, ctx.level]));
-
-      return {
-        target,
-        change: `gave +${ctx.level}/${ctx.level}`,
-      };
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

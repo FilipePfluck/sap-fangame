@@ -1,5 +1,5 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turkey: Readonly<StaticPet> = {
   name: "Turkey",
@@ -12,15 +12,9 @@ export const Turkey: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const summoned = ctx.team.get(ctx.source.index);
-      if (!summoned || summoned.getHealth() <= 0) return EMPTY_ABILITY_RESPONSE;
-      const target = [summoned.clone()];
-      summoned.addStats([3 * ctx.level, ctx.level]);
-
-      return {
-        target,
-        change: `gave +${3 * ctx.level}/${ctx.level}`,
-      };
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        stats: { value: [3 * ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

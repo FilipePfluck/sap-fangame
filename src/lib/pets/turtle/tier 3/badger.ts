@@ -1,10 +1,9 @@
 import {
   AbilityRelation,
-  DamageType,
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Badger: Readonly<StaticPet> = {
   name: "Badger",
@@ -28,15 +27,12 @@ export const Badger: Readonly<StaticPet> = {
       if (allyBehind) targets.push(allyBehind);
       if (allyAhead) targets.push(allyAhead);
       else if (frontEnemy) targets.push(frontEnemy);
-      const damage = Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level);
 
-      const logTargets = targets.map(p => p.clone());
-      for (const target of targets) target.takeDamage(damage, ctx.self.pet, DamageType.ABILITY);
-
-      return {
-        target: logTargets,
-        change: `dealt +${damage} damage`,
-      };
+      return new ProcessChange(ctx, targets, {
+        damage: {
+          value: Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level),
+        },
+      }).response;
     },
   }),
   description: (level) =>

@@ -1,10 +1,12 @@
 import {
   AbilityRelation,
-  EMPTY_ABILITY_RESPONSE,
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Horse: Readonly<StaticPet> = {
   name: "Horse",
@@ -17,14 +19,9 @@ export const Horse: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.source == undefined) throw new Error("Expected sourceIndex to be defined");
-      const logTarget = [ctx.source.pet.clone()];
-      ctx.source.pet.addTempAttack(ctx.level);
-
-      return {
-        target: logTarget,
-        change: `gave +${ctx.level} temporary attack`,
-      };
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        stats: { value: [ctx.level, 0], temporary: true },
+      }).response;
     },
   }),
   description: (level: number) =>

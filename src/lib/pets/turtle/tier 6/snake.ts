@@ -1,12 +1,10 @@
-import {
-  AbilityRelation,
-  DamageType,
-  EMPTY_ABILITY_RESPONSE,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 5;
 
@@ -22,22 +20,17 @@ export const Snake: Readonly<StaticPet> = {
     relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
-      if (ctx.enemyTeam.getLiving().length == 0) return EMPTY_ABILITY_RESPONSE;
+      if (ctx.enemyTeam.getLiving().length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.after_attack,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      const enemy = pickRandom(ctx.enemyTeam.getLiving());
-      const target = enemy.clone();
-      enemy.takeDamage(5 * ctx.level, ctx.self.pet, DamageType.ABILITY);
-
-      return {
-        target: [target],
-        change: `dealt ${ctx.level * 5}`,
-      };
+      return new ProcessChange(ctx, [pickRandom(ctx.enemyTeam.getLiving())], {
+        damage: { value: 5 * ctx.level },
+      }).response;
     },
   }),
   description: (level: number) =>
