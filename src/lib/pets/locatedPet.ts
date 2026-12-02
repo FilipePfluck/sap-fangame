@@ -12,9 +12,14 @@ export class LocatedPet {
   private readonly BEHIND = -1;
 
   static fromId(board: Board, id: number): LocatedPet {
+    const fromFaintQueue = board
+      .getFaintQueue()
+      .find((loc) => loc.pet.getId() == id);
+    if (fromFaintQueue) return fromFaintQueue;
+
     const index = board.getIndexOf(id);
-    if (index) return LocatedPet.fromIndex(board, index);
-    else throw new Error("Could not find ID on board");
+    if (index != undefined) return LocatedPet.fromIndex(board, index);
+    throw new Error("Could not find ID on board or in faint queue");
   }
 
   static fromIndex(board: Board, index: number) {

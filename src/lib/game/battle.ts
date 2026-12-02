@@ -108,10 +108,7 @@ export class Battle {
       ...this.opponentTeam.getFaintQueue(),
     ];
 
-    this.fireFor(
-      Trigger.faint,
-      this.getLocatedPairs(Trigger.faint, faintedQueue)
-    );
+    this.fireFor(Trigger.faint, faintedQueue);
     this.fireAllStoredTriggers();
 
     this.playerTeam.clearFaintQueue();
@@ -131,10 +128,7 @@ export class Battle {
     ];
 
     for (const ref of activated) ref.pet.logEvent(trigger);
-    this.fireFor(
-      trigger,
-      activated.map((r) => Object.create({ activated: r, source: r }))
-    );
+    this.fireFor(trigger, activated);
   }
 
   // Fire all stored triggers present on both boards, including triggers generated
@@ -169,22 +163,41 @@ export class Battle {
         LOG_LEVEL.VERBOSE,
         `\t${Trigger[trigger]} event:\t${eventSource.map((p) => p.pet.toString()).join(",\t")}`
       );
-      this.fireFor(trigger, this.getLocatedPairs(trigger, eventSource));
+      this.fireFor(trigger, eventSource);
     }
     return eventSource.length == 0;
   }
 
-  private fireFor(trigger: Trigger, pets: LocatedPair[]) {
-    while (pets.length > 0) {
-      pets.sort((a, b) =>
+  private fireFor(trigger: Trigger, pets: LocatedPet[]) {
+    const { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
+
+    console.log(`Initial perk queue: ${activatedPerk.map(p => p.activated.pet.toString())}`);
+    while (activatedPet.length > 0 || activatedPerk.length > 0) {
+      activatedPet.sort((a, b) =>
         sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
       );
-      const pair = pets.pop();
-      if (pair == undefined) break;
+      activatedPerk.sort((a, b) =>
+        sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
+      );
 
-      this.firePetAbility(trigger, pair);
-      this.firePerkAbility(trigger, pair);
-      this.attemptTigerRetrigger(trigger, pair);
+      let usePetQueue = false;
+      if (activatedPet.length == 0 && activatedPerk.length > 0) break;
+      else if (activatedPerk.length == 0) usePetQueue = true;
+      else if (activatedPet.length == 0) usePetQueue = false;
+      else {
+        const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
+        const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
+        usePetQueue = petAttack > perkAttack;
+      }
+
+      if (usePetQueue) {
+        const activated = activatedPet.pop() as LocatedPair;
+        this.firePetAbility(trigger, activated);
+        this.attemptTigerRetrigger(trigger, activated);
+      } else {
+        const activated = activatedPerk.pop() as LocatedPair;
+        this.firePerkAbility(trigger, activated);
+      }
     }
   }
 
@@ -198,7 +211,8 @@ export class Battle {
     if (activated.pet == null) return;
     if (!activated.pet.hasAbility(trigger)) return;
     const doesNotActivateFor = activated.pet.getStatic().doesNotActivate;
-    if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType())) return;
+    if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType()))
+      return;
 
     const ctx = this.getContext(source, activated);
     if (override) ctx.level = override;
@@ -262,24 +276,57 @@ export class Battle {
     };
   }
 
-  private getLocatedPairs(trigger: Trigger, eventSource: LocatedPet[]) {
-    const potentiallyActivated: LocatedPet[] = [
-      ...this.playerTeam.getAnyAbilityFor(trigger),
-      ...this.playerTeam.getFaintQueue(),
-      ...this.opponentTeam.getAnyAbilityFor(trigger),
-      ...this.opponentTeam.getFaintQueue(),
-    ];
+  private getLocatedPairs(
+    trigger: Trigger,
+    eventSource: LocatedPet[]
+  ): {
+    activatedPet: LocatedPair[];
+    activatedPerk: LocatedPair[];
+  } {
+    const potentiallyActivated = {
+      perk: [
+        ...this.playerTeam.getPerkAbilityFor(trigger),
+        ...this.opponentTeam.getPerkAbilityFor(trigger),
+      ],
+      pet: [
+        ...this.playerTeam.getAbilityFor(trigger),
+        ...this.opponentTeam.getAbilityFor(trigger),
+      ],
+    };
 
-    const locatedPairs: LocatedPair[] = [];
+    const output = {
+      activatedPerk: [] as LocatedPair[],
+      activatedPet: [] as LocatedPair[],
+    };
+
+    // "Sourceless" triggers short circuit
+    switch (trigger) {
+      case Trigger.start_of_battle:
+      case Trigger.start_of_turn:
+      case Trigger.end_turn:
+        return {
+          activatedPerk: potentiallyActivated.perk.map((loc) =>
+            Object.create({ source: loc, activated: loc })
+          ),
+          activatedPet: potentiallyActivated.pet.map((loc) =>
+            Object.create({ source: loc, activated: loc })
+          ),
+        };
+    }
+
     for (const source of eventSource) {
-      for (const activated of potentiallyActivated) {
+      for (const activated of potentiallyActivated.pet) {
+        console.log(`Activated defined: ${activated.pet.toString()}`);
+        console.log(`Source defined: ${source.pet.toString()}`);
         if (activated.isActivatedBy(trigger, source))
-          locatedPairs.push({ source, activated });
+          output.activatedPet.push({ source, activated });
+      }
+      for (const activated of potentiallyActivated.perk) {
         if (activated.pet.perkHasAbility(trigger))
-          locatedPairs.push({ source, activated });
+          output.activatedPerk.push({ source, activated });
       }
     }
-    return locatedPairs;
+    return output;
   }
 
   private logBoard(msg?: string) {

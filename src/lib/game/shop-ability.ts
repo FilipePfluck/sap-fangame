@@ -85,7 +85,7 @@ export function fireStartOfTurn(board: Board, shop: ShopState) {
   });
 
   fireAllTriggers(
-    board.getAnyAbilityFor(Trigger.start_of_turn),
+    board.getAbilityFor(Trigger.start_of_turn),
     Trigger.start_of_turn,
     ctx
   );
@@ -104,7 +104,7 @@ export function fireEndOfTurn(board: Board, shop: ShopState, lastBattleResult: B
   };
 
   fireAllTriggers(
-    board.getAnyAbilityFor(Trigger.end_turn),
+    board.getAbilityFor(Trigger.end_turn),
     Trigger.end_turn,
     ctx
   );

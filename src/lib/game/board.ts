@@ -106,40 +106,15 @@ export class Board {
   getPetRegistry = () => this.petRegistry;
 
   getAbilityFor(trigger: Trigger): LocatedPet[] {
-    const output: LocatedPet[] = [];
-    this.pets.forEach((pet, index) => {
-      if (pet === null) return;
-      if (!pet.hasAbility(trigger)) return;
-      output.push(LocatedPet.fromIndex(this, index));
-    });
-
-    return output;
+    return [...this.getLocated(), ...this.faintQueue].filter(
+      (located) => located != null && located.pet.hasAbility(trigger)
+    );
   }
 
   getPerkAbilityFor(trigger: Trigger): LocatedPet[] {
-    const output: LocatedPet[] = [];
-    this.pets.forEach((pet, index) => {
-      if (pet === null) return;
-      if (pet.perkHasAbility(trigger))
-        output.push(LocatedPet.fromIndex(this, index));
-    });
-    return output;
-  }
-
-  // Fetches abilities from both Pets and their Perks that are relevant
-  getAnyAbilityFor(trigger: Trigger): LocatedPet[] {
-    const output: LocatedPet[] = [];
-    this.pets.forEach((pet, index) => {
-      if (pet === null) return;
-      if (pet.hasAbility(trigger)) {
-        output.push(LocatedPet.fromIndex(this, index));
-        return;
-      }
-
-      if (pet.perkHasAbility(trigger))
-        output.push(LocatedPet.fromIndex(this, index));
-    });
-    return output;
+    return [...this.getLocated(), ...this.faintQueue].filter(
+      (located) => located != null && located.pet.perkHasAbility(trigger)
+    );
   }
 
   getEventsFor(trigger: Trigger): LocatedPet[] {
@@ -168,6 +143,10 @@ export class Board {
     this.pets
       .filter((p) => p != null)
       .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+  getLocated = () =>
+    this.pets
+      .filter((p) => p != null)
+      .map((p) => LocatedPet.fromId(this, p.getId()));
   getOther = (pet: PetInstance) =>
     this.getLiving().filter((p) => pet.getId() != p.getId());
   back = (count = 1) => this.getLiving().slice(-count).reverse();
