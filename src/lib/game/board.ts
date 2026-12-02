@@ -179,7 +179,7 @@ export class Board {
     while (marchedArray.length > MAX_TEAM_SIZE) marchedArray.push(null);
 
     if (marchedArray != this.pets)
-      logFor(LOG_LEVEL.VERBOSE, "\tAdvancing pets forward");
+      logFor(LOG_LEVEL.VERBOSE, `\tAdvancing pets forward:\t${this.toString()}`);
     this.pets = marchedArray;
   };
 
@@ -192,7 +192,8 @@ export class Board {
   getFaintQueue = () => this.faintQueue;
   clearFaintQueue = () => (this.faintQueue = []);
   pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
-  resolveSummonQueue() {
+  // Resolves any pending summons, and returns true if anything was summoned, false if not
+  resolveSummonQueue(): boolean {
     for (const ref of this.summonQueue) {
       ref.skipsFriendSummoned = ref.skipsFriendSummoned ?? false;
       ref.waitsForSpace = ref.waitsForSpace ?? false;
@@ -200,6 +201,7 @@ export class Board {
       if (ref.waitsForSpace) ref.priority = SummonPriority.WAITS;
     }
 
+    // TODO - Move queue to being "assembled" and saved in priority instead to allow "peeking" at the top of the stack (to resolve properly by attack order)
     const priorityOrder = [
       SummonPriority.HIGH,
       SummonPriority.STANDARD,
@@ -207,9 +209,11 @@ export class Board {
       SummonPriority.WAITS,
     ];
     const flung: SummonReference[] = [];
+    let boardChanged = false;
     for (const priority of priorityOrder) {
       const queue = this.summonQueue.filter((r) => r.priority == priority);
       const failures = this.attemptSummonForAll(queue);
+      if (failures.length != queue.length) boardChanged = true;
       for (const failure of failures) {
         if (failure.waitsForSpace)
           failure.source.refundAbilityActivation(Trigger.faint);
@@ -223,6 +227,7 @@ export class Board {
         LOG_LEVEL.STANDARD,
         `\tFlung ${flung.map((r) => r.summoned.toString()).join(", ")}`
       );
+    return boardChanged;
   }
   hasSummons = () => this.summonQueue.length > 0;
 

@@ -8,7 +8,6 @@ import {
   Trigger,
 } from "@/lib/types";
 import { orderByAttack, sortAscending } from "@/lib/utils/random";
-import { compactApiBoard } from "@/lib/game/merge";
 import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
 import { isAbilityPerk } from "@/lib/perks/perk";
@@ -16,6 +15,7 @@ import { Board } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { LocatedPair } from "@/lib/game/event-handler";
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];
@@ -112,71 +112,6 @@ export function fireEndOfTurn(board: Board, shop: ShopState, lastBattleResult: B
   return { board, shop, goldDelta: ctx.gold?.delta ?? 0 };
 }
 
-// Fires the pet at `boardPosition`'s "faint" ability in the shop (used by
-// Pill). Faint abilities expect a compacted battle team, so the board is
-// compacted just to get correct neighbor/selfIndex math (e.g. Badger's
-// splash) — any summon() lands back in the vacated board slot.
-export function fireShopFaint(
-  board: (PetData | null)[],
-  boardPosition: number,
-  petRegistry: Record<string, StaticPet>
-): (PetData | null)[] {
-  // Faint abilities can buff other pets in place, so work on copies.
-  let newApiBoard = [...board];
-  const pet = newApiBoard[boardPosition];
-  if (!pet) return newApiBoard;
-
-  const def = petRegistry[pet.type];
-  const compacted = compactApiBoard(newApiBoard);
-  const selfIndex = compacted.indexOf(pet);
-
-  newApiBoard[boardPosition] = null;
-
-  const context = (self: PetData): BattleAbilityContext => ({
-    self,
-    selfIndex: compacted.indexOf(self),
-    team: compacted,
-    enemyTeam: [],
-    level: self.level,
-    summonRequests,
-    hurtPets: [],
-    petRegistry,
-    inShop: true,
-  });
-
-  getAbility(def, Trigger.faint)?.fn(context(pet));
-
-  if (isAbilityPerk(pet.perk) && pet.perk.trigger === Trigger.faint) {
-    const summonRequest = triggerEffect(pet.perk, { self: pet }).summonRequest;
-    if (summonRequest) {
-      summonRequests.push({ pet: summonRequest, afterIndex: selfIndex });
-    }
-  }
-
-  const behind = compacted[selfIndex + 1];
-  const friendAheadFaints = friendAheadAbility(
-    behind,
-    Trigger.friend_ahead_faints,
-    petRegistry
-  );
-  if (friendAheadFaints) friendAheadFaints(context(behind));
-
-  // Pill frees one slot, so any later summon requests are flung. There is no
-  // opposing team in the shop, so summons for it are dropped.
-  for (const request of summonRequests) {
-    if (request.onEnemyTeam) continue;
-    if (newApiBoard[boardPosition] !== null) break;
-    newApiBoard[boardPosition] = request.pet;
-    if (request.skipsFriendSummoned) continue;
-    newApiBoard = fireShopFriendSummoned(
-      newApiBoard,
-      boardPosition,
-      petRegistry
-    );
-  }
-
-  return newApiBoard;
-}
 
 export function fireAllTriggers(
   pets: LocatedPet[],

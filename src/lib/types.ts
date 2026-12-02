@@ -110,7 +110,6 @@ export type SourcelessAbilityContext = Partial<AbilityContext> & {
 
 export enum Trigger {
   sell,
-  // TODO - Verify if buy refers to pets, foods, or both
   pet_buy,
   food_buy,
   faint,

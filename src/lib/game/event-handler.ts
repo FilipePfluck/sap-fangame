@@ -1,0 +1,313 @@
+import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import { sortAscendingPair } from "@/lib/utils/random";
+import { Ability } from "@/lib/pets/ability";
+import { isAbilityPerk } from "@/lib/perks/perk";
+import { triggerEffect } from "@/lib/perks";
+import { Board } from "@/lib/game/board";
+
+const TRIGGER_ORDER = [
+  Trigger.start_of_turn,
+  Trigger.end_turn,
+  Trigger.before_attack,
+  Trigger.after_attack,
+  Trigger.sell,
+  Trigger.pet_buy,
+  Trigger.food_buy,
+  Trigger.summoned,
+  Trigger.start_of_battle,
+  Trigger.level_up,
+  Trigger.knock_out,
+  Trigger.hurt,
+  Trigger.ate_food,
+  Trigger.transformed,
+  Trigger.faint,
+];
+
+export type LocatedPair = {
+  source: LocatedPet;
+  activated: LocatedPet;
+};
+
+export class EventHandler {
+  private readonly playerTeam: Board;
+  private readonly opponentTeam?: Board;
+  private readonly isShop: boolean;
+
+  static forBattle(playerTeam: Board, opponentTeam: Board): EventHandler {
+    return new EventHandler(playerTeam, opponentTeam);
+  }
+
+  constructor(playerTeam: Board, opponentTeam?: Board) {
+    this.playerTeam = playerTeam;
+    if (opponentTeam) {
+      this.opponentTeam = opponentTeam;
+      this.isShop = false;
+    } else this.isShop = true;
+
+    if (this.playerTeam.getTeam() == Team.ENEMY)
+      logFor(
+        LOG_LEVEL.WARNING,
+        "EventHandler was provided a PlayerTeam that is actually an Enemy board!"
+      );
+
+    if (this.opponentTeam?.getTeam() == Team.PLAYER)
+      logFor(
+        LOG_LEVEL.WARNING,
+        "EventHandler was provided an EnemyTeam that is actually a Player board!"
+      );
+  }
+
+  private resolveFaint() {
+    let acted = false;
+    const willMarch = {
+      player: this.playerTeam.getFaintQueue().length > 0,
+      enemy: this.opponentTeam
+        ? this.opponentTeam.getFaintQueue().length > 0
+        : false,
+    };
+
+    this.playerTeam.clearFaintQueue();
+    if (this.opponentTeam) this.opponentTeam.clearFaintQueue();
+
+    // TODO - Player and Opponent team should resolve summons based on attack order, rather than always player first
+    if (this.playerTeam.hasSummons()) {}
+      acted = this.playerTeam.resolveSummonQueue() || acted;
+    if (this.opponentTeam && this.opponentTeam.hasSummons())
+      acted = this.opponentTeam.resolveSummonQueue() || acted;
+
+    if (acted) this.fireAllStoredTriggers();
+
+    if (willMarch.player) this.playerTeam.march()
+    if (this.opponentTeam && willMarch.enemy) this.opponentTeam.march();
+  }
+
+  // Used for sourceless events (ex: start of turn, end turn, start of battle)
+  activateAllFor(trigger: Trigger) {
+    this.activateFor(trigger, [
+      ...this.playerTeam.getAbilityFor(trigger),
+      ...(this.opponentTeam ? this.opponentTeam.getAbilityFor(trigger) : []),
+    ]);
+  }
+
+  activateFor(trigger: Trigger, target: LocatedPet[]) {
+    for (const ref of target) ref.pet.logEvent(trigger);
+    this.fireAllStoredTriggers();
+  }
+
+  // Fire all stored triggers present on both boards, including triggers generated
+  // while resolving existing triggers (ex: Blowfish sniping Blowfish)
+  fireAllStoredTriggers() {
+    let allTriggersResolved = false;
+
+    while (!allTriggersResolved) {
+      allTriggersResolved = true;
+      for (const trigger of TRIGGER_ORDER)
+        allTriggersResolved = this.fireStoredEvents(trigger);
+    }
+
+    // Recursively calls fireAllStoredTriggers until all faints and subsequent events are handled
+    this.resolveFaint();
+  }
+
+  // Returns true if it resolved any triggers, false if not
+  private fireStoredEvents(trigger: Trigger): boolean {
+    const eventSource = [
+      ...this.playerTeam.getEventsFor(trigger),
+      ...(this.opponentTeam ? this.opponentTeam.getEventsFor(trigger) : []),
+    ];
+
+    if (eventSource.length > 0) {
+      logFor(
+        LOG_LEVEL.VERBOSE,
+        `\t${Trigger[trigger]} event:\t${eventSource.map((p) => p.pet.toString()).join(",\t")}`
+      );
+      this.fireFor(trigger, eventSource);
+    }
+    return eventSource.length == 0;
+  }
+
+  private fireFor(trigger: Trigger, pets: LocatedPet[]) {
+    const { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
+
+    while (activatedPet.length > 0 && activatedPerk.length > 0) {
+      activatedPet.sort(sortAscendingPair);
+      activatedPerk.sort(sortAscendingPair);
+
+      const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
+      const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
+      const usePetQueue = petAttack > perkAttack;
+
+      if (usePetQueue) {
+        const activated = activatedPet.pop() as LocatedPair;
+        this.firePetAbility(trigger, activated);
+        this.attemptTigerRetrigger(trigger, activated);
+      } else {
+        const activated = activatedPerk.pop() as LocatedPair;
+        this.firePerkAbility(trigger, activated);
+      }
+    }
+
+    // TODO - I don't think this properly updates attack order
+    for (const pet of activatedPet.reverse()) {
+      this.firePetAbility(trigger, pet);
+      this.attemptTigerRetrigger(trigger, pet);
+    }
+
+    // TODO - I don't think this properly updates attack order
+    for (const pet of activatedPerk.reverse())
+      this.firePerkAbility(trigger, pet);
+  }
+
+  private firePetAbility(
+    trigger: Trigger,
+    locatedPair: LocatedPair,
+    override?: number
+  ) {
+    const { source, activated } = locatedPair;
+    if (source.pet == null) return;
+    if (activated.pet == null) return;
+    if (!activated.pet.hasAbility(trigger)) return;
+    const doesNotActivateFor = activated.pet.getStatic().doesNotActivate;
+    if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType()))
+      return;
+
+    const ctx = this.getContext(source, activated);
+    if (override) ctx.level = override;
+    const ability = activated.pet.getAbilities().get(trigger) as Ability;
+    ability.fn(ctx);
+  }
+
+  private attemptTigerRetrigger(trigger: Trigger, locatedPair: LocatedPair) {
+    // Does not activate in shop
+    if (this.isShop) return;
+
+    const { activated } = locatedPair;
+    if (this.opponentTeam == undefined && activated.team == Team.ENEMY)
+      throw new Error(
+        "Attempting to activate ability for enemy team without enemy"
+      );
+    const board =
+      activated.team == Team.PLAYER
+        ? this.playerTeam
+        : (this.opponentTeam as Board);
+    if (activated.pet == null) return;
+    const petBehind = board.behind(activated.pet.getId());
+    if (petBehind == null) return;
+    if (petBehind.getType() !== "Tiger") return;
+
+    this.firePetAbility(trigger, locatedPair, petBehind.getLevel());
+  }
+
+  private firePerkAbility(trigger: Trigger, locatedPair: LocatedPair) {
+    const { source, activated } = locatedPair;
+    if (activated.pet == null) return;
+
+    const perk = activated.pet.getPerk();
+    if (!isAbilityPerk(perk)) return;
+    if (perk.trigger !== trigger) return;
+
+    triggerEffect(perk, this.getContext(source, activated));
+  }
+
+  /**
+   * DO NOT EXTEND OFF THIS.  This is a temporary piece of bridge code - the
+   * Battle class itself should directly hold context in the future.
+   **/
+  private getContext(
+    source: LocatedPet,
+    activated: LocatedPet
+  ): AbilityContext {
+    if (this.opponentTeam == undefined)
+      return {
+        source: source,
+        self: activated,
+        team: this.playerTeam,
+        level: activated.pet.getLevel(),
+      };
+
+    const team =
+      source.team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
+    const enemyTeam =
+      source.team == Team.PLAYER ? this.opponentTeam : this.playerTeam;
+
+    return {
+      source: source,
+      self: activated,
+      team,
+      enemyTeam,
+      level: activated.pet.getLevel(),
+    };
+  }
+
+  private getLocatedPairs(
+    trigger: Trigger,
+    eventSource: LocatedPet[]
+  ): {
+    activatedPet: LocatedPair[];
+    activatedPerk: LocatedPair[];
+  } {
+    const potentiallyActivated = this.getActivatedBy(trigger);
+
+    const output = {
+      activatedPerk: [] as LocatedPair[],
+      activatedPet: [] as LocatedPair[],
+    };
+
+    // "Sourceless" triggers short circuit
+    switch (trigger) {
+      case Trigger.start_of_battle:
+      case Trigger.start_of_turn:
+      case Trigger.end_turn:
+        return {
+          activatedPerk: potentiallyActivated.perk.map((loc) =>
+            Object.create({ source: loc, activated: loc })
+          ),
+          activatedPet: potentiallyActivated.pet.map((loc) =>
+            Object.create({ source: loc, activated: loc })
+          ),
+        };
+    }
+
+    for (const source of eventSource) {
+      for (const activated of potentiallyActivated.pet) {
+        if (activated.isActivatedBy(trigger, source))
+          output.activatedPet.push({ source, activated });
+      }
+      for (const activated of potentiallyActivated.perk) {
+        const perk = activated.pet.getPerk();
+        if (!isAbilityPerk(perk))
+          throw new Error("Should not have an ability perk here");
+        if (activated.isActivatedByRelation(perk.relation, source))
+          output.activatedPerk.push({ source, activated });
+      }
+    }
+    return output;
+  }
+
+  private getActivatedBy(trigger: Trigger) {
+    return {
+      perk: [
+        ...this.playerTeam.getPerkAbilityFor(trigger),
+        ...this.playerTeam.getFaintQueue(),
+        ...(this.opponentTeam
+          ? [
+              ...this.opponentTeam.getPerkAbilityFor(trigger),
+              ...this.opponentTeam.getFaintQueue(),
+            ]
+          : []),
+      ].filter((loc) => loc.pet.perkHasAbility(trigger)),
+      pet: [
+        ...this.playerTeam.getAbilityFor(trigger),
+        ...this.playerTeam.getFaintQueue(),
+        ...(this.opponentTeam
+          ? [
+              ...this.opponentTeam.getAbilityFor(trigger),
+              ...this.opponentTeam.getFaintQueue(),
+            ]
+          : []),
+      ],
+    };
+  }
+}

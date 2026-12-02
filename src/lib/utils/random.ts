@@ -1,3 +1,5 @@
+import { LocatedPair } from "@/lib/game/event-handler";
+
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -45,3 +47,5 @@ export function* byCurrentAttack<T>(
 }
 
 export const sortAscending = (a: number, b: number) => a - b;
+export const sortAscendingPair = (a: LocatedPair, b: LocatedPair) =>
+  sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack());
