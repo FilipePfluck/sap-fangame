@@ -271,11 +271,6 @@ describe("Board", () => {
     });
   });
 
-  describe.todo("removeFainted", () => {
-    it("removes fainted pets from the board", () => {});
-    it("adds fainted pets to the FaintQueue", () => {});
-  });
-
   describe.todo("resolveSummonQueue", () => {
     it("summons new pets to the board", () => {});
     it("flings summons if there is insufficient space", () => {});

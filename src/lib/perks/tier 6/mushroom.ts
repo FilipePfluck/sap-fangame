@@ -1,4 +1,4 @@
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
@@ -10,6 +10,7 @@ export const MushroomPerk: AbilityPerk = {
   usesRemaining: DOES_NOT_DECAY,
 
   trigger: Trigger.faint,
+  relation: AbilityRelation.SELF,
 };
 
 export function mushroomEffect(ctx: AbilityContext): AbilityResponse {

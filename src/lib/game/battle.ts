@@ -59,8 +59,6 @@ export class Battle {
 
     this.forceActivateAll(Trigger.start_of_battle);
     this.fireAllStoredTriggers();
-    this.resolveFaint();
-
     this.updateResult();
 
     while (this.result.result == undefined) {
@@ -76,15 +74,12 @@ export class Battle {
 
       const description = `${playerFront.toString()} attacks ${enemyFront.toString()}.`;
       logFor(LOG_LEVEL.STANDARD, "\t" + description);
-      const dmgToOpponent = playerFront.attack(enemyFront);
-      const dmgToPlayer = enemyFront.attack(playerFront);
+      playerFront.attack(enemyFront);
+      enemyFront.attack(playerFront);
 
       playerFront.logEvent(Trigger.after_attack);
       enemyFront.logEvent(Trigger.after_attack);
-
-      this.resolveFaint();
-
-      // Newly generated triggers include KO
+      this.fireAllStoredTriggers();
 
       this.recordBattleStep(description);
       this.updateResult();
@@ -100,24 +95,24 @@ export class Battle {
   }
 
   private resolveFaint() {
-    this.playerTeam.removeFainted();
-    this.opponentTeam.removeFainted();
-
-    const faintedQueue = [
-      ...this.playerTeam.getFaintQueue(),
-      ...this.opponentTeam.getFaintQueue(),
-    ];
-
-    this.fireFor(Trigger.faint, faintedQueue);
-    this.fireAllStoredTriggers();
-
+    let acted = false;
     this.playerTeam.clearFaintQueue();
     this.opponentTeam.clearFaintQueue();
 
-    this.playerTeam.resolveSummonQueue();
-    this.opponentTeam.resolveSummonQueue();
+    // TODO - Player and Opponent team should resolve summons based on attack order, rather than always player first
+    if (this.playerTeam.hasSummons()) {
+      this.playerTeam.resolveSummonQueue();
+      acted = true;
+    }
 
-    this.fireAllStoredTriggers();
+    if (this.opponentTeam.hasSummons()) {
+      this.opponentTeam.resolveSummonQueue();
+      acted = true;
+    }
+
+    this.playerTeam.march();
+    this.opponentTeam.march();
+    if (acted) this.fireAllStoredTriggers();
   }
 
   // Used for global events (ex: start_of_battle) that do not have a Pet as a source
@@ -141,6 +136,7 @@ export class Battle {
       Trigger.summoned,
       Trigger.hurt,
       Trigger.knock_out,
+      Trigger.faint,
     ];
     let allTriggersResolved = false;
 
@@ -149,6 +145,9 @@ export class Battle {
       for (const trigger of triggerOrder)
         allTriggersResolved = this.fireStoredEvents(trigger);
     }
+
+    // Recursively calls fireAllStoredTriggers until all faints and subsequent events are handled
+    this.resolveFaint();
   }
 
   // Returns true if it resolved any triggers, false if not
@@ -171,8 +170,7 @@ export class Battle {
   private fireFor(trigger: Trigger, pets: LocatedPet[]) {
     const { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
 
-    console.log(`Initial perk queue: ${activatedPerk.map(p => p.activated.pet.toString())}`);
-    while (activatedPet.length > 0 || activatedPerk.length > 0) {
+    while ((activatedPet.length > 0) && (activatedPerk.length > 0)) {
       activatedPet.sort((a, b) =>
         sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
       );
@@ -180,25 +178,28 @@ export class Battle {
         sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack())
       );
 
-      let usePetQueue = false;
-      if (activatedPet.length == 0 && activatedPerk.length > 0) break;
-      else if (activatedPerk.length == 0) usePetQueue = true;
-      else if (activatedPet.length == 0) usePetQueue = false;
-      else {
-        const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
-        const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
-        usePetQueue = petAttack > perkAttack;
-      }
+      const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
+      const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
+      const usePetQueue = petAttack > perkAttack;
 
       if (usePetQueue) {
         const activated = activatedPet.pop() as LocatedPair;
         this.firePetAbility(trigger, activated);
         this.attemptTigerRetrigger(trigger, activated);
+
       } else {
         const activated = activatedPerk.pop() as LocatedPair;
         this.firePerkAbility(trigger, activated);
       }
     }
+
+    for (const pet of activatedPet.reverse()) {
+      this.firePetAbility(trigger, pet);
+      this.attemptTigerRetrigger(trigger, pet);
+    }
+
+    for (const pet of activatedPerk.reverse())
+      this.firePerkAbility(trigger, pet);
   }
 
   private firePetAbility(
@@ -286,11 +287,15 @@ export class Battle {
     const potentiallyActivated = {
       perk: [
         ...this.playerTeam.getPerkAbilityFor(trigger),
+        ...this.playerTeam.getFaintQueue(),
         ...this.opponentTeam.getPerkAbilityFor(trigger),
-      ],
+        ...this.opponentTeam.getFaintQueue(),
+      ].filter(loc => loc.pet.perkHasAbility(trigger)),
       pet: [
         ...this.playerTeam.getAbilityFor(trigger),
+        ...this.playerTeam.getFaintQueue(),
         ...this.opponentTeam.getAbilityFor(trigger),
+        ...this.opponentTeam.getFaintQueue(),
       ],
     };
 
@@ -316,13 +321,13 @@ export class Battle {
 
     for (const source of eventSource) {
       for (const activated of potentiallyActivated.pet) {
-        console.log(`Activated defined: ${activated.pet.toString()}`);
-        console.log(`Source defined: ${source.pet.toString()}`);
         if (activated.isActivatedBy(trigger, source))
           output.activatedPet.push({ source, activated });
       }
       for (const activated of potentiallyActivated.perk) {
-        if (activated.pet.perkHasAbility(trigger))
+        const perk = activated.pet.getPerk();
+        if (!isAbilityPerk(perk)) throw new Error("Should not have an ability perk here");
+        if (activated.isActivatedByRelation(perk.relation, source))
           output.activatedPerk.push({ source, activated });
       }
     }

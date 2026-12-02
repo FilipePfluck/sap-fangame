@@ -1,4 +1,4 @@
-import { AbilityContext, Trigger } from "@/lib/types";
+import { AbilityContext, AbilityRelation, Trigger } from "@/lib/types";
 import { BasePerkType, DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
 
@@ -8,6 +8,7 @@ export const CakePerk: BasePerkType | AbilityPerk = {
   usesRemaining: DOES_NOT_DECAY,
 
   trigger: Trigger.end_turn,
+  relation: AbilityRelation.SELF,
 };
 
 export function cakeEffect(ctx: AbilityContext): AbilityResponse {

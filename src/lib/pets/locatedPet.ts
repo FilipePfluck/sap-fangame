@@ -1,6 +1,7 @@
 import { PetInstance } from "@/lib/pets/pet";
 import { AbilityRelation, Team, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
+import { AbilityPerk } from "@/lib/perks/perk";
 
 
 export class LocatedPet {
@@ -11,6 +12,7 @@ export class LocatedPet {
   private readonly AHEAD = 1;
   private readonly BEHIND = -1;
 
+  // Finds the relevant pet, checking both FaintQueue and the Board
   static fromId(board: Board, id: number): LocatedPet {
     const fromFaintQueue = board
       .getFaintQueue()
@@ -22,6 +24,7 @@ export class LocatedPet {
     throw new Error("Could not find ID on board or in faint queue");
   }
 
+  // Finds the relevant pet, checking the exact board index
   static fromIndex(board: Board, index: number) {
     const pet = board.get(index);
     if (pet == null) throw new Error("Could not find pet.");
@@ -37,8 +40,11 @@ export class LocatedPet {
   isActivatedBy(trigger: Trigger, pet: LocatedPet) {
     const ability = this.pet.getAbilities().get(trigger);
     if (ability == undefined) return false;
+    return this.isActivatedByRelation(ability.relation, pet);
+  }
 
-    switch (ability.relation) {
+  isActivatedByRelation(relation: AbilityRelation, pet: LocatedPet) {
+    switch (relation) {
       case AbilityRelation.SELF:
         return this.isSelf(pet);
 

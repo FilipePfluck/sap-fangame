@@ -1,4 +1,4 @@
-import { DamageType, Trigger } from "@/lib/types";
+import { AbilityRelation, DamageType, Trigger } from "@/lib/types";
 
 export const DOES_NOT_DECAY = -1;
 
@@ -24,6 +24,7 @@ export interface DefensivePerk extends BasePerkType {
 
 export interface AbilityPerk extends BasePerkType {
   trigger: Trigger;
+  relation: AbilityRelation;
 }
 
 export function isPerkUsed(type: DamageType, perk: DefensivePerk) {

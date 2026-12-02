@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { pet, registryWith } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
-import { PET_REGISTRY } from "@/lib/pets";
 import { getMinimumXpFor } from "@/lib/game/board";
 
 describe("Whale", () => {

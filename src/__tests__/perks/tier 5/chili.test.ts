@@ -29,10 +29,19 @@ describe("Chili", () => {
 
   it("fires the second enemy's Hurt ability", () => {
     const { steps } = simulateBattle(
-      [pet({ type: "Sloth", perk: ChiliPerk })],
-      [pet({ type: "Sloth" }), pet({ type: "Peacock", health: 6 })]
+      [pet({ type: "Sloth", perk: ChiliPerk, health: 10 })],
+      [pet({ type: "Sloth", health: 10 }), pet({ type: "Peacock", health: 6 })]
     );
 
-    expect(steps[1].defenderTeam[0].attack).toBe(4);
+    expect(steps[1].defenderTeam[1].attack).toBe(4);
+  });
+
+  it("works on faint", () => {
+    const { steps } = simulateBattle(
+      [pet({ type: "Sloth", perk: ChiliPerk })],
+      [pet({ type: "Sloth" }), pet({ health: 6 })]
+    );
+
+    expect(steps[1].defenderTeam[0].health).toBe(1);
   });
 });

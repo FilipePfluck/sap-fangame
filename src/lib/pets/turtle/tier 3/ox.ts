@@ -6,7 +6,6 @@ import {
   ProcessChange,
 } from "@/lib/pets/ability";
 
-const TRIGGER_LIMIT = 1;
 
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
@@ -21,10 +20,10 @@ export const Ox: Readonly<StaticPet> = {
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,
-        TRIGGER_LIMIT
+        ctx.level
       );
-
       if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [1, 0] },
         perk: { type: MelonPerk },

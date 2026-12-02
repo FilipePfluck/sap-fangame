@@ -1,32 +1,31 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { Trigger } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 
 describe("Ox", () => {
   it.each([
-    { level: 1, friendAhead: pet() },
-    { level: 2, friendAhead: pet({ perk: HoneyPerk }) },
+    { level: 1, expected: { attack: 2, perk: MelonPerk } },
+    { level: 2, expected: { attack: 3, perk: MelonPerk } },
   ])(
     "gains Melon and +1 attack when its friend ahead faints $level times at level $level",
-    ({ level, friendAhead }) => {
+    ({ level, expected }) => {
       const { steps } = simulateBattle(
         [
-          friendAhead,
+          pet({ type: "Deer" }),
           pet({ type: "Ox", level }),
+          pet(),
+          pet(),
+          pet({ type: "Fly" }),
         ],
-        [pet()]
+        [pet({ attack: 50, health: 50 })]
       );
 
-      const lastStep = steps.length - 1;
-      expect(steps[lastStep].attackerTeam[0]).toMatchObject({
+      expect(steps[2].attackerTeam[1]).toMatchObject({
         type: "Ox",
-        attack: 2,
-        health: 1,
-        perk: MelonPerk
-      })
+        ...expected,
+      });
     }
   );
 

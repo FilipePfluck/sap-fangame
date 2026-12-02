@@ -1,11 +1,4 @@
-import {
-  AbilityData,
-  DamageType,
-  type PetData,
-  PetTooltip,
-  type StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityData, DamageType, type PetData, PetTooltip, type StaticPet, Trigger, } from "@/lib/types";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
@@ -292,7 +285,6 @@ export class PetInstance {
   // Deal damage to the targetPet while logging relevant events (Hurt, Knockout, Faint)
   attack(targetPet: PetInstance) {
     const { damage, instantKill, decayPerk } = this.getDamage();
-    const initialKOs = this.getLoggedEvents(Trigger.knock_out);
     const realDamage = targetPet.takeDamage(damage, this, DamageType.DIRECT);
 
     if (realDamage > 0 && instantKill) {
@@ -301,8 +293,7 @@ export class PetInstance {
       if (decayPerk) this.decayPerk();
 
       // May have already gotten a knock-out without the perk - check to avoid double logging
-      if (this.getLoggedEvents(Trigger.knock_out) == initialKOs)
-        this.logEvent(Trigger.knock_out);
+      this.setEvent(Trigger.knock_out, 1)
 
       // Other offensive perks always decay, regardless of if they had a tangible impact
     } else if (decayPerk) this.decayPerk();

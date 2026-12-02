@@ -1,13 +1,5 @@
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE } from "@/lib/rules";
-import {
-  AbilityContext,
-  ApiBoard,
-  PetData,
-  ShopState,
-  StaticPet,
-  Team,
-  Trigger,
-} from "@/lib/types";
+import { AbilityContext, ApiBoard, PetData, ShopState, StaticPet, Team, Trigger, } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
@@ -106,13 +98,13 @@ export class Board {
   getPetRegistry = () => this.petRegistry;
 
   getAbilityFor(trigger: Trigger): LocatedPet[] {
-    return [...this.getLocated(), ...this.faintQueue].filter(
+    return this.getLocated().filter(
       (located) => located != null && located.pet.hasAbility(trigger)
     );
   }
 
   getPerkAbilityFor(trigger: Trigger): LocatedPet[] {
-    return [...this.getLocated(), ...this.faintQueue].filter(
+    return this.getLocated().filter(
       (located) => located != null && located.pet.perkHasAbility(trigger)
     );
   }
@@ -125,7 +117,11 @@ export class Board {
       .forEach((pet) => {
         while (pet.getLoggedEvents(trigger) > 0) {
           pet.resolveLoggedEventTrigger(trigger);
-          output.push(LocatedPet.fromIndex(this, this.getIndexOf(pet.getId())));
+          const locatedPet = LocatedPet.fromIndex(
+            this,
+            this.getIndexOf(pet.getId())
+          );
+          output.push(locatedPet);
         }
       });
 
@@ -136,6 +132,13 @@ export class Board {
       }
     });
 
+    if (trigger == Trigger.faint) {
+      for (const entry of output) {
+        this.faintQueue.push(entry);
+        this.pets[entry.index] = null;
+      }
+    }
+
     return output;
   }
 
@@ -143,6 +146,7 @@ export class Board {
     this.pets
       .filter((p) => p != null)
       .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+  // Fetches all LocatedPets present on the board, including currently fainting
   getLocated = () =>
     this.pets
       .filter((p) => p != null)
@@ -185,17 +189,6 @@ export class Board {
     if (source && target) source.attack(target);
   };
 
-  removeFainted() {
-    this.pets = this.pets.map((pet) => {
-      if (pet == null) return null;
-      if (pet.getLoggedEvents(Trigger.faint) == 0) return pet;
-      this.faintQueue.push(
-        LocatedPet.fromIndex(this, this.getIndexOf(pet.getId()))
-      );
-      return null;
-    });
-  }
-
   getFaintQueue = () => this.faintQueue;
   clearFaintQueue = () => (this.faintQueue = []);
   pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
@@ -230,9 +223,8 @@ export class Board {
         LOG_LEVEL.STANDARD,
         `\tFlung ${flung.map((r) => r.summoned.toString()).join(", ")}`
       );
-
-    this.march();
   }
+  hasSummons = () => this.summonQueue.length > 0;
 
   // Returns any unsuccessful summons
   private attemptSummonForAll(pool: SummonReference[]) {
