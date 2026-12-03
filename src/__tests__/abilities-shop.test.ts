@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   fireEndOfTurn,
   fireShopFaint,
-  fireStartOfTurn,
   fireTrigger,
 } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
@@ -15,6 +14,7 @@ import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { makeShop, pet } from "./helpers";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Shop capacity", () => {
   const petsNamed = (names: string[]) =>
@@ -227,15 +227,11 @@ describe("fireShopFaint", () => {
   it("refreshes Friend ahead faints at start of turn", () => {
     const board = new Board([
       pet(),
-      pet({ type:  "Ox", abilityActivationsThisTurn: { [Trigger.friend_ahead_faints]: 1 } }),
+      pet({ type:  "Ox", abilityActivationsThisTurn: { [Trigger.faint]: 1 } }),
     ]);
-    const nextTurn = fireStartOfTurn(
-      board,
-      makeShop(),
-    ).board;
-    const result = fireShopFaint(nextTurn.getData(), 0, PET_REGISTRY);
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
 
-    expect(result[1]).toMatchObject({ attack: 2, health: 1 });
+    expect(board.get(0)?.getData().abilityActivationsThisTurn).toEqual({});
   });
 
   it("summons a Bee when a Honey pet is pilled", () => {

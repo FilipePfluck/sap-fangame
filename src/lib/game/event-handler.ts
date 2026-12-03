@@ -32,19 +32,24 @@ export type LocatedPair = {
 
 export class EventHandler {
   private readonly playerTeam: Board;
-  private readonly opponentTeam?: Board;
-  private readonly isShop: boolean;
+  private readonly enemyTeam?: Board;
+  private readonly baseContext: Partial<AbilityContext>;
 
-  static forBattle(playerTeam: Board, opponentTeam: Board): EventHandler {
-    return new EventHandler(playerTeam, opponentTeam);
+  static forBattle(
+    playerTeam: Board,
+    enemyTeam: Board,
+    ctx?: Partial<AbilityContext>
+  ): EventHandler {
+    return new EventHandler(playerTeam, { ...ctx, enemyTeam  });
   }
 
-  constructor(playerTeam: Board, opponentTeam?: Board) {
+  constructor(playerTeam: Board, ctx: Partial<AbilityContext>) {
     this.playerTeam = playerTeam;
-    if (opponentTeam) {
-      this.opponentTeam = opponentTeam;
-      this.isShop = false;
-    } else this.isShop = true;
+    if (ctx.enemyTeam) {
+      this.enemyTeam = ctx.enemyTeam;
+      ctx.inShop = false;
+    } else ctx.inShop = true;
+    this.baseContext = ctx;
 
     if (this.playerTeam.getTeam() == Team.ENEMY)
       logFor(
@@ -52,7 +57,7 @@ export class EventHandler {
         "EventHandler was provided a PlayerTeam that is actually an Enemy board!"
       );
 
-    if (this.opponentTeam?.getTeam() == Team.PLAYER)
+    if (this.enemyTeam?.getTeam() == Team.PLAYER)
       logFor(
         LOG_LEVEL.WARNING,
         "EventHandler was provided an EnemyTeam that is actually a Player board!"
@@ -63,32 +68,40 @@ export class EventHandler {
     let acted = false;
     const willMarch = {
       player: this.playerTeam.getFaintQueue().length > 0,
-      enemy: this.opponentTeam
-        ? this.opponentTeam.getFaintQueue().length > 0
+      enemy: this.enemyTeam
+        ? this.enemyTeam.getFaintQueue().length > 0
         : false,
     };
 
     this.playerTeam.clearFaintQueue();
-    if (this.opponentTeam) this.opponentTeam.clearFaintQueue();
+    if (this.enemyTeam) this.enemyTeam.clearFaintQueue();
 
     // TODO - Player and Opponent team should resolve summons based on attack order, rather than always player first
-    if (this.playerTeam.hasSummons()) {}
-      acted = this.playerTeam.resolveSummonQueue() || acted;
-    if (this.opponentTeam && this.opponentTeam.hasSummons())
-      acted = this.opponentTeam.resolveSummonQueue() || acted;
+    if (this.playerTeam.hasSummons()) {
+    }
+    acted = this.playerTeam.resolveSummonQueue() || acted;
+    if (this.enemyTeam && this.enemyTeam.hasSummons())
+      acted = this.enemyTeam.resolveSummonQueue() || acted;
 
     if (acted) this.fireAllStoredTriggers();
 
-    if (willMarch.player) this.playerTeam.march()
-    if (this.opponentTeam && willMarch.enemy) this.opponentTeam.march();
+    if (willMarch.player) this.playerTeam.march();
+    if (this.enemyTeam && willMarch.enemy) this.enemyTeam.march();
   }
 
   // Used for sourceless events (ex: start of turn, end turn, start of battle)
   activateAllFor(trigger: Trigger) {
     this.activateFor(trigger, [
       ...this.playerTeam.getAbilityFor(trigger),
-      ...(this.opponentTeam ? this.opponentTeam.getAbilityFor(trigger) : []),
+      ...(this.enemyTeam ? this.enemyTeam.getAbilityFor(trigger) : []),
     ]);
+
+    // Special case for Start of Turn - when fired, it resets all pet's temporary stats
+    if (trigger == Trigger.start_of_turn)
+      this.playerTeam.getLiving().forEach((p) => {
+        p.clearTemporaryStats();
+        p.clearAbilityActivation();
+      });
   }
 
   activateFor(trigger: Trigger, target: LocatedPet[]) {
@@ -115,7 +128,7 @@ export class EventHandler {
   private fireStoredEvents(trigger: Trigger): boolean {
     const eventSource = [
       ...this.playerTeam.getEventsFor(trigger),
-      ...(this.opponentTeam ? this.opponentTeam.getEventsFor(trigger) : []),
+      ...(this.enemyTeam ? this.enemyTeam.getEventsFor(trigger) : []),
     ];
 
     if (eventSource.length > 0) {
@@ -181,17 +194,17 @@ export class EventHandler {
 
   private attemptTigerRetrigger(trigger: Trigger, locatedPair: LocatedPair) {
     // Does not activate in shop
-    if (this.isShop) return;
+    if (this.baseContext.inShop) return;
 
     const { activated } = locatedPair;
-    if (this.opponentTeam == undefined && activated.team == Team.ENEMY)
+    if (this.enemyTeam == undefined && activated.team == Team.ENEMY)
       throw new Error(
         "Attempting to activate ability for enemy team without enemy"
       );
     const board =
       activated.team == Team.PLAYER
         ? this.playerTeam
-        : (this.opponentTeam as Board);
+        : (this.enemyTeam as Board);
     if (activated.pet == null) return;
     const petBehind = board.behind(activated.pet.getId());
     if (petBehind == null) return;
@@ -219,8 +232,9 @@ export class EventHandler {
     source: LocatedPet,
     activated: LocatedPet
   ): AbilityContext {
-    if (this.opponentTeam == undefined)
+    if (this.enemyTeam == undefined)
       return {
+        ...this.baseContext,
         source: source,
         self: activated,
         team: this.playerTeam,
@@ -228,11 +242,12 @@ export class EventHandler {
       };
 
     const team =
-      source.team == Team.PLAYER ? this.playerTeam : this.opponentTeam;
+      source.team == Team.PLAYER ? this.playerTeam : this.enemyTeam;
     const enemyTeam =
-      source.team == Team.PLAYER ? this.opponentTeam : this.playerTeam;
+      source.team == Team.PLAYER ? this.enemyTeam : this.playerTeam;
 
     return {
+      ...this.baseContext,
       source: source,
       self: activated,
       team,
@@ -291,20 +306,20 @@ export class EventHandler {
       perk: [
         ...this.playerTeam.getPerkAbilityFor(trigger),
         ...this.playerTeam.getFaintQueue(),
-        ...(this.opponentTeam
+        ...(this.enemyTeam
           ? [
-              ...this.opponentTeam.getPerkAbilityFor(trigger),
-              ...this.opponentTeam.getFaintQueue(),
+              ...this.enemyTeam.getPerkAbilityFor(trigger),
+              ...this.enemyTeam.getFaintQueue(),
             ]
           : []),
       ].filter((loc) => loc.pet.perkHasAbility(trigger)),
       pet: [
         ...this.playerTeam.getAbilityFor(trigger),
         ...this.playerTeam.getFaintQueue(),
-        ...(this.opponentTeam
+        ...(this.enemyTeam
           ? [
-              ...this.opponentTeam.getAbilityFor(trigger),
-              ...this.opponentTeam.getFaintQueue(),
+              ...this.enemyTeam.getAbilityFor(trigger),
+              ...this.enemyTeam.getFaintQueue(),
             ]
           : []),
       ],

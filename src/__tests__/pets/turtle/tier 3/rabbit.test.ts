@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { fireStartOfTurn } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
 import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple, Cupcake } from "@/lib/foods";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Rabbit", () => {
   it("gives the fed friend health, including when Rabbit eats", () => {
@@ -27,7 +27,7 @@ describe("Rabbit", () => {
 
     expect(board.get(1)?.getHealth()).toBe(8);
 
-    fireStartOfTurn(board, makeShop());
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
     applyFoodEffect(Apple, board, 1, PET_REGISTRY);
 
     expect(board.get(1)?.getHealth()).toBe(10);
@@ -35,10 +35,10 @@ describe("Rabbit", () => {
 
   it("keeps its permanent health bonus when Cupcake expires", () => {
     const board = new Board([pet({ type: "Rabbit" }), pet({ type: "Ant" })]);
-    const fed = applyFoodEffect(Cupcake, board, 1, PET_REGISTRY);
-    const nextTurn = fireStartOfTurn(fed, makeShop()).board;
+    applyFoodEffect(Cupcake, board, 1, PET_REGISTRY);
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
 
-    expect(nextTurn.get(1)?.getStats()).toMatchObject([1, 2]);
+    expect(board.get(1)?.getStats()).toMatchObject([1, 2]);
   });
 
   it("does not trigger when skipsFriendAteFood = true", () => {

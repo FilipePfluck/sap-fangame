@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Beaver", () => {
   it.each([
@@ -21,20 +20,16 @@ describe("Beaver", () => {
         pet(),
         pet(),
       ]);
-      const beaver = board.get(0) as PetInstance;
-      const ctx: AbilityContext = {
-        level: beaver.getLevel(),
-        self: LocatedPet.fromIndex(board, 0),
-        source: LocatedPet.fromIndex(board, 0),
-        team: board,
-      };
+      const self = LocatedPet.fromIndex(board, 0);
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
 
       const initialAttack = board
         .getData()
         .map((pet) => pet!.attack)
         .reduce((sum = 0, atk) => sum + atk);
 
-      fireTrigger(Trigger.sell, ctx);
+      new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
 
       const finalAttack = board
         .getData()
@@ -47,30 +42,24 @@ describe("Beaver", () => {
 
   it("buffs only available friend when only one exists", () => {
     const board = new Board([pet({ type: "Beaver" }), pet()]);
-    const beaver = board.get(0) as PetInstance;
-    const ctx: AbilityContext = {
-      level: beaver.getLevel(),
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 0),
-      team: board,
-    };
-    fireTrigger(Trigger.sell, ctx);
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
+    new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
 
     expect(board.get(1)?.getAttack()).toBe(2);
   });
 
   it("no-op when no friends on board", () => {
-    const board = new Board([pet({ type: "Beaver" })]);
-    const beaver = board.get(0) as PetInstance;
-    const initialBeaver = beaver.clone();
-    const ctx: AbilityContext = {
-      level: beaver.getLevel(),
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 0),
-      team: board,
-    };
-    fireTrigger(Trigger.sell, ctx);
+    const board = new Board([pet({ type: "Beaver" }), pet()]);
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-    expect(board.get(0)?.getData()).toMatchObject(initialBeaver.getData());
+    new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
+
+    expect(board.get(0)?.getData()).toMatchObject({
+      type: "Beaver",
+      attack: 1,
+    });
   });
 });

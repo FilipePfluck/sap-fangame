@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { applyFoodEffect } from "@/lib/foods/food";
-import { fireStartOfTurn } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/tier 5/chocolate";
 import { MeatBone } from "@/lib/foods/tier 2/meat-bone";
 import { Trigger } from "@/lib/types";
-import { EMPTY_SHOP, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Cat", () => {
   it.each([
@@ -42,10 +42,7 @@ describe("Cat", () => {
       pet({ type: "Ant" }),
       pet({ type: "Cat", abilityActivationsThisTurn: { [Trigger.food_buy]: 2 } }),
     ]);
-    board = fireStartOfTurn(
-      board,
-      EMPTY_SHOP
-    ).board;
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
     board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
     expect(board.get(0)?.getStats()).toMatchObject([3, 3]);

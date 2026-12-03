@@ -87,6 +87,7 @@ export type AbilityContext = {
   // itself.
   justStocked?: Set<object>;
   bought?: {
+    // TODO - Consider removing as this is already tracked using source
     pet?: StaticPet;
     food?: BoughtFood;
   };

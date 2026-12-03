@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
-import { fireStartOfTurn, fireTrigger } from "@/lib/game/shop-ability";
+import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { Trigger } from "@/lib/types";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Ability order", () => {
   it("fires shop abilities from highest to lowest", () => {
@@ -13,8 +14,9 @@ describe("Ability order", () => {
       pet({ type: "Worm" }),
       pet({ type: "Squirrel", attack: 2 }),
     ]);
+    const shop = makeShop();
+    new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    const { shop } = fireStartOfTurn(board, makeShop());
     expect(shop.foods[0].discount).toBe(1);
   });
 

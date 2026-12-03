@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { fireStartOfTurn } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Giraffe", () => {
   it.each([
@@ -26,24 +28,24 @@ describe("Giraffe", () => {
     "gives the nearest $level friend(s) ahead +1/+1 at level $level",
     ({ level, expected }) => {
       const board = new Board([pet(), pet(), pet(), pet({ type: "Giraffe", level })]);
-      const { board: result } = fireStartOfTurn(
-        board,
-        makeShop()
-      );
+      const self = LocatedPet.fromIndex(board, 3);
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-      expect(result.get(0)?.getData()).toMatchObject(expected[0]);
-      expect(result.get(1)?.getData()).toMatchObject(expected[1]);
-      expect(result.get(2)?.getData()).toMatchObject(expected[2]);
+      new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+      expect(board.get(0)?.getData()).toMatchObject(expected[0]);
+      expect(board.get(1)?.getData()).toMatchObject(expected[1]);
+      expect(board.get(2)?.getData()).toMatchObject(expected[2]);
     }
   );
 
   it("does not buff a friend behind", () => {
     const board = new Board([pet({ type: "Giraffe" }), pet()]);
-    const { board: result } = fireStartOfTurn(
-      board,
-      makeShop()
-    );
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-    expect(result.get(1)?.getStats()).toEqual([1, 1]);
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+    expect(board.get(1)?.getStats()).toEqual([1, 1]);
   });
 });

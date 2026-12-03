@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { fireStartOfTurn, fireTrigger } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Dragon", () => {
   it.each([
@@ -12,32 +12,23 @@ describe("Dragon", () => {
     { level: 3, expected: 4 },
   ])("gives friends +$level/+$level at level $level", ({ level, expected }) => {
     const board = new Board([pet({ type: "Dragon", level }), pet()]);
-    const ctx: AbilityContext = {
-      team: board,
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 1),
-      bought: {
-        pet: board.get(1)!.getStatic(),
-      },
-      level: board.get(0)!.getLevel(),
-    };
-    fireTrigger(Trigger.pet_buy, ctx);
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    events.activateFor(Trigger.pet_buy, [bought]);
 
     expect(board.get(1)?.getStats()).toMatchObject([expected, expected]);
   });
 
   it("works at most four times per turn", () => {
     const board = new Board([pet({ type: "Dragon" }), pet()]);
-    const ctx: AbilityContext = {
-      team: board,
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 1),
-      bought: {
-        pet: board.get(1)!.getStatic(),
-      },
-      level: board.get(0)!.getLevel(),
-    };
-    for (let i = 0; i < 10; i++) fireTrigger(Trigger.pet_buy, ctx);
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+
+    for (let i = 0; i < 10; i++) events.activateFor(Trigger.pet_buy, [bought]);
 
     expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
   });
@@ -47,37 +38,27 @@ describe("Dragon", () => {
       pet({ type: "Dragon" }),
       pet({ type: "Hedgehog" }),
     ]);
-    const ctx: AbilityContext = {
-      team: board,
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 1),
-      bought: {
-        pet: board.get(1)?.getStatic(),
-      },
-      level: board.get(0)!.getLevel(),
-    };
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    events.activateFor(Trigger.pet_buy, [bought]);
 
-    fireTrigger(Trigger.pet_buy, ctx);
     expect(board.get(1)?.getStats()).toMatchObject([1, 1]);
   });
 
   it("resets the four-per-turn limit at start of turn", () => {
     const board = new Board([pet({ type: "Dragon" }), pet()]);
-    const ctx: AbilityContext = {
-      team: board,
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 1),
-      bought: {
-        pet: board.get(1)!.getStatic(),
-      },
-      level: board.get(0)!.getLevel(),
-    };
+    const bought = LocatedPet.fromIndex(board, 1);
 
-    for (let i = 0; i < 10; i++) fireTrigger(Trigger.pet_buy, ctx);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    for (let i = 0; i < 10; i++) events.activateFor(Trigger.pet_buy, [bought]);
     expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
 
-    fireStartOfTurn(board, makeShop());
-    fireTrigger(Trigger.pet_buy, ctx);
+    events.activateAllFor(Trigger.start_of_turn);
+    events.activateFor(Trigger.pet_buy, [bought]);
     expect(board.get(1)?.getStats()).toMatchObject([6, 6]);
   });
 });

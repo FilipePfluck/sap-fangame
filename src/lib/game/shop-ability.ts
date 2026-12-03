@@ -15,7 +15,6 @@ import { Board } from "@/lib/game/board";
 import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { LocatedPair } from "@/lib/game/event-handler";
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];
@@ -68,29 +67,6 @@ export function resolveExperienceLevelUps(
     result = { ...leveled, goldDelta: result.goldDelta + leveled.goldDelta };
   }
   return result;
-}
-
-export function fireStartOfTurn(board: Board, shop: ShopState) {
-  shop = cloneShop(shop);
-  const ctx: Partial<AbilityContext> = {
-    team: board,
-    shop,
-    inShop: true,
-    gold: { delta: 0 },
-  };
-
-  board.getLiving().forEach(p => {
-    p.clearTemporaryStats();
-    p.clearAbilityActivation();
-  });
-
-  fireAllTriggers(
-    board.getAbilityFor(Trigger.start_of_turn),
-    Trigger.start_of_turn,
-    ctx
-  );
-
-  return { board, shop, goldDelta: ctx.gold?.delta ?? 0 };
 }
 
 export function fireEndOfTurn(board: Board, shop: ShopState, lastBattleResult: BattleResult) {

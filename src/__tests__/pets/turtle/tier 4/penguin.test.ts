@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { fireStartOfTurn } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Penguin", () => {
   it.each([
@@ -16,7 +18,10 @@ describe("Penguin", () => {
         pet({ level: 2 }),
         pet({ level: 3 }),
       ]);
-      fireStartOfTurn(board, makeShop());
+      const self = LocatedPet.fromIndex(board, 0);
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
+      new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
 
       expect(board.get(1)?.getStats()).toMatchObject([ expected, expected ]);
       expect(board.get(2)?.getStats()).toMatchObject([ expected, expected ]);
@@ -30,7 +35,10 @@ describe("Penguin", () => {
       pet({ level: 2 }),
       pet({ level: 2 }),
     ]);
-    fireStartOfTurn(board, makeShop());
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
 
     const friends = board.allBehind(0);
     expect(friends.reduce((sum, friend) => sum + friend.getAttack(), 0)).toBe(5);
@@ -39,14 +47,20 @@ describe("Penguin", () => {
 
   it("never buffs level 1 friends", () => {
     const board = new Board([pet({ type: "Penguin" }), pet({ level: 1 })]);
-    fireStartOfTurn(board, makeShop());
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
 
     expect(board.get(1)?.getStats()).toMatchObject([ 1, 1 ]);
   });
 
   it("never buffs itself", () => {
     const board = new Board([pet({ type: "Penguin", level: 2 })]);
-    fireStartOfTurn(board, makeShop());
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
 
     expect(board.get(0)?.getStats()).toMatchObject([ 1, 1 ]);
   });

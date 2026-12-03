@@ -1,26 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("Duck", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
     "increments shop health for all current shop pets by $level at level $level",
     ({ level }) => {
       const board = new Board([pet({ type: "Duck", level })]);
+      const self = LocatedPet.fromIndex(board, 0);
       const shop = makeShop(["Sloth", "Ant", "Beaver", "Badger", "Bison"]);
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel(), shop };
 
-      const ctx: AbilityContext = {
-        self: LocatedPet.fromIndex(board, 0),
-        source: LocatedPet.fromIndex(board, 0),
-        team: board,
-        level: board.get(0)!.getLevel(),
-        shop,
-      };
-
-      fireTrigger(Trigger.sell, ctx);
+      new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
 
       for (const shopPet of shop.pets) expect(shopPet.tempHealthBonus).toBe(level);
     }
@@ -28,20 +22,14 @@ describe("Duck", () => {
 
   it("stacks tempHealthBonus additively", () => {
     const board = new Board([pet({ type: "Duck" })]);
+    const self = LocatedPet.fromIndex(board, 0);
     const shop = makeShop(["Sloth", "Ant", "Beaver", "Badger", "Bison"]);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel(), shop };
 
-    const ctx: AbilityContext = {
-      self: LocatedPet.fromIndex(board, 0),
-      source: LocatedPet.fromIndex(board, 0),
-      team: board,
-      level: board.get(0)!.getLevel(),
-      shop,
-    };
-
-    fireTrigger(Trigger.sell, ctx);
+    new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
     expect(shop.pets[0].tempHealthBonus).toBe(1);
 
-    fireTrigger(Trigger.sell, ctx);
+    new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
     expect(shop.pets[0].tempHealthBonus).toBe(2);
   });
 });

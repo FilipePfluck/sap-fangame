@@ -4,10 +4,11 @@ import { makeShop, petInstance } from "@/__tests__/helpers";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
-import { fireEndOfTurn, fireStartOfTurn } from "@/lib/game/shop-ability";
+import { fireEndOfTurn } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Ability } from "@/lib/pets/ability";
+import { EventHandler } from "@/lib/game/event-handler";
 
 describe("from Merge", () => {
   describe("mergePets", () => {
@@ -177,7 +178,7 @@ describe("Stats", () => {
     const board = Board.fromPetInstance([
       petInstance({ attack: 20, tempAttack: 30, health: 30, tempHealth: 20 }),
     ]);
-    fireStartOfTurn(board, makeShop());
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
 
     expect(board.get(0)?.getTempStats()).toEqual([0, 0]);
   });
@@ -209,7 +210,7 @@ describe("Ability activation", () => {
       abilityActivationsThisTurn: { [Trigger.pet_buy]: 1 },
     });
     const board = Board.fromPetInstance([pet]);
-    fireStartOfTurn(board, makeShop());
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
 
     expect(pet.getAbilityActivation(Trigger.pet_buy)).toBe(0);
   });

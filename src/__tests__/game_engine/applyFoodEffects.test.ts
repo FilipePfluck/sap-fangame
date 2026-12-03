@@ -4,13 +4,13 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Honey, Pill, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/tier 5/chocolate";
 import { Cupcake } from "@/lib/foods/tier 3/cupcake";
-import { FoodType } from "@/lib/types";
+import { FoodType, Trigger } from "@/lib/types";
 import { MeatBone } from "@/lib/foods/tier 2/meat-bone";
 import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
-import { EMPTY_SHOP, pet } from "../helpers";
+import { pet } from "../helpers";
 import { Board } from "@/lib/game/board";
-import { fireStartOfTurn } from "@/lib/game/shop-ability";
+import { EventHandler } from "@/lib/game/event-handler";
 
 
 describe("applyFoodEffect", () => {
@@ -48,9 +48,10 @@ describe("applyFoodEffect", () => {
       tempHealth: 3,
     });
 
-    const nextTurn = fireStartOfTurn(board, EMPTY_SHOP).board;
-    expect(nextTurn.get(0)?.getStats()).toMatchObject([2, 2]);
-    expect(nextTurn.get(0)?.getTempStats()).toMatchObject([0, 0]);
+    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
+
+    expect(board.get(0)?.getStats()).toMatchObject([2, 2]);
+    expect(board.get(0)?.getTempStats()).toMatchObject([0, 0]);
   });
 
   it("Chocolate grants XP and matching attack/health", () => {
