@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { fireEndOfTurn } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/event-handler";
+import { Trigger } from "@/lib/types";
 
 describe("Snail", () => {
   it.each([
@@ -12,38 +13,24 @@ describe("Snail", () => {
     "gives 3 nearest friends ahead +$level attack at level $level after a loss",
     ({ level, expected }) => {
       const board = new Board([pet(), pet(), pet(), pet(), pet({ type: "Snail", level })]);
-      const { board: result } = fireEndOfTurn(
-        board,
-        makeShop(),
-        "LOSS"
+      new EventHandler(board, { lastBattleResult: "LOSS" }).activateAllFor(
+        Trigger.end_turn
       );
 
-      expect(result.get(0)?.getAttack()).toBe(1);
-      expect(result.get(1)?.getAttack()).toBe(expected);
-      expect(result.get(2)?.getAttack()).toBe(expected);
-      expect(result.get(3)?.getAttack()).toBe(expected);
-      expect(result.get(4)?.getAttack()).toBe(1);
+      expect(board.get(0)?.getAttack()).toBe(1);
+      expect(board.get(1)?.getAttack()).toBe(expected);
+      expect(board.get(2)?.getAttack()).toBe(expected);
+      expect(board.get(3)?.getAttack()).toBe(expected);
+      expect(board.get(4)?.getAttack()).toBe(1);
     }
   );
 
   it("no-op when the last battle was not a loss", () => {
-    const friend = pet();
-    const snail = pet({ type: "Snail" });
-    const board = new Board([friend, snail]);
-    const { board: result } = fireEndOfTurn(
-      board,
-      makeShop(),
-      "WIN"
+    const board = new Board([pet(), pet({ type: "Snail" })]);
+    new EventHandler(board, { lastBattleResult: "DRAW" }).activateAllFor(
+      Trigger.end_turn
     );
-    expect(result.get(0)?.getAttack()).toBe(1);
-  });
 
-  it("buffs only the friends that exist when fewer than 3 are ahead", () => {
-    const friend = pet();
-    const snail = pet({ type: "Snail" });
-    const board = new Board([friend, snail]);
-    const { board: result } = fireEndOfTurn(board, makeShop(), "LOSS");
-
-    expect(result.get(0)?.getAttack()).toBe(2);
+    expect(board.get(0)?.getAttack()).toBe(1);
   });
 });

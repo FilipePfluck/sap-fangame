@@ -69,55 +69,6 @@ export function resolveExperienceLevelUps(
   return result;
 }
 
-export function fireEndOfTurn(board: Board, shop: ShopState, lastBattleResult: BattleResult) {
-  shop = cloneShop(shop);
-  const ctx: Partial<AbilityContext> = {
-    team: board,
-    shop,
-    inShop: true,
-    gold: { delta: 0 },
-    lastBattleResult: lastBattleResult,
-  };
-
-  fireAllTriggers(
-    board.getAbilityFor(Trigger.end_turn),
-    Trigger.end_turn,
-    ctx
-  );
-
-  return { board, shop, goldDelta: ctx.gold?.delta ?? 0 };
-}
-
-
-export function fireAllTriggers(
-  pets: LocatedPet[],
-  trigger: Trigger,
-  ctx: Partial<AbilityContext>
-) {
-  while (pets.length > 0) {
-    pets.sort((a, b) => sortAscending(a.pet.getAttack(), b.pet.getAttack()));
-    const locatedPet = pets.pop();
-    if (locatedPet == undefined) break;
-
-    const pet = locatedPet.pet;
-    if (ctx.team == undefined) throw new Error("Expected team to be defined");
-    const updatedCtx: SourcelessAbilityContext = {
-      ...ctx,
-      team: ctx.team,
-      self: locatedPet,
-      level: pet.getLevel(),
-    };
-    if (pet.hasAbility(trigger)) pet.getAbilities()?.get(trigger)?.fn(updatedCtx);
-
-    const perk = pet.getPerk();
-    if (perk == null) continue;
-    if (!isAbilityPerk(perk)) continue;
-    if (perk.trigger !== trigger) continue;
-
-    triggerEffect(perk, updatedCtx);
-  }
-}
-
 export function fireTrigger(trigger: Trigger, ctx: SelflessAbilityContext | SourcelessAbilityContext) {
   if (ctx.team == undefined) throw new Error("Expected team to be defined");
   const locatedPets = ctx.team.getAbilityFor(trigger);

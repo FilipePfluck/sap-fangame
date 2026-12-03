@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  fireEndOfTurn,
   fireShopFaint,
   fireTrigger,
 } from "@/lib/game/shop-ability";
@@ -159,18 +158,7 @@ describe("Shop capacity", () => {
 });
 
 describe("Pending faints", () => {
-  it.skip("fires a shop ability after its pet faints", () => {
-    const fired: number[] = [];
-    const board = new Board([pet()]);
-
-    fireEndOfTurn(
-      board,
-      makeShop(),
-      "WIN",
-    );
-
-    expect(fired).toEqual([0]);
-  });
+  it.skip("fires a shop ability after its pet faints", () => {});
 });
 
 

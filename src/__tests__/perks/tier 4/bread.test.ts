@@ -1,23 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
 import { BreadPerk } from "@/lib/perks/tier 4/bread";
-import { fireEndOfTurn } from "@/lib/game/shop-ability";
+import { EventHandler } from "@/lib/game/event-handler";
+import { Trigger } from "@/lib/types";
 
 describe("Bread perk", () => {
   it("grants +7 temporary health at end-turn", () => {
     const board = new Board([pet({ perk: BreadPerk, health: 5 })]);
-    const { board: result } = fireEndOfTurn(board, makeShop(), "WIN");
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn)
 
-    expect(result.get(0)?.getHealth()).toEqual(12);
-    expect(result.get(0)?.getTempStats()).toEqual([0, 7]);
+    expect(board.get(0)?.getHealth()).toEqual(12);
+    expect(board.get(0)?.getTempStats()).toEqual([0, 7]);
   });
 
   it("temporary health does not exceed stat caps", () => {
     const board = new Board([pet({ perk: BreadPerk, health: 50 })]);
-    const { board: result } = fireEndOfTurn(board, makeShop(), "WIN");
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-    expect(result.get(0)?.getHealth()).toEqual(50);
-    expect(result.get(0)?.getTempStats()).toEqual([0, 0]);
+    expect(board.get(0)?.getHealth()).toEqual(50);
+    expect(board.get(0)?.getTempStats()).toEqual([0, 0]);
   });
 });

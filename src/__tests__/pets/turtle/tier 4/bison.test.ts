@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { makeShop, pet } from "@/__tests__/helpers";
-import { fireEndOfTurn } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/event-handler";
+import { Trigger } from "@/lib/types";
 
 describe("Bison", () => {
   it.each([
@@ -15,38 +16,24 @@ describe("Bison", () => {
         pet({ type: "Bison", level }),
         pet({ level: 3 }),
       ]);
-      const { board: result } = fireEndOfTurn(
-        board,
-        makeShop(),
-        "WIN"
-      );
+      new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-      expect(result.get(0)?.getStats()).toEqual([expected, expected]);
+      expect(board.get(0)?.getStats()).toEqual([expected, expected]);
     }
   );
 
   it("no-op without a level-3 friend", () => {
-    const bison = pet({ type: "Bison" });
-    const friend = pet();
-    const board = new Board([bison, friend]);
-    const { board: result } = fireEndOfTurn(
-      board,
-      makeShop(),
-      "WIN"
-    );
+    const board = new Board([pet({ type: "Bison" }), pet()]);
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-    expect(result.get(0)?.getStats()).toEqual([1, 1]);
+    expect(board.get(0)?.getStats()).toEqual([1, 1]);
   });
 
   it("no-op if it is the level-3 friend", () => {
-    const board = new Board([pet({ type: "Bison", level: 3 })]);
-    const { board: result } = fireEndOfTurn(
-      board,
-      makeShop(),
-      "WIN"
-    );
+    const board = new Board([pet({ type: "Bison", level: 3 }), pet()]);
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-    expect(result.get(0)?.getStats()).toEqual([1, 1]);
+    expect(board.get(0)?.getStats()).toEqual([1, 1]);
   });
 
   it("only the first Bison on the board applies the buff", () => {
@@ -55,13 +42,9 @@ describe("Bison", () => {
       pet({ type: "Bison" }),
       pet({ level: 3 }),
     ]);
-    const { board: result } = fireEndOfTurn(
-      board,
-      makeShop(),
-      "WIN"
-    );
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-    expect(result.get(0)?.getStats()).toEqual([3, 3]);
-    expect(result.get(1)?.getStats()).toEqual([1, 1]);
+    expect(board.get(0)?.getStats()).toEqual([3, 3]);
+    expect(board.get(1)?.getStats()).toEqual([1, 1]);
   });
 });
