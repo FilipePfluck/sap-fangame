@@ -5,7 +5,7 @@ import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Rhino: Readonly<StaticPet> = {
   name: "Rhino",
-  sprite: "/sap/rhino.webp",
+  sprite: "/sap/rhino.png",
   tier: 5,
   baseAttack: 6,
   baseHealth: 7,

@@ -8,7 +8,7 @@ const SUMMONED_TIER = 3;
 
 export const Spider: Readonly<StaticPet> = {
   name: "Spider",
-  sprite: "/sap/Spider.webp",
+  sprite: "/sap/Spider.png",
   tier: 2,
   baseAttack: 2,
   baseHealth: 2,

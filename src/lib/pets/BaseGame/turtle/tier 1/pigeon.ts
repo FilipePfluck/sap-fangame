@@ -6,7 +6,7 @@ import { BreadCrumbs } from "@/lib/foods/BaseGame/turtle/token/bread-crumbs";
 
 export const Pigeon: Readonly<StaticPet> = {
   name: "Pigeon",
-  sprite: "/sap/pigeon.webp",
+  sprite: "/sap/pigeon.png",
   tier: 1,
   baseAttack: 3,
   baseHealth: 2,

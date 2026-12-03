@@ -2,7 +2,7 @@ import type { StaticPet } from "@/lib/types";
 
 export const Quetzalcoatlus: Readonly<StaticPet> = {
   name: "Quetzalcoatlus",
-  sprite: "/sap/Quetzalcoatlus.webp",
+  sprite: "/sap/Quetzalcoatlus.png",
   tier: 3,
   baseAttack: 4,
   baseHealth: 6,

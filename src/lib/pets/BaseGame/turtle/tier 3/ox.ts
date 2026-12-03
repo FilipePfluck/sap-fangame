@@ -11,7 +11,7 @@ const TRIGGER_LIMIT = 1;
 // times per turn"; this one scales the attack with level instead.
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
-  sprite: "/sap/Ox.webp",
+  sprite: "/sap/Ox.png",
   tier: 3,
   baseAttack: 1,
   baseHealth: 3,

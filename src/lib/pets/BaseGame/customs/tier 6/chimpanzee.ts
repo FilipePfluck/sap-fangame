@@ -2,7 +2,7 @@ import { Tag, type StaticPet } from "@/lib/types";
 
 export const Chimpanzee: Readonly<StaticPet> = {
   name: "Chimpanzee",
-  sprite: "/sap/Chimpanzee.webp",
+  sprite: "/sap/Chimpanzee.png",
   tier: 6,
   baseAttack: 3,
   baseHealth: 5,

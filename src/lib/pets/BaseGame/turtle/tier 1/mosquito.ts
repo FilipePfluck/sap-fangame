@@ -7,7 +7,7 @@ import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Mosquito: Readonly<StaticPet> = {
   name: "Mosquito",
-  sprite: "/sap/mosquito.webp",
+  sprite: "/sap/mosquito.png",
   tier: 1,
   baseAttack: 2,
   baseHealth: 2,

@@ -5,7 +5,7 @@ import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",
-  sprite: "/sap/crocodile.webp",
+  sprite: "/sap/crocodile.png",
   tier: 5,
   baseAttack: 8,
   baseHealth: 4,

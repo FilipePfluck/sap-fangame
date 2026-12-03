@@ -28,7 +28,7 @@ export function pet(petData: Partial<PetInstance> = {}): PetInstance {
 export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
   return {
     name,
-    sprite: "/sap/sloth.webp",
+    sprite: "/sap/sloth.png",
     tier,
     baseAttack: 1,
     baseHealth: 1,

@@ -4,7 +4,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Armadillo: Readonly<StaticPet> = {
   name: "Armadillo",
-  sprite: "/sap/Armadillo.webp",
+  sprite: "/sap/Armadillo.png",
   tier: 5,
   baseAttack: 4,
   baseHealth: 8,

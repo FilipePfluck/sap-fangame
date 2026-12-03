@@ -8,7 +8,7 @@ const TRIGGER_LIMIT = 3;
 
 export const Hippo: Readonly<StaticPet> = {
   name: "Hippo",
-  sprite: "/sap/hippo.webp",
+  sprite: "/sap/hippo.png",
   tier: 4,
   baseAttack: 4,
   baseHealth: 7,

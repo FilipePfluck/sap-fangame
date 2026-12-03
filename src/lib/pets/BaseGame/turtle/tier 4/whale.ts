@@ -5,7 +5,7 @@ import { getMinimumXpFor } from "@/lib/game/board";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
-  sprite: "/sap/Whale.webp",
+  sprite: "/sap/Whale.png",
   tier: 4,
   baseAttack: 3,
   baseHealth: 7,

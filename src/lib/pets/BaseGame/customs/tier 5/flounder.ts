@@ -7,7 +7,7 @@ const FOODS_TO_TRANSFORM = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
-  sprite: "/sap/Flounder.webp",
+  sprite: "/sap/Flounder.png",
   tier: 5,
   baseAttack: 2,
   baseHealth: 4,

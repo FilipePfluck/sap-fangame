@@ -4,7 +4,7 @@ import { PeanutPerk } from "@/lib/perks/peanut";
 
 export const Scorpion: Readonly<StaticPet> = {
   name: "Scorpion",
-  sprite: "/sap/scorpion.webp",
+  sprite: "/sap/scorpion.png",
   tier: 5,
   baseAttack: 1,
   baseHealth: 3,

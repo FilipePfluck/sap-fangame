@@ -5,7 +5,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Skunk: Readonly<StaticPet> = {
   name: "Skunk",
-  sprite: "/sap/skunk.webp",
+  sprite: "/sap/skunk.png",
   tier: 4,
   baseAttack: 3,
   baseHealth: 5,

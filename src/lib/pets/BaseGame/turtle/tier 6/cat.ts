@@ -6,7 +6,7 @@ const TRIGGER_LIMIT = 2;
 
 export const Cat: Readonly<StaticPet> = {
   name: "Cat",
-  sprite: "/sap/Cat.webp",
+  sprite: "/sap/Cat.png",
   tier: 6,
   baseAttack: 4,
   baseHealth: 5,

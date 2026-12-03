@@ -2,7 +2,7 @@ import type { StaticPet } from "@/lib/types";
 
 export const ZombieCricket: Readonly<StaticPet> = {
   name: "Zombie Cricket",
-  sprite: "/sap/zombie-cricket.webp",
+  sprite: "/sap/zombie-cricket.png",
   tier: 1,
   baseAttack: 1,
   baseHealth: 1,

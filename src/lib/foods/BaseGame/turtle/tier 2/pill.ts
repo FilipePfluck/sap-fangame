@@ -4,7 +4,7 @@ import { Board } from "@/lib/game/board";
 
 export const Pill: FoodType = {
   name: "Pill",
-  sprite: "/sap/pill.webp",
+  sprite: "/sap/pill.png",
   tier: 2,
   isToken: false,
   cost: 1,

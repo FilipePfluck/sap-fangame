@@ -5,7 +5,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Turtle: Readonly<StaticPet> = {
   name: "Turtle",
-  sprite: "/sap/Turtle.webp",
+  sprite: "/sap/Turtle.png",
   tier: 4,
   baseAttack: 2,
   baseHealth: 5,

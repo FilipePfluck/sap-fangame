@@ -4,7 +4,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Beaver: Readonly<StaticPet> = {
   name: "Beaver",
-  sprite: "/sap/beaver.webp",
+  sprite: "/sap/beaver.png",
   tier: 1,
   baseAttack: 3,
   baseHealth: 2,

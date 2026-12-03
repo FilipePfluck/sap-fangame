@@ -4,7 +4,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Seal: Readonly<StaticPet> = {
   name: "Seal",
-  sprite: "/sap/Seal.webp",
+  sprite: "/sap/Seal.png",
   tier: 5,
   baseAttack: 3,
   baseHealth: 8,

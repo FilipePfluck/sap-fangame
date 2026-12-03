@@ -3,7 +3,7 @@ import { TOKEN_TIER } from "@/lib/game/rules";
 
 export const PeanutButter: FoodType = {
   name: "Peanut Butter",
-  sprite: "/sap/Peanut_Butter.webp",
+  sprite: "/sap/Peanut_Butter.png",
   tier: TOKEN_TIER,
   isToken: true,
   effect: {},

@@ -3,7 +3,7 @@ import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
-  sprite: "/sap/Seagull.webp",
+  sprite: "/sap/Seagull.png",
   tier: 4,
   baseAttack: 4,
   baseHealth: 3,

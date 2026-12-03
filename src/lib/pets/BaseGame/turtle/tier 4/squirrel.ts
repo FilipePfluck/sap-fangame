@@ -3,7 +3,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Squirrel: Readonly<StaticPet> = {
   name: "Squirrel",
-  sprite: "/sap/squirrel.webp",
+  sprite: "/sap/squirrel.png",
   tier: 4,
   baseAttack: 2,
   baseHealth: 5,

@@ -3,7 +3,7 @@ import { Tag } from "@/lib/types";
 
 export const Tiger: Readonly<StaticPet> = {
   name: "Tiger",
-  sprite: "/sap/tiger.webp",
+  sprite: "/sap/tiger.png",
   tier: 6,
   baseAttack: 6,
   baseHealth: 4,

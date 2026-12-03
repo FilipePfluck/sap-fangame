@@ -10,7 +10,7 @@ const FRIENDS_HURT_PER_ACTIVATION = 4;
 
 export const Wolverine: Readonly<StaticPet> = {
   name: "Wolverine",
-  sprite: "/sap/Wolverine.webp",
+  sprite: "/sap/Wolverine.png",
   tier: 6,
   baseAttack: 5,
   baseHealth: 7,

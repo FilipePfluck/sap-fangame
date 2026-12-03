@@ -2,7 +2,7 @@ import { Tag, type StaticPet } from "@/lib/types";
 
 export const Frigatebird: Readonly<StaticPet> = {
   name: "Frigatebird",
-  sprite: "/sap/Frigatebird.webp",
+  sprite: "/sap/Frigatebird.png",
   tier: 2,
   baseAttack: 2,
   baseHealth: 5,

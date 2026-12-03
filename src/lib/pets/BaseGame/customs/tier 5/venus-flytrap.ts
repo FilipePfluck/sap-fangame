@@ -2,7 +2,7 @@ import { Tag, type StaticPet } from "@/lib/types";
 
 export const VenusFlytrap: Readonly<StaticPet> = {
   name: "Venus Flytrap",
-  sprite: "/sap/Venus_Flytrap.webp",
+  sprite: "/sap/Venus_Flytrap.png",
   tier: 5,
   baseAttack: 2,
   baseHealth: 7,

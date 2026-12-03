@@ -4,7 +4,7 @@ import { CoconutPerk } from "@/lib/perks/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
   name: "Gorilla",
-  sprite: "/sap/Gorilla.webp",
+  sprite: "/sap/Gorilla.png",
   tier: 6,
   baseAttack: 7,
   baseHealth: 10,

@@ -5,7 +5,7 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Ant: Readonly<StaticPet> = {
   name: "Ant",
-  sprite: "/sap/ant.webp",
+  sprite: "/sap/ant.png",
   tier: 1,
   baseAttack: 2,
   baseHealth: 2,

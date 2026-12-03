@@ -7,7 +7,7 @@ import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Leopard: Readonly<StaticPet> = {
   name: "Leopard",
-  sprite: "/sap/leopard.webp",
+  sprite: "/sap/leopard.png",
   tier: 6,
   baseAttack: 10,
   baseHealth: 4,

@@ -5,7 +5,7 @@ import { BattleActions } from "@/lib/game/ability-actions";
 
 export const Dolphin: Readonly<StaticPet> = {
   name: "Dolphin",
-  sprite: "/sap/dolphin.webp",
+  sprite: "/sap/dolphin.png",
   tier: 3,
   baseAttack: 4,
   baseHealth: 3,

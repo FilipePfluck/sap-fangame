@@ -4,7 +4,7 @@ import { ShopActions } from "@/lib/game/ability-actions";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
-  sprite: "/sap/pig.webp",
+  sprite: "/sap/pig.png",
   tier: 1,
   baseAttack: 4,
   baseHealth: 1,

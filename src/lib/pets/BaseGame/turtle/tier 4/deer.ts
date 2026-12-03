@@ -7,7 +7,7 @@ import { Bus } from "@/lib/pets/BaseGame/turtle/token/bus";
 
 export const Deer: Readonly<StaticPet> = {
   name: "Deer",
-  sprite: "/sap/Deer.webp",
+  sprite: "/sap/Deer.png",
   tier: 4,
   baseAttack: 2,
   baseHealth: 2,

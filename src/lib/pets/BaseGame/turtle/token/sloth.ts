@@ -2,7 +2,7 @@ import type { StaticPet } from "@/lib/types";
 
 export const Sloth: Readonly<StaticPet> = {
   name: "Sloth",
-  sprite: "/sap/sloth.webp",
+  sprite: "/sap/sloth.png",
   tier: 1,
   baseAttack: 1,
   baseHealth: 1,

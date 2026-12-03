@@ -2,7 +2,7 @@ import type { FoodType } from "@/lib/types";
 
 export const Sushi: FoodType = {
   name: "Sushi",
-  sprite: "/sap/sushi.webp",
+  sprite: "/sap/sushi.png",
   tier: 5,
   isToken: false,
   effect: { attack: 1, health: 1 },

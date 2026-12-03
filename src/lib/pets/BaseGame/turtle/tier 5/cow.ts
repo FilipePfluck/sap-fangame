@@ -10,7 +10,7 @@ const MILKS_STOCKED = 2;
 
 export const Cow: Readonly<StaticPet> = {
   name: "Cow",
-  sprite: "/sap/Cow.webp",
+  sprite: "/sap/Cow.png",
   tier: 5,
   baseAttack: 4,
   baseHealth: 6,
