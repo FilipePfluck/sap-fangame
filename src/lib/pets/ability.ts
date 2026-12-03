@@ -413,3 +413,4 @@ export function createAbilityMap(
 ): Map<Trigger, Ability> {
   return new Map(abilities.map((ability) => [ability.trigger, ability]));
 }
+
