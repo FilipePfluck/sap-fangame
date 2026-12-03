@@ -4,7 +4,7 @@ import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { Board } from "@/lib/game/board";
 import { Trigger } from "@/lib/types";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Squirrel", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
@@ -60,7 +60,7 @@ describe("Squirrel", () => {
   });
 
   it("has no effect when there is no Squirrel", () => {
-    const board = new Board([pet({ type: "Swan" })]);
+    const board = new Board([pet()]);
     const shop = makeShop([], ["Apple"]);
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 

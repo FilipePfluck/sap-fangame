@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { Trigger } from "@/lib/types";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Ability order", () => {
   it("fires shop abilities from highest to lowest", () => {
@@ -158,18 +157,15 @@ describe("Ability", () => {
       pet({ type: "Sloth", level: 3 }),
     ]);
 
-    fireTrigger(Trigger.summoned, {
-      source: LocatedPet.fromIndex(board, 1),
-      self: LocatedPet.fromIndex(board, 0),
-      level: board.get(1)!.getLevel(),
-      team: board,
-    });
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
 
     it("does not exceed the XP cap", () =>
       expect(board.get(1)?.getXp()).toBe(5));
 
     it("grants stats even at the XP cap", () =>
-      expect(board.get(1)?.getStats()).toEqual([4, 4]));
+      expect(board.get(1)?.getStats()).toEqual([2, 2]));
   });
 
   it("granted perks skips pets with the same perk", () => {

@@ -264,7 +264,12 @@ export class ProcessChange {
     }
 
     if (this.change.shop.gaveGold) {
-      if (this.ctx.gold == undefined) this.ctx.gold = { delta: 0 };
+      // TODO - Switch to this returning state, rather than mutating state to avoid this from being required
+      // Did some digging and realistically, despite how janky JavaScript / TypeScript is for type safety and
+      // immutability, we should be avoiding mutation.  Which is annoying because it involves SO much duplication
+      // of data.
+      if (this.ctx.gold == undefined)
+        throw new Error("Shop gold must be defined");
       this.ctx.gold.delta += this.change.shop.gaveGold;
     }
 

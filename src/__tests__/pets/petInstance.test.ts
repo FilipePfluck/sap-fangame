@@ -7,7 +7,7 @@ import { Board } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Ability } from "@/lib/pets/ability";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("from Merge", () => {
   describe("mergePets", () => {

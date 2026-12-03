@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
-import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Cow", () => {
   it.each([
@@ -17,18 +16,12 @@ describe("Cow", () => {
     "replaces shop food with two free $food at level $level",
     ({ level, food }) => {
       const board = new Board([pet({ type: "Cow", level })]);
-      const cow = board.get(0) as PetInstance;
       const shop = makeShop();
 
-      const ctx: AbilityContext = {
-        source: LocatedPet.fromIndex(board, 0),
-        self: LocatedPet.fromIndex(board, 0),
-        level: cow.getLevel(),
-        team: board,
-        shop,
-      }
+      new EventHandler(board, { shop }).activateFor(Trigger.pet_buy, [
+        LocatedPet.fromIndex(board, 0),
+      ]);
 
-      fireTrigger(Trigger.pet_buy, ctx);
 
       for (const milk of shop.foods) {
         expect(milk).toMatchObject({ type: food, frozen: false });

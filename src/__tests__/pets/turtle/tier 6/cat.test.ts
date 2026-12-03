@@ -7,7 +7,7 @@ import { MeatBone } from "@/lib/foods/tier 2/meat-bone";
 import { Trigger } from "@/lib/types";
 import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Cat", () => {
   it.each([

@@ -3,10 +3,10 @@ import { AbilityContext, ApiBoard, PetData, ShopState, StaticPet, Team, Trigger,
 import { prisma } from "@/lib/prisma";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
-import { sortAscending } from "@/lib/utils/random";
+import { pickN, sortAscending } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 export type ResolvedBoardState = {
   id: string;
@@ -146,13 +146,25 @@ export class Board {
     this.pets
       .filter((p) => p != null)
       .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+
   // Fetches all LocatedPets present on the board, including currently fainting
   getLocated = () =>
     this.pets
       .filter((p) => p != null)
       .map((p) => LocatedPet.fromId(this, p.getId()));
+
+  // Gets N randomly selected living LocatedPets
+  getNLocated = (n: number, options?: { skipMaxXp: boolean }) =>
+    pickN(
+      this.getLiving().filter((p) =>
+        options.skipMaxXp ? p.getLevel() != 3 : p
+      ),
+      n
+    ).map((p) => LocatedPet.fromId(this, p.getId()));
+
   getOther = (pet: PetInstance) =>
     this.getLiving().filter((p) => pet.getId() != p.getId());
+
   back = (count = 1) => this.getLiving().slice(-count).reverse();
   front = (count = 1) => this.getLiving().slice(0, count);
 
@@ -179,7 +191,10 @@ export class Board {
     while (marchedArray.length > MAX_TEAM_SIZE) marchedArray.push(null);
 
     if (marchedArray != this.pets)
-      logFor(LOG_LEVEL.VERBOSE, `\tAdvancing pets forward:\t${this.toString()}`);
+      logFor(
+        LOG_LEVEL.VERBOSE,
+        `\tAdvancing pets forward:\t${this.toString()}`
+      );
     this.pets = marchedArray;
   };
 
@@ -281,6 +296,7 @@ export class Board {
     // Attempt to stack the pet
     if (occupant?.getType() === newPet.getType()) {
       this.pets[i] = PetInstance.fromMerge(occupant, newPet);
+      this.pets[i].logEvent(Trigger.pet_buy);
       return this.pets[i];
     }
 
@@ -288,6 +304,7 @@ export class Board {
     if (this.openSlot(i)) {
       this.pets[i] = newPet;
       newPet.logEvent(Trigger.summoned);
+      newPet.logEvent(Trigger.pet_buy)
       return newPet;
     } else throw new Error("Board is full");
   }
@@ -333,11 +350,9 @@ export class Board {
     if (pet === null) return 0;
     const sellValue = pet.getSellValue();
 
-    fireTrigger(Trigger.sell, {
-      ...ctx,
-      source: new LocatedPet(pet, this.team, i),
-      team: this,
-    });
+    new EventHandler(this, ctx ?? {}).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(this, i),
+    ]);
 
     this.pets[i] = null;
     return sellValue;

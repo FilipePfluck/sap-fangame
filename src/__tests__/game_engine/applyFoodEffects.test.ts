@@ -10,7 +10,7 @@ import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { pet } from "../helpers";
 import { Board } from "@/lib/game/board";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 
 describe("applyFoodEffect", () => {

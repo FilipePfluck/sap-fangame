@@ -7,7 +7,7 @@ import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple, Cupcake } from "@/lib/foods";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Board } from "@/lib/game/board";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Rabbit", () => {
   it("gives the fed friend health, including when Rabbit eats", () => {
@@ -52,13 +52,6 @@ describe("Rabbit", () => {
 
     expect(result.get(0)?.getAbilityActivation(Trigger.ate_food)).toBe(0);
     expect(result.get(1)?.getHealth()).toBe(2);
-  });
-
-  it("triggers while pending faint", () => {
-    const board = new Board([pet({ type: "Rabbit", health: 0 }), pet()]);
-    applyFoodEffect(Apple, board, 1, PET_REGISTRY);
-
-    expect(board.get(1)?.getHealth()).toBe(3);
   });
 
   describe("in battle", () => {

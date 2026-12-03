@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
 import { BreadPerk } from "@/lib/perks/tier 4/bread";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 import { Trigger } from "@/lib/types";
 
 describe("Bread perk", () => {

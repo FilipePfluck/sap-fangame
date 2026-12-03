@@ -1,4 +1,4 @@
-import { LocatedPair } from "@/lib/game/event-handler";
+import { LocatedPair } from "@/lib/game/eventHandler";
 
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];

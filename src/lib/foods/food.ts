@@ -1,15 +1,14 @@
 import {
   BoughtFood,
   type FoodType,
-  type StaticPet, Team,
+  type StaticPet,
   Trigger,
 } from "@/lib/types";
-import { pickN } from "@/lib/utils/random";
 import { MAX_PET_LEVEL } from "@/lib/rules";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 // Applies a bought food to the board. Foods with their own `applyEffect`
 // (Pill, ...) handle themselves; everything else gives each targeted pet its
@@ -22,50 +21,43 @@ export function applyFoodEffect(
   // The shop item's own multiplier (ShopFood.multiplier).
   multiplier = 1
 ): Board {
-  const bought = {
-    type: food,
-    multiplier,
-    fed: [],
-  } as BoughtFood;
-  // TODO - Update fireTrigger to not mutate the existing ctx directly for consistency
-  fireTrigger(Trigger.food_buy, {
-    source: undefined,
-    team: board,
-    bought: { food: bought },
-  });
-  bought.fed = pickTargets(bought, board, index);
+  if (index == undefined && food.targeting == undefined)
+    throw new Error("Expected at least index or targeting to be defined");
 
-  if (!bought.type.skipsFriendAteFood) {
-    for (const source of bought.fed) {
-      fireTrigger(Trigger.ate_food, {
-        source: new LocatedPet(
-          source,
-          Team.PLAYER,
-          board.getIndexOf(source.getId())
-        ),
-        team: board,
-        bought: { food: bought },
-      });
-    }
-  }
+  const bought: BoughtFood = { type: food, multiplier };
+  new EventHandler(board, { bought: { food: bought } }).activateAllFor(
+    Trigger.food_buy
+  );
+  const skipMaxXp =
+    !!bought.type.effect?.experience && bought.type.effect.experience > 0;
+
+  const targets = food.targeting?.random
+    ? board.getNLocated(food.targeting.random, { skipMaxXp })
+    : [LocatedPet.fromIndex(board, index!)];
+
+  if (!bought.type.skipsFriendAteFood)
+    new EventHandler(board, { bought: { food: bought } }).activateFor(
+      Trigger.ate_food,
+      targets
+    );
 
   if (bought.type.effect) {
-    for (const fed of bought.fed) {
+    for (const fed of targets) {
       const effect = bought.type.effect;
       const stats = [
         effect.attack * bought.multiplier,
         effect.health * bought.multiplier,
       ];
-      if (effect.temporary) fed.addTempStats(stats);
-      else fed.addStats(stats);
+      if (effect.temporary) fed.pet.addTempStats(stats);
+      else fed.pet.addStats(stats);
 
-      if (fed.getLevel() < MAX_PET_LEVEL)
-        fed.addXp(bought.type.effect.experience);
+      if (fed.pet.getLevel() < MAX_PET_LEVEL)
+        fed.pet.addXp(bought.type.effect.experience);
     }
   }
 
   if (bought.type.perk)
-    for (const fed of bought.fed) fed.setPerk(bought.type.perk);
+    for (const fed of targets) fed.pet.setPerk(bought.type.perk);
 
   if (food.applyEffect) board = food.applyEffect({ board, index, petRegistry });
 
@@ -86,25 +78,6 @@ export function feedError(
       return "Pet has reached max experience";
   }
   return board.getLiving().length > 0 ? null : "No pets to feed";
-}
-
-// Board positions the food acts on: the chosen one, or a random selection of
-// occupied positions (all of them if there are fewer than asked for).
-function pickTargets(
-  boughtFood: BoughtFood,
-  board: Board,
-  boardPosition: number | undefined
-): PetInstance[] {
-  if (!boughtFood.type.targeting) {
-    if (boardPosition == undefined) return [];
-    const target = board.get(boardPosition);
-    return target ? [target] : [];
-  }
-
-  let occupied = board.getLiving();
-  if (givesXP(boughtFood.type))
-    occupied = occupied.filter((p) => p.getLevel() < MAX_PET_LEVEL);
-  return pickN(occupied, boughtFood.type.targeting.random);
 }
 
 export const isFoodTargeted = (food: FoodType) => !food.targeting;

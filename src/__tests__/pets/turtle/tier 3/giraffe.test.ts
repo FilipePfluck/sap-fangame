@@ -3,7 +3,7 @@ import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { AbilityContext, Trigger } from "@/lib/types";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Giraffe", () => {
   it.each([

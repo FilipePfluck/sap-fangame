@@ -8,19 +8,16 @@ import {
   getRewardTier,
 } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
-import {
-  fireTrigger,
-} from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
 import {
-  SelflessAbilityContext,
+  AbilityContext,
   ShopState,
   Trigger,
 } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 const BuyPetSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -100,28 +97,21 @@ export async function POST(
     foods: shopNow.foods,
   };
 
-  const ctx: SelflessAbilityContext = {
+  const ctx: Partial<AbilityContext> = {
     team: board,
-    source: LocatedPet.fromIndex(board, boardPosition),
     shop: currentShop,
     bought: { pet: boughtPet.getStatic() },
   };
 
-  // TODO - Move abilities to  fire with more generic context to allow creating a queue of triggers to loop through and fire as needed
-  if (boughtPet.resolveLoggedEventTrigger(Trigger.summoned))
-    fireTrigger(Trigger.summoned, ctx);
-  fireTrigger(Trigger.pet_buy, ctx);
-
-  // Level-up from buying a pet should always result in a level-up reward
-  if (boughtPet.resolveLoggedEventTrigger(Trigger.level_up)) {
-    fireTrigger(Trigger.level_up, ctx);
-
+  if (boughtPet.getLoggedEvents(Trigger.level_up)) {
     currentShop = addLevelUpReward(
       currentShop,
       getRewardTier(state.turn.turnNumber),
       SHOP_PET_POOL
     );
   }
+
+  new EventHandler(board, ctx).fireAllStoredTriggers();
 
   const boardState = await prisma.boardState.create({
     data: {

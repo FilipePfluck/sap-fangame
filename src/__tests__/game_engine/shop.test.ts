@@ -9,7 +9,11 @@ import {
   getPetTooltipText,
 } from "@/lib/pets";
 import { FOOD_REGISTRY, SHOP_FOOD_POOL, getFoodTooltipText, getPerkTooltipText } from "@/lib/foods";
-import type { StaticPet, FoodType } from "@/lib/types";
+import { StaticPet, FoodType, Trigger, ShopState } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/eventHandler";
+import { LocatedPet } from "@/lib/pets/locatedPet";
 
 // Minimal multi-tier pack for tier-unlock tests
 const TIER1_PET: StaticPet = { name: "Sloth", sprite: "", tier: 1, baseAttack: 1, baseHealth: 1, isToken: false, abilities: new Map(), description: "" };
@@ -42,6 +46,123 @@ const TIER2_FOOD: FoodType = {
 };
 const MULTI_TIER_PETS = [TIER1_PET, TIER2_PET];
 const MULTI_TIER_FOODS = [TIER1_FOOD, TIER2_FOOD];
+
+describe("Shop capacity", () => {
+  const petsNamed = (names: string[]) =>
+    names.map((type) => ({ type, frozen: false }));
+
+  it("stocking food deletes pets from the rightmost pet, keeping existing foods", () => {
+    // 8 pets + 1 food = 9. Level-3 Pigeon stocks 3 Bread Crumbs: the first
+    // fits, the next two each delete the rightmost pet.
+    const board = new Board([pet({ type: "Pigeon", level: 3 })]);
+    const shop: ShopState = {
+      pets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
+      foods: [{ type: "Garlic", frozen: false }],
+    };
+
+    new EventHandler(board, { shop }).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
+
+    expect(shop.pets.map((p) => p.type)).toEqual([
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6",
+    ]);
+    expect(shop.foods.map((f) => f.type)).toEqual([
+      "Garlic",
+      "Bread Crumbs",
+      "Bread Crumbs",
+      "Bread Crumbs",
+    ]);
+  });
+
+  it("deletes the rightmost pet to stock food into a completely full shop", () => {
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const shop: ShopState = {
+      pets: petsNamed([
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+      ]),
+      foods: [],
+    };
+    new EventHandler(board, { shop }).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
+
+    expect(shop.pets.map((p) => p.type)).not.toContain("P10");
+    expect(shop.pets).toHaveLength(9);
+    expect(shop.foods).toHaveLength(1);
+  });
+
+  it("frozen pets are never deleted and win over new food", () => {
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const shop: ShopState = {
+      pets: Array(10)
+        .fill(null)
+        .map(() => ({ type: "Sloth", frozen: true })),
+      foods: [],
+    };
+    new EventHandler(board, { shop }).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
+
+    expect(shop.pets).toHaveLength(10);
+    expect(shop.foods).toHaveLength(0);
+  });
+
+  it("skips frozen pets and deletes the rightmost unfrozen one", () => {
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const shop: ShopState = {
+      pets: [
+        { type: "Ant", frozen: false },
+        { type: "Duck", frozen: false },
+        ...Array(8)
+          .fill(null)
+          .map(() => ({ type: "Sloth", frozen: true })),
+      ],
+      foods: [],
+    };
+    new EventHandler(board, { shop }).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
+
+    expect(shop.pets.map((p) => p.type)).not.toContain("Duck");
+    expect(shop.pets.map((p) => p.type)).toContain("Ant");
+    expect(shop.foods).toHaveLength(1);
+  });
+
+  it("frozen pets block stocking even when unfrozen foods exist", () => {
+    const board = new Board([pet({ type: "Pigeon" })]);
+    const shop: ShopState = {
+      pets: Array(8)
+        .fill(null)
+        .map(() => ({ type: "Sloth", frozen: true })),
+      foods: [
+        { type: "Apple", frozen: false },
+        { type: "Honey", frozen: false },
+      ],
+    };
+    new EventHandler(board, { shop }).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
+
+    // falls back to the oldest food so the new one still fits
+    expect(shop.foods.map((f) => f.type)).toEqual(["Honey", "Bread Crumbs"]);
+    expect(shop.pets).toHaveLength(8);
+  });
+});
 
 describe("generateShop", () => {
   it.each([

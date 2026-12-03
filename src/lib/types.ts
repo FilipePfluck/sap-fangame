@@ -98,17 +98,6 @@ export type AbilityContext = {
   externallyActivated?: boolean;
 };
 
-// Used to pass context with all required information except the pet firing their ability
-export type SelflessAbilityContext = Partial<AbilityContext> & {
-  source: LocatedPet;
-  team: Board;
-};
-
-// Used for events where there is no source pet (ex: Start of Turn, End Turn)
-export type SourcelessAbilityContext = Partial<AbilityContext> & {
-  team: Board;
-};
-
 export enum Trigger {
   sell,
   pet_buy,
@@ -201,7 +190,6 @@ export type FoodType = {
 export type BoughtFood = {
   type: FoodType;
   multiplier: number;
-  fed: PetInstance[];
 };
 
 export enum DamageType {

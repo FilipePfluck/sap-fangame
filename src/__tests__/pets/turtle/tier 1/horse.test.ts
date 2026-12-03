@@ -1,11 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { AbilityContext, Trigger } from "@/lib/types";
-import { fireTrigger } from "@/lib/game/shop-ability";
+import { Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Horse", () => {
   it.each([
@@ -26,16 +25,9 @@ describe("Horse", () => {
 
   it("records Horse's shop buff as temporary attack", () => {
     const board = new Board([pet({ type: "Horse", level: 2 }), pet()]);
-    const horse = board.get(0) as PetInstance;
-
-    const ctx: AbilityContext = {
-      source: LocatedPet.fromIndex(board, 1),
-      self: LocatedPet.fromIndex(board, 0),
-      level: horse.getLevel(),
-      team: board,
-    };
-
-    fireTrigger(Trigger.summoned, ctx);
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
 
     expect(board.get(1)?.getAttack()).toBe(3);
     expect(board.get(1)?.getTempStats()).toEqual([2, 0]);

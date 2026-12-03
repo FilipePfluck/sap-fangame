@@ -1,22 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { fireTrigger } from "@/lib/game/shop-ability";
 import { simulateBattle } from "@/lib/game/battle";
 import { Board } from "@/lib/game/board";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Turkey", () => {
   it("permanently buffs the summoned pet in the shop", () => {
     const board = new Board([pet({ type: "Turkey", level: 2 }), pet()]);
-    const ctx: AbilityContext = {
-      team: board,
-      source: LocatedPet.fromIndex(board, 1),
-      self: LocatedPet.fromIndex(board, 0),
-      level: board.get(0)!.getLevel(),
-    };
-
-    fireTrigger(Trigger.summoned, ctx);
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
 
     expect(board.get(1)?.getData()).toMatchObject({
       attack: 7,

@@ -85,7 +85,7 @@ export class EventHandler {
 
     if (acted) this.fireAllStoredTriggers();
 
-    if (willMarch.player) this.playerTeam.march();
+    if (willMarch.player && !this.baseContext.inShop) this.playerTeam.march();
     if (this.enemyTeam && willMarch.enemy) this.enemyTeam.march();
   }
 

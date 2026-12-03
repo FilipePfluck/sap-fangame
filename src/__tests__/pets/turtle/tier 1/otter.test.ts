@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { fireTrigger } from "@/lib/game/shop-ability";
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
-import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Otter", () => {
   // TODO - Doesn't require ability to be random to pass
@@ -22,21 +21,14 @@ describe("Otter", () => {
         pet(),
         pet(),
       ]);
-      const otter = board.get(0) as PetInstance;
-
       const initialHP = board
         .getData()
         .map((pet) => pet!.health)
         .reduce((sum = 0, hp) => sum + hp);
 
-      const ctx: AbilityContext = {
-        source: LocatedPet.fromIndex(board, 0),
-        self: LocatedPet.fromIndex(board, 0),
-        level: otter.getLevel(),
-        team: board,
-      };
-
-      fireTrigger(Trigger.pet_buy, ctx);
+      new EventHandler(board, {}).activateFor(Trigger.pet_buy, [
+        LocatedPet.fromIndex(board, 0),
+      ]);
 
       const finalHP = board
         .getData()
@@ -49,16 +41,9 @@ describe("Otter", () => {
 
   it("no-op when no friends on board", () => {
     const board = new Board([pet({ type: "Otter" })]);
-    const otter = board.get(0) as PetInstance;
-
-    const ctx: AbilityContext = {
-      source: LocatedPet.fromIndex(board, 0),
-      self: LocatedPet.fromIndex(board, 0),
-      level: otter.getLevel(),
-      team: board,
-    };
-
-    fireTrigger(Trigger.pet_buy, ctx);
+    new EventHandler(board, {}).activateFor(Trigger.pet_buy, [
+      LocatedPet.fromIndex(board, 0),
+    ]);
 
     expect(board.get(0)?.getHealth()).toBe(1);
   });

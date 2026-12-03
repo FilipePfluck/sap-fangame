@@ -1,33 +1,19 @@
 import {
   AbilityContext,
   PetData,
-  SelflessAbilityContext,
   ShopState,
-  SourcelessAbilityContext,
   StaticPet,
   Trigger,
 } from "@/lib/types";
-import { orderByAttack, sortAscending } from "@/lib/utils/random";
-import { triggerEffect } from "@/lib/perks";
 import { addLevelUpReward } from "@/lib/game/shop";
-import { isAbilityPerk } from "@/lib/perks/perk";
-import { Board } from "@/lib/game/board";
-import { BattleResult } from "@/lib/game/battle";
 import { EMPTY_SHOP } from "@/__tests__/helpers";
-import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];
   shop: ShopState;
   goldDelta: number;
 };
-
-function cloneShop(shop: ShopState): ShopState {
-  return {
-    pets: shop.pets.map((p) => ({ ...p })),
-    foods: shop.foods.map((f) => ({ ...f })),
-  };
-}
 
 export type LevelUpOptions = {
   rewardTier: number;
@@ -37,13 +23,14 @@ export type LevelUpOptions = {
   earnsReward?: boolean;
 };
 
+// TODO - This likely shouldn't exist anymore due to level-ups being logged automatically and resolved by resolveStoredTriggers
+// This currently activates the slot manually with the ability level_up
 export function resolveLevelUp(
   ctx: AbilityContext,
   { rewardTier, rewardPool, earnsReward = true }: LevelUpOptions
 ) {
-  // Reference the previous level for level-up abilities
-  ctx.level -= 1;
-  fireTrigger(Trigger.level_up, ctx);
+  new EventHandler(ctx.team, ctx).activateFor(Trigger.level_up, [ctx.source])
+
   ctx.shop = ctx.shop ?? EMPTY_SHOP;
   if (earnsReward) ctx.shop = addLevelUpReward(ctx.shop, rewardTier, rewardPool);
 }
@@ -69,37 +56,3 @@ export function resolveExperienceLevelUps(
   return result;
 }
 
-export function fireTrigger(trigger: Trigger, ctx: SelflessAbilityContext | SourcelessAbilityContext) {
-  if (ctx.team == undefined) throw new Error("Expected team to be defined");
-  const locatedPets = ctx.team.getAbilityFor(trigger);
-
-  for (const job of orderByAttack(locatedPets, (job) =>
-    job.pet.getAttack()
-  )) {
-    ctx.self = job;
-    ctx.level = job.pet.getLevel();
-
-    if (
-      !abilityDoesNotFireForSource(ctx as AbilityContext) &&
-      firesForAbilityRelation(trigger, ctx as AbilityContext)
-    ) {
-      job.pet
-        .getAbilities()
-        .get(trigger)
-        ?.fn(ctx as AbilityContext);
-    }
-  }
-}
-
-function abilityDoesNotFireForSource(ctx: AbilityContext) {
-  if (ctx.self == undefined || ctx.source == undefined) return false;
-  const doesNotActivateFor = ctx.self.pet.getStatic().doesNotActivate;
-  if (doesNotActivateFor == undefined) return false;
-
-  return doesNotActivateFor.includes(ctx.source.pet.getType());
-}
-
-function firesForAbilityRelation(trigger: Trigger, ctx: AbilityContext) {
-  if (!ctx.source) return true;
-  return ctx.self.isActivatedBy(trigger, ctx.source)
-}

@@ -3,7 +3,7 @@ import { pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { Board } from "@/lib/game/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { EventHandler } from "@/lib/game/event-handler";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Dragon", () => {
   it.each([
