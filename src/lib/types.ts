@@ -98,6 +98,33 @@ export type AbilityContext = {
   externallyActivated?: boolean;
 };
 
+// Pet archetypes from the Tags spec. Super is not an archetype; pets count it
+// separately.
+// In display order.
+export enum Tag {
+  Summon,
+  Hurt,
+  Food,
+  Guard,
+  Perk,
+  Ailment,
+  Cycle,
+  Roll,
+  LevelUp,
+  Gold,
+  Toy,
+  Transform,
+  Buff,
+  Disruption,
+  Biome,
+  Collapse,
+  Honey,
+  Leavings,
+  Rings,
+  Shield,
+  Shift,
+}
+
 export enum Trigger {
   sell,
   pet_buy,
