@@ -1,12 +1,5 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
-import {
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Peacock: Readonly<StaticPet> = {
   name: "Peacock",

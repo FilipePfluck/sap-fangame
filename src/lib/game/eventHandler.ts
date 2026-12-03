@@ -31,7 +31,7 @@ export type LocatedPair = {
 };
 
 export class EventHandler {
-  private readonly playerTeam: Board;
+  readonly playerTeam: Board;
   private readonly enemyTeam?: Board;
   private readonly baseContext: Partial<AbilityContext>;
 

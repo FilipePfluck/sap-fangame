@@ -1,6 +1,6 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
-import { AdultFlounder } from "@/lib/pets/SAPOther/adult-flounder";
+import { AdultFlounder } from "@/lib/pets/BaseGame/customs/token/adult-flounder";
 
 const REQUIRED = 2;
 

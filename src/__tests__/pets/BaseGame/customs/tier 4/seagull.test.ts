@@ -1,29 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { fireBoardShopAbility, fireShopFriendSummoned } from "@/lib/game/shop-ability";
 import { PET_REGISTRY } from "@/lib/pets";
-import { ApiBoard, PetData, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import { MelonPerk } from "@/lib/perks/melon";
+import { makeShop, pet } from "@/__tests__/helpers";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
+import { Board } from "@/lib/game/board";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Seagull", () => {
-  // Board is a Melon Seagull followed by Sloths, summoned front to back.
-  function summonSloths(level: number, sloths: PetData[]): ApiBoard {
-    const seagull = pet({ type: "Seagull", level, perk: MelonPerk });
-    let board = makeBoard([seagull, ...sloths]);
-    for (let position = 1; position <= sloths.length; position++) {
-      board = fireShopFriendSummoned(board, position, PET_REGISTRY);
-    }
-    return board;
-  }
-
-  function slothPerks(board: ApiBoard) {
-    return board
-      .slice(1)
-      .filter((sloth) => sloth !== null)
-      .map((sloth) => sloth.perk?.name);
-  }
-
+  // TODO - Likely something weird happening due to mutations, the event is firing but the pets don't return from the EventHandler with perks
+  // ProcessChange confirmed to give them a perk, so it's not returning with a perk
   it.each([
     { level: 1, perks: ["Melon", undefined, undefined, undefined] },
     { level: 2, perks: ["Melon", "Melon", undefined, undefined] },
@@ -31,9 +17,24 @@ describe("Seagull", () => {
   ])(
     "gives Melon to only the first $level of four summoned friends at level $level",
     ({ level, perks }) => {
-      const board = summonSloths(level, [pet(), pet(), pet(), pet()]);
+      const board = new Board([
+        pet(),
+        pet(),
+        pet(),
+        pet(),
+        pet({ type: "Seagull", level, perk: MelonPerk }),
+      ]);
 
-      expect(slothPerks(board)).toEqual(perks);
+      for (const pet of board.getLiving()) {
+        pet.logEvent(Trigger.summoned);
+        new EventHandler(board, {}).fireAllStoredTriggers();
+      }
+
+      expect(
+        board
+          .allAhead(4)
+          .map((p) => (p.getPerk() ? p.getPerk()!.name : undefined))
+      ).toEqual(perks);
     }
   );
 
@@ -65,11 +66,7 @@ describe("Seagull", () => {
       perk: MelonPerk,
     });
     const team = fireShopFriendSummoned(
-      [
-        pet({ type: "Cricket" }),
-        seagull,
-        pet(),
-      ],
+      [pet({ type: "Cricket" }), seagull, pet()],
       2,
       PET_REGISTRY
     );
@@ -78,11 +75,7 @@ describe("Seagull", () => {
       [Trigger.friend_summoned]: 1,
     });
 
-    const { steps } = simulateBattle(
-      team,
-      [pet()],
-      PET_REGISTRY
-    );
+    const { steps } = simulateBattle(team, [pet()], PET_REGISTRY);
 
     expect(steps[1].attackerTeam[0].type).toBe("Zombie Cricket");
     expect(steps[1].attackerTeam[0].perk).toBeNull();

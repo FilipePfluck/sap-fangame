@@ -3,8 +3,7 @@ import { makeShop, pet } from "@/__tests__/helpers";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { Board } from "@/lib/game/board";
-import { LocatedPet } from "@/lib/pets/locatedPet";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Worm", () => {
@@ -14,11 +13,9 @@ describe("Worm", () => {
     { level: 3, food: "Best Apple" },
   ])("stocks one 2-gold $food at level $level", ({ level, food }) => {
     const board = new Board([pet({ type: "Worm", level })]);
-    const self = LocatedPet.fromIndex(board, 0);
     const shop = makeShop();
-    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel(), shop };
 
-    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+    new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
     const stockedFood = shop.foods[0];
 

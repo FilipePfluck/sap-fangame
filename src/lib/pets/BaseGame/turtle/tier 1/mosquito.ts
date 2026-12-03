@@ -1,10 +1,7 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
-import {
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Mosquito: Readonly<StaticPet> = {
   name: "Mosquito",
