@@ -1,5 +1,5 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, GET_EMPTY_ABILITY_RESPONSE, ProcessChange } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
@@ -12,18 +12,18 @@ export const Seagull: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const perk = ctx.source.pet.getPerk();
-      if (!perk || ctx.source.pet.getPerk()?.name === perk.name)
-        return EMPTY_ABILITY_RESPONSE;
-      if (ctx.source.pet.logAndVerifyAbilityLimit(Trigger.summoned, ctx.level))
-        return EMPTY_ABILITY_RESPONSE;
+      const perk = ctx.self.pet.getPerk();
+      if (!perk) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (ctx.source.pet.getPerk()?.name == perk.name) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      ctx.source.pet.setPerk(perk);
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.summoned,
+        ctx.level
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return {
-        targets: [ctx.source.pet],
-        change: `gave ${perk.name}`
-      };
+      return new ProcessChange(ctx, [ctx.self.pet], { perk: { type: perk } })
+        .response;
     },
   }),
   description: (level: number) =>

@@ -1,5 +1,8 @@
-import { AbilityRelation, EMPTY_ABILITY_RESPONSE, StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE, ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
 
@@ -14,19 +17,13 @@ export const Jerboa: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return EMPTY_ABILITY_RESPONSE;
+      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.ate_food, TRIGGER_LIMIT);
-      
-      if (!hasUses) return EMPTY_ABILITY_RESPONSE;
-      const targets = ctx.team.getLiving();
-      const logTargets = targets.map((p) => p.clone());
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      for (const target of targets) target.addStats([ctx.level, ctx.level]);
-
-      return {
-        targets: logTargets,
-        change: `gave +${ctx.level}/${ctx.level}`
-      }
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

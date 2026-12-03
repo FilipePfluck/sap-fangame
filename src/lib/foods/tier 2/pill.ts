@@ -1,5 +1,4 @@
 import { FoodType } from "@/lib/types";
-import { fireShopFaint } from "@/lib/game/shop-ability";
 
 export const Pill: FoodType = {
   name: "Pill",
@@ -8,6 +7,7 @@ export const Pill: FoodType = {
   isToken: false,
   cost: 1,
   skipsFriendAteFood: true,
-  applyEffect: (ctx) => fireShopFaint(ctx.board, ctx.boardPosition, ctx.petRegistry),
+  // TODO - Reimplement
+  // applyEffect: (ctx) => fireShopFaint(ctx.board, ctx.boardPosition, ctx.petRegistry),
   description: "Make one pet faint. Always on sale!",
 };
