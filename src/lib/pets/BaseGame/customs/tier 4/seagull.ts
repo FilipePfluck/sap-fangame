@@ -1,13 +1,15 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
-  sprite: "/sap/Seagull.webp",
+  sprite: "/sap/Seagull.png",
   tier: 4,
   baseAttack: 4,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Summon, Tag.Perk],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.friend_summoned,
     fn: (ctx) => {
