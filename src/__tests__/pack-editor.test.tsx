@@ -1,3 +1,4 @@
+import { PETS_PER_TIER } from "@/lib/game/rules";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -673,5 +674,35 @@ describe("PackEditor", () => {
       await clickAndWait(settingsButton("Delete pack"));
       expect(router.push).toHaveBeenCalledWith("/packs");
     });
+  });
+});
+
+describe("PackEditor validity and unsaved changes", () => {
+  const text = () => container.textContent ?? "";
+  const findButton = (label: string) => [...container.querySelectorAll("button")].find((element) => element.textContent === label)!;
+
+  it("lists what keeps the pack from being valid", () => {
+    renderSavedPack();
+    expect(container.querySelector('[aria-label="Pack validity"]')!.textContent).toContain("Not valid yet");
+    expect(text()).toContain(`Tier 1 has 1 / ${PETS_PER_TIER} pets`);
+  });
+
+  it("goes straight back without changes", async () => {
+    renderSavedPack();
+    expect(text()).not.toContain("Unsaved changes");
+    await clickAndWait(findButton("← Back"));
+    expect(router.push).toHaveBeenCalledWith("/packs");
+  });
+
+  it("asks before going back with changes, and can leave without saving", async () => {
+    renderSavedPack();
+    await clickAndWait(button("Pack settings"));
+    await clickAndWait(findButton("Clear"));
+    expect(text()).toContain("Unsaved changes");
+    await clickAndWait(findButton("← Back"));
+    expect(router.push).not.toHaveBeenCalled();
+    expect(text()).toContain("Save them before going back?");
+    await clickAndWait(findButton("Don't save"));
+    expect(router.push).toHaveBeenCalledWith("/packs");
   });
 });

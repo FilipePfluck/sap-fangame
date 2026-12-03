@@ -8,13 +8,14 @@ import {
   STATIC_PACKS,
   TURTLE_PACK,
   filterPack,
+  getPackProblems,
   getRandomPackIds,
   getGamePack,
   getTooltipPages,
   hasRoomForPack,
   type PackFilter,
 } from "@/lib/game/pack";
-import { RESERVED_PACK_NAMES } from "@/lib/game/rules";
+import { FOODS_PER_TIER, PETS_PER_TIER, RESERVED_PACK_NAMES } from "@/lib/game/rules";
 import { Tag, type SerializedPack } from "@/lib/types";
 import { ALL_FOODS, FOOD_REGISTRY, SHOP_FOOD_POOL, TURTLE_PACK_FOODS } from "@/lib/foods";
 import { ALL_PETS, PET_REGISTRY, SHOP_PET_POOL, TURTLE_PACK_PETS } from "@/lib/pets";
@@ -398,5 +399,24 @@ describe("getGamePack", () => {
 
   it("rolls the game's custom pack", () => {
     expect(getGamePack({ ...VALID_PACK, name: "My Pack" }).serialize()).toEqual({ ...VALID_PACK, name: "My Pack" });
+  });
+});
+
+describe("getPackProblems", () => {
+  it("says what keeps a pack from being valid", () => {
+    const { data } = Pack.fromSerialized({ name: " ", icon: 1, pets: [], foods: [], isValid: false });
+    const problems = getPackProblems(data);
+    expect(problems[0]).toBe("It needs a name.");
+    expect(problems).toContain(`Tier 1 has 0 / ${PETS_PER_TIER} pets and 0 / ${FOODS_PER_TIER} foods.`);
+  });
+
+  it("names a built-in pack's name", () => {
+    const { data } = Pack.fromSerialized({ name: RESERVED_PACK_NAMES[0], icon: 1, pets: [], foods: [], isValid: false });
+    expect(getPackProblems(data)).toContain("Its name is a built-in pack's.");
+  });
+
+  it("is empty for a valid pack", () => {
+    const { data } = Pack.fromSerialized({ name: "Zoo", icon: 1, ...getRandomPackIds(), isValid: false });
+    expect(getPackProblems(data)).toEqual([]);
   });
 });

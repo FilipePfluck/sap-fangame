@@ -139,22 +139,26 @@ export function isAllowedPackName(name: string): boolean {
   );
 }
 
-// The pack creation rules (Pack spec), plus two token rules: no tokens in the
-// pack, and a non-token icon.
-function followsPackRules({ name, icon, tier }: Pick<PackData, "name" | "icon" | "tier">): boolean {
+// What keeps a pack from following the pack creation rules (Pack spec), plus two
+// token rules: no tokens in the pack, and a non-token icon. Empty when it's valid.
+export function getPackProblems({ name, icon, tier }: Pick<PackData, "name" | "icon" | "tier">): string[] {
+  const problems: string[] = [];
+  if (name.trim() === "") problems.push("It needs a name.");
+  else if (!isAllowedPackName(name)) problems.push("Its name is a built-in pack's.");
   const iconPet = PET_BY_ID[icon];
-  return (
-    isAllowedPackName(name) &&
-    iconPet !== undefined &&
-    !iconPet.isToken &&
-    tier.every(
-      ({ pets, foods }) =>
-        pets.length === PETS_PER_TIER &&
-        foods.length === FOODS_PER_TIER &&
-        [...pets, ...foods].every((entry) => !entry.isToken)
-    )
-  );
+  if (!iconPet || iconPet.isToken) problems.push("Its icon must be a shop pet.");
+  tier.forEach(({ pets, foods }, index) => {
+    const counts = [
+      pets.length !== PETS_PER_TIER && `${pets.length} / ${PETS_PER_TIER} pets`,
+      foods.length !== FOODS_PER_TIER && `${foods.length} / ${FOODS_PER_TIER} foods`,
+    ].filter(Boolean);
+    if (counts.length > 0) problems.push(`Tier ${index + 1} has ${counts.join(" and ")}.`);
+    if ([...pets, ...foods].some((entry) => entry.isToken)) problems.push(`Tier ${index + 1} has a token.`);
+  });
+  return problems;
 }
+
+const followsPackRules = (data: Pick<PackData, "name" | "icon" | "tier">): boolean => getPackProblems(data).length === 0;
 
 export class Pack {
   readonly data: PackData;

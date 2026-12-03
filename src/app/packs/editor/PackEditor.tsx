@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ALL_TAGS, SUPER_TAG_DISPLAY, TAG_DISPLAY, type TagDisplay } from "@/lib/tags";
@@ -14,6 +14,7 @@ import {
   NO_PACK_FILTER,
   Pack,
   filterPack,
+  getPackProblems,
   getRandomPackIds,
   getTooltipPages,
   isAllowedPackName,
@@ -29,6 +30,7 @@ import {
   PETS_PER_TIER,
 } from "@/lib/game/rules";
 import PackViewer from "@/app/arena/[gameId]/PackViewer";
+import Modal from "@/app/Modal";
 import Tooltip from "@/app/arena/[gameId]/Tooltip";
 import PackFilterBar, {
   PackSourceButton,
@@ -41,7 +43,6 @@ import PackFilterBar, {
 } from "../PackFilterBar";
 import { BUTTON_CLASS, toggleButtonClass } from "../styles";
 import { deletePack, savePack } from "../pack-api";
-import BackLink from "../BackLink";
 
 const NEW_PACK: SerializedPack = { name: "My Pack", icon: Ant.id, pets: [], foods: [], isValid: false };
 
@@ -510,21 +511,41 @@ export default function PackEditor({ savedPack }: PackEditorProps) {
   const shownFoods = filterPack(NON_TOKEN_FOODS, filter);
   const iconPet = PET_BY_ID[pack.data.icon];
   const isWild = pack.isWild();
+  const problems = getPackProblems(pack.data);
+  // The pack as it was last saved (or loaded), to tell whether there are changes.
+  const [lastSaved, setLastSaved] = useState(() => JSON.stringify(savedPack?.pack ?? NEW_PACK));
+  const hasChanges = JSON.stringify(serializedPack) !== lastSaved;
+  const [confirmingBack, setConfirmingBack] = useState(false);
+  // A failed save keeps saying why; otherwise changes say they aren't saved.
+  const showsUnsaved = hasChanges && !saveStatus?.failed;
 
-  async function save() {
+  // Closing or reloading the tab with changes asks first, too.
+  useEffect(() => {
+    if (!hasChanges) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasChanges]);
+
+  // Returns whether it saved.
+  async function save(): Promise<boolean> {
     setIsSaving(true);
     const result = await savePack(packId, serializedPack);
     setIsSaving(false);
     if ("error" in result) {
       setSaveStatus({ message: result.error, failed: true });
-      return;
+      return false;
     }
     setSaveStatus({ message: "Saved.", failed: false });
+    setLastSaved(JSON.stringify(serializedPack));
     if (packId === null) {
       setPackId(result.savedPack.id);
       router.replace(`/packs/editor?packId=${result.savedPack.id}`);
     }
+    return true;
   }
+
+  const goBack = () => router.push("/packs");
 
   async function deleteSavedPack(): Promise<string | null> {
     if (packId === null) return null;
@@ -536,11 +557,17 @@ export default function PackEditor({ savedPack }: PackEditorProps) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <BackLink href="/packs" />
+        <button
+          onClick={() => (hasChanges ? setConfirmingBack(true) : goBack())}
+          className={`self-start px-4 py-2 text-sm ${BUTTON_CLASS}`}
+        >
+          ← Back
+        </button>
         <button onClick={save} disabled={isSaving} className={`px-4 py-2 text-sm disabled:opacity-60 ${BUTTON_CLASS}`}>
           Save
         </button>
-        {saveStatus && (
+        {showsUnsaved && <span className="text-sm text-amber-600 dark:text-amber-400">Unsaved changes</span>}
+        {saveStatus && !showsUnsaved && (
           <span
             role={saveStatus.failed ? "alert" : "status"}
             className={`text-sm ${saveStatus.failed ? "text-red-600 dark:text-red-400" : "text-zinc-600 dark:text-zinc-400"}`}
@@ -589,6 +616,21 @@ export default function PackEditor({ savedPack }: PackEditorProps) {
             {superTags} / {MAX_SUPER_TAGS_PER_PACK}
           </span>
         </Tooltip>
+      </div>
+
+      <div aria-label="Pack validity" role="status" className="text-sm">
+        {problems.length === 0 ? (
+          <p className="font-medium text-green-700 dark:text-green-400">This pack is valid</p>
+        ) : (
+          <>
+            <p className="font-medium text-red-600 dark:text-red-400">Not valid yet, so it can&apos;t be played:</p>
+            <ul className="list-disc pl-5 text-zinc-600 dark:text-zinc-400">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       {pack.data.tier.map(({ pets, foods }, index) => {
@@ -647,6 +689,30 @@ export default function PackEditor({ savedPack }: PackEditorProps) {
             setSerializedPack({ ...serializedPack, foods: moveId(serializedPack.foods, movedId, targetId) })
           }
         />
+      )}
+
+      {confirmingBack && (
+        <Modal label="Unsaved changes" className="max-w-sm" onClose={() => setConfirmingBack(false)}>
+          <p className="mb-4 text-sm">This pack has changes that aren&apos;t saved. Save them before going back?</p>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button onClick={() => setConfirmingBack(false)} disabled={isSaving} className={`px-3 py-1.5 text-sm ${BUTTON_CLASS}`}>
+              Keep editing
+            </button>
+            <button onClick={goBack} disabled={isSaving} className={`px-3 py-1.5 text-sm text-red-600 ${BUTTON_CLASS}`}>
+              Don&apos;t save
+            </button>
+            <button
+              onClick={async () => {
+                if (await save()) goBack();
+                else setConfirmingBack(false);
+              }}
+              disabled={isSaving}
+              className={`px-3 py-1.5 text-sm font-medium ${BUTTON_CLASS}`}
+            >
+              Save and go back
+            </button>
+          </div>
+        </Modal>
       )}
     </div>
   );
