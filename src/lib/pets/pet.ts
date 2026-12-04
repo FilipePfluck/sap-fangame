@@ -1,7 +1,12 @@
 import { AbilityData, DamageType, type PetData, PetTooltip, type StaticPet, Trigger, } from "@/lib/types";
 import { getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/rules";
+import {
+  DEFAULT_MAX_ATTACK,
+  DEFAULT_MAX_HEALTH,
+  MAX_PET_EXPERIENCE,
+  MAX_PET_LEVEL,
+} from "@/lib/rules";
 import {
   BasePerkType,
   decayPerk,
@@ -36,8 +41,8 @@ export class PetInstance {
         health: type.baseHealth,
         tempAttack: 0,
         tempHealth: 0,
-        maxAttack: 50,
-        maxHealth: 50,
+        maxAttack: DEFAULT_MAX_ATTACK,
+        maxHealth: DEFAULT_MAX_HEALTH,
         xp: 0,
 
         perk: null,
@@ -98,8 +103,8 @@ export class PetInstance {
       abilityActivationsThisTurn: {},
       tempAttack: 0,
       tempHealth: 0,
-      maxAttack: 50,
-      maxHealth: 50,
+      maxAttack: DEFAULT_MAX_ATTACK,
+      maxHealth: DEFAULT_MAX_HEALTH,
       sellValue: 1,
       ...data,
     };
@@ -272,7 +277,9 @@ export class PetInstance {
 
   // Returns value removed
   removeHealth(value: number) {
+    // TODO - Can add health potentially
     const toRemove = Math.min(value, this.data.health - 1);
+    // TODO - Needs to remove temporary health first
     this.data.health -= toRemove;
     return toRemove;
   }
@@ -425,8 +432,8 @@ export function getTooltip(pet: StaticPet, level: number): PetTooltip {
 // client's optimistic preview so the preview matches what the server places.
 export function createPet(def: StaticPet, tempHealthBonus = 0): PetData {
   return {
-    maxAttack: 50,
-    maxHealth: 50,
+    maxAttack: DEFAULT_MAX_ATTACK,
+    maxHealth: DEFAULT_MAX_HEALTH,
     tempAttack: 0,
     tempHealth: 0,
     type: def.name,
