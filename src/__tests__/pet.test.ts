@@ -1,7 +1,6 @@
-
 import { describe, expect, it } from "vitest";
 import { createAbilityMap } from "@/lib/pets/ability";
-import { toPetData } from "@/lib/game/pet";
+import { getTooltip } from "@/lib/game/pet";
 import {
   Trigger,
   type Ability,
@@ -25,7 +24,7 @@ describe("pet ability data", () => {
     expect(abilities.get(Trigger.faint)).toBe(faintAbility);
   });
 
-  it("PetData includes only JSON-parseable data", () => {
+  it("PetTooltip includes only JSON-parseable data", () => {
     const pet: StaticPet = {
       name: "Test Pet",
       sprite: "/test.webp",
@@ -40,7 +39,7 @@ describe("pet ability data", () => {
       description: (level) => `Ability at level ${level}.`,
     };
 
-    const data = toPetData(pet, 2);
+    const data = getTooltip(pet, 2);
 
     expect(data).toMatchObject({
       name: "Test Pet",

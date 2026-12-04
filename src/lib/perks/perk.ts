@@ -21,7 +21,6 @@ export interface DefensivePerk extends BasePerkType {
   blocksDirectDamage: boolean;
 }
 
-
 export interface AbilityPerk extends BasePerkType {
   trigger: Trigger;
   relation: AbilityRelation;
@@ -45,31 +44,19 @@ export function isOffensivePerk(
   object: BasePerkType | null
 ): object is OffensivePerk {
   if (object === null) return false;
-  try {
-    return "extraDamage" in object;
-  } catch {
-    return false;
-  }
+  return "extraDamage" in object;
 }
 
 export function isDefensivePerk(
   object: BasePerkType | null
 ): object is DefensivePerk {
   if (object === null) return false;
-  try {
-    return "blocksFor" in object;
-  } catch {
-    return false;
-  }
+  return "blocksFor" in object;
 }
 
 export function isAbilityPerk(
   object: BasePerkType | null
 ): object is AbilityPerk {
   if (object === null) return false;
-  try {
-    return "trigger" in object;
-  } catch {
-    return false;
-  }
+  return "trigger" in object;
 }

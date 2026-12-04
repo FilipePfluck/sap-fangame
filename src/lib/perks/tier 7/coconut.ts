@@ -1,4 +1,4 @@
-import { DefensivePerk } from "@/lib/perks/perk";
+import { type DefensivePerk } from "@/lib/game/perk";
 
 export const CoconutPerk: DefensivePerk = {
   name: "Coconut",

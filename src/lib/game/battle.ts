@@ -98,11 +98,11 @@ export class Battle {
     const attackerTeam = this.playerTeam.getLiving();
     const defenderTeam = this.opponentTeam.getLiving();
 
+    if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
     if (attackerTeam.length == 0) this.result.result = "LOSS";
     if (defenderTeam.length == 0) this.result.result = "WIN";
     if (attackerTeam.length == 0 && defenderTeam.length == 0)
       this.result.result = "DRAW";
-    if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
   }
 
   private logBoard(msg?: string) {

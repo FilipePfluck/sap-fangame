@@ -1,8 +1,8 @@
 import {
   AbilityPerk,
-  BasePerkType,
-  DefensivePerk,
-  OffensivePerk,
+  type BasePerkType,
+  type DefensivePerk,
+  type OffensivePerk,
 } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/game/board";
