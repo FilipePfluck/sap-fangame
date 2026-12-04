@@ -22,7 +22,7 @@ export const Seagull: Readonly<StaticPet> = {
       );
       if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-      return new ProcessChange(ctx, [ctx.self.pet], { perk: { type: perk } })
+      return new ProcessChange(ctx, [ctx.source.pet], { perk: { type: perk } })
         .response;
     },
   }),
