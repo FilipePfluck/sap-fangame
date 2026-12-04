@@ -10,10 +10,11 @@ export const DEFAULT_MAX_HEALTH = 50;
 export const MAX_PET_LEVEL = 3;
 export const MAX_TIER = 6;
 export const MAX_ROUNDS = 50;
+export const MAX_TEAM_SIZE = 5;
 
-export enum LOG_LEVEL {
+export enum LogLevel {
   VERBOSE,
   WARNING,
   NONE,
 }
-export const LOGGING: LOG_LEVEL = LOG_LEVEL.VERBOSE;
+export const LOGGING: LogLevel = LogLevel.VERBOSE;

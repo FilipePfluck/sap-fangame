@@ -8,7 +8,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { byCurrentAttack } from "@/lib/utils/random";
-import { clonePetInstance } from "@/lib/utils/clone";
+import { clonePetData } from "@/lib/utils/clone";
 import { dealDirectDamage } from "@/lib/utils/combat";
 import { compactApiBoard } from "@/lib/game/merge";
 import { friendSummonedCandidates } from "@/lib/game/friend-summoned";
@@ -16,15 +16,14 @@ import { friendAheadAbility } from "@/lib/game/pet";
 import { getAbility } from "@/lib/pets/ability";
 import { triggerEffect } from "@/lib/perks/trigger-functions";
 import { PET_REGISTRY } from "@/lib/pets";
-import { MAX_ROUNDS } from "@/lib/game/rules";
+import { MAX_ROUNDS, MAX_TEAM_SIZE } from "@/lib/game/rules";
 import { isOffensivePerk, isTriggerPerk } from "@/lib/game/perk";
 
-const MAX_TEAM_SIZE = 5;
 
-export type BattleResult = "undefined" | "WIN" | "DRAW" | "LOSS"
+export type BattleResult = "WIN" | "DRAW" | "LOSS"
 
 export type BattleSimulationResult = {
-  result: BattleResult;
+  result: BattleResult | undefined;
   steps: BattleStep[];
 };
 
@@ -43,7 +42,7 @@ type QueuedSummon = SummonRequest & {
 };
 
 function compactTeam(team: (PetData | null)[]): PetData[] {
-  return compactApiBoard(team).map(clonePetInstance);
+  return compactApiBoard(team).map(clonePetData);
 }
 
 // Fires `ability` for `pet`, then repeats it once more at the Tiger's level if
@@ -516,7 +515,11 @@ function fireFriendAheadAttacks(
   }
 }
 
-export function simulateBattle(playerTeam: (PetData | null)[], opponentTeam: (PetData | null)[], petRegistry?: Record<string, StaticPet>): BattleSimulationResult {
+export function simulateBattle(
+  playerTeam: (PetData | null)[],
+  opponentTeam: (PetData | null)[],
+  petRegistry?: Record<string, StaticPet>
+): BattleSimulationResult {
   return new Battle(playerTeam, opponentTeam, petRegistry).result;
 }
 
@@ -526,7 +529,7 @@ export class Battle {
   private opponentTeam: (PetData | null)[];
   private readonly petRegistry: Record<string, StaticPet> = PET_REGISTRY;
 
-  result: BattleSimulationResult = { result: "undefined", steps: [] };
+  result: BattleSimulationResult = { result: undefined, steps: [] };
   totalRounds: number = 0;
 
   constructor(
@@ -547,8 +550,8 @@ export class Battle {
     const waitingSummons: QueuedSummon[] = [];
 
     this.result.steps.push({
-      attackerTeam: attacker.map(clonePetInstance),
-      defenderTeam: defender.map(clonePetInstance),
+      attackerTeam: attacker.map(clonePetData),
+      defenderTeam: defender.map(clonePetData),
       description: "Battle start",
     });
 
@@ -561,7 +564,7 @@ export class Battle {
 
     this.updateResult(this.playerTeam, this.opponentTeam);
 
-    while (this.result.result === "undefined") {
+    while (!this.result.result) {
       this.totalRounds++;
 
       const atkFront = attacker[0];
@@ -689,8 +692,8 @@ export class Battle {
       }
 
       this.result.steps.push({
-        attackerTeam: attacker.map(clonePetInstance),
-        defenderTeam: defender.map(clonePetInstance),
+        attackerTeam: attacker.map(clonePetData),
+        defenderTeam: defender.map(clonePetData),
         description,
       });
 
@@ -702,9 +705,9 @@ export class Battle {
     attackerTeam = attackerTeam ?? this.result.steps[this.totalRounds].attackerTeam;
     defenderTeam = defenderTeam ?? this.result.steps[this.totalRounds].defenderTeam;
 
+    if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
     if (attackerTeam.length == 0) this.result.result = "LOSS";
     if (defenderTeam.length == 0) this.result.result = "WIN";
     if (attackerTeam.length == 0 && defenderTeam.length == 0) this.result.result = "DRAW";
-    if (this.totalRounds == MAX_ROUNDS) this.result.result = "DRAW";
   }
 }

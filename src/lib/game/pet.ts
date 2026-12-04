@@ -9,7 +9,13 @@ import {
 import { getAbility } from "@/lib/pets/ability";
 import { computeLevel, getMinimumXpFor } from "@/lib/game/board";
 import { PET_REGISTRY } from "@/lib/pets";
-import { LOG_LEVEL, LOGGING, MAX_PET_EXPERIENCE } from "@/lib/game/rules";
+import {
+  DEFAULT_MAX_ATTACK,
+  DEFAULT_MAX_HEALTH,
+  LogLevel,
+  LOGGING,
+  MAX_PET_EXPERIENCE,
+} from "@/lib/game/rules";
 import {
   decayPerk,
   isDefensivePerk,
@@ -33,14 +39,14 @@ export class PetInstance {
       health: staticPet.baseHealth,
       tempAttack: 0,
       tempHealth: 0,
-      maxAttack: 50,
-      maxHealth: 50,
+      maxAttack: DEFAULT_MAX_ATTACK,
+      maxHealth: DEFAULT_MAX_HEALTH,
 
       // TODO: Move level to be purely derived from XP
       level: 1,
       xp: 0,
 
-      perk: null,
+      perk: staticPet.innatePerk ?? null,
     });
   }
 
@@ -73,8 +79,8 @@ export class PetInstance {
     this.data = {
       tempAttack: 0,
       tempHealth: 0,
-      maxAttack: 50,
-      maxHealth: 50,
+      maxAttack: DEFAULT_MAX_ATTACK,
+      maxHealth: DEFAULT_MAX_HEALTH,
       ...data,
     };
 
@@ -109,7 +115,7 @@ export class PetInstance {
     const current = this.triggerStack.get(trigger) ?? 0;
     this.triggerStack.set(trigger, current + 1);
 
-    if (LOGGING == LOG_LEVEL.VERBOSE)
+    if (LOGGING == LogLevel.VERBOSE)
       console.log(
         `${this.getType()} (${this.getId()}) activated: ${Trigger[trigger]}`
       );
@@ -191,6 +197,7 @@ export class PetInstance {
   // Returns value removed
   removeHealth(value: number) {
     const toRemove = Math.min(value, this.data.health - 1);
+    if (toRemove < 0) return 0;
     this.data.health -= toRemove;
     return toRemove;
   }
@@ -213,7 +220,7 @@ export class PetInstance {
   // Get attack damage based on offensive perk properties.
   // NOTE: This INTENTIONALLY decays offensive perks
   // TODO: Perks should likely be handled elsewhere to allow mixed affect perks (ex: Honeydew, Guava) to work as expected
-  dealDamage(value = this.data.attack) {
+  dealDamage(value = this.getAttack()) {
     if (isOffensivePerk(this.data.perk)) {
       value += this.data.perk.extraDamage;
 
@@ -237,7 +244,7 @@ export class PetInstance {
     }
 
     if (instantKill && value > 0) {
-      value = this.data.health;
+      value = this.getHealth();
     }
 
     if (value >= this.getHealth()) this.logTrigger(Trigger.faint);

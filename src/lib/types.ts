@@ -1,8 +1,8 @@
 import {
-  BasePerkType,
-  DefensivePerk,
-  OffensivePerk,
-  TriggerPerk,
+  type BasePerkType,
+  type DefensivePerk,
+  type OffensivePerk,
+  type TriggerPerk,
 } from "@/lib/game/perk";
 
 export type PetData = {

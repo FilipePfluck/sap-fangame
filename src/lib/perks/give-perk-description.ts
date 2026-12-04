@@ -1,4 +1,4 @@
-import { BasePerkType } from "@/lib/game/perk";
+import { type BasePerkType } from "@/lib/game/perk";
 
 // The shop text of a food that gives `perk`.
 export function givePerkDescription(perk: BasePerkType): string {
