@@ -277,10 +277,13 @@ export class PetInstance {
 
   // Returns value removed
   removeHealth(value: number) {
-    // TODO - Can add health potentially
-    const toRemove = Math.min(value, this.data.health - 1);
-    // TODO - Needs to remove temporary health first
-    this.data.health -= toRemove;
+    const toRemove = Math.min(value, this.getHealth() - 1);
+    if (toRemove < 0) return 0;
+    this.data.tempHealth -= toRemove;
+    if (this.data.tempHealth < 0) {
+      this.data.health += this.data.tempHealth;
+      this.data.tempHealth = 0;
+    }
     return toRemove;
   }
 
