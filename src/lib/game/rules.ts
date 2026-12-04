@@ -5,5 +5,16 @@ export const TROPHIES_TO_WIN = 10;
 // Gold at the start of every turn, before ability bonuses.
 export const TURN_GOLD = 10;
 export const MAX_PET_EXPERIENCE = 5;
+export const DEFAULT_MAX_ATTACK = 50;
+export const DEFAULT_MAX_HEALTH = 50;
 export const MAX_PET_LEVEL = 3;
 export const MAX_TIER = 6;
+export const MAX_ROUNDS = 50;
+export const MAX_TEAM_SIZE = 5;
+
+export enum LogLevel {
+  VERBOSE,
+  WARNING,
+  NONE,
+}
+export const LOGGING: LogLevel = LogLevel.VERBOSE;
