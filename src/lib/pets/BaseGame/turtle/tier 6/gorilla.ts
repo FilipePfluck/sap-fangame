@@ -1,6 +1,10 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
-import { CoconutPerk } from "@/lib/perks/coconut";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
+import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
   name: "Gorilla",
@@ -11,11 +15,14 @@ export const Gorilla: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (!tryIncrementTriggerCount(ctx.self, Trigger.hurt, ctx.level)) return;
-      // TODO - Gain the perk through a "gain perk" action that fires
-      // friend-ate-food triggers (e.g. Rabbit), instead of setting it directly.
-      ctx.self.perk = { ...CoconutPerk };
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        perk: { type: CoconutPerk },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,6 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { ShopActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
@@ -11,8 +10,11 @@ export const Pig: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      new ShopActions(ctx).goldGain(ctx.level);
+      return new ProcessChange(ctx, [], {
+        shop: { gaveGold: ctx.level },
+      }).response;
     },
   }),
   description: (level: number) => `Sell: Gain +${level} gold.`,

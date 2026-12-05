@@ -1,26 +1,29 @@
 import {
+  AbilityPerk,
   type BasePerkType,
   type DefensivePerk,
   type OffensivePerk,
-  type TriggerPerk,
-} from "@/lib/game/perk";
+} from "@/lib/perks/perk";
+import { PetInstance } from "@/lib/pets/pet";
+import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { Ability } from "@/lib/pets/ability";
 
 export type PetData = {
   type: string;
   attack: number;
   health: number;
-  maxAttack?: number;
-  maxHealth?: number;
-  perk: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+  maxAttack: number;
+  maxHealth: number;
+  perk: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   xp: number;
-  level: number;
   // TODO - Retrofit tests to remove "optional" tag
-  sellValue?: number;
+  sellValue: number;
   // Portions of attack/health already included above that are removed at the
   // start of the next turn (e.g. Horse's shop buff).
-  tempAttack?: number;
-  tempHealth?: number;
-  triggerCountsThisTurn?: Partial<Record<Trigger, number>>;
+  tempAttack: number;
+  tempHealth: number;
+  abilityActivationsThisTurn: Partial<Record<Trigger, number>>;
   // Friends swallowed this battle (Whale), each already at the level it will
   // be released at.
   swallowedPets?: PetData[];
@@ -45,18 +48,11 @@ export type ShopFood = {
   multiplier?: number;
 };
 
-export type BuyResponse = {
-  success: boolean;
-  wasSummoned: boolean;
-  levelUpReward: boolean;
-  error?: Error;
-};
-
 export type ApiBoard = (PetData | null)[];
 
 export type ShopState = {
-  shopPets: ShopPet[];
-  shopFoods: ShopFood[];
+  pets: ShopPet[];
+  foods: ShopFood[];
 };
 
 export type BattleStep = {
@@ -65,77 +61,41 @@ export type BattleStep = {
   description: string;
 };
 
-export type SummonOptions = {
-  // Summon at the front of the opposing team instead of the summoner's own.
-  onEnemyTeam?: boolean;
-  // Skip friends' "friend summoned" abilities for this summon.
-  skipsFriendSummoned?: boolean;
-  // Keep the summon queued until its team has room, instead of flinging it.
-  waitsForSpace?: boolean;
-};
+// Used by Pet and Perk abilities to interact with the game state
+export type AbilityContext = {
+  // Pet that emitted the event (ex: Hurt). NOTE: Not available for Start of Turn and End Turn events, as these are global events rather than triggered by a specific pet.
+  source: LocatedPet;
 
-export type SummonRequest = SummonOptions & {
-  pet: PetData;
-  afterIndex: number;
-};
-
-// Ability contexts carry only data. Anything an ability *does* with that data
-// lives on BattleActions / ShopActions (lib/game/ability-actions), which are
-// instantiated from the context.
-export type BattleAbilityContext = {
-  self: PetData;
-  selfIndex: number;
-  team: PetData[];
-  enemyTeam: PetData[];
+  // Level ability called at is not necessarily determined by self
   level: number;
-  // Summons the ability asked for, placed by whatever fired it.
-  summonRequests: SummonRequest[];
-  // Pets the ability damaged; their "hurt" abilities fire once it finishes.
-  hurtPets: PetData[];
-  summonedIndex?: number;
-  // Where the fainted friend stood, for "friend faints" abilities.
-  faintedIndex?: number;
-  petRegistry: Record<string, StaticPet>;
+
+  // Pet activating an ability
+  self: LocatedPet;
+
+  // Teams relative to the pet activating an ability
+  team: Board;
+  enemyTeam?: Board;
+
+  targets?: PetInstance[];
+
+  // TODO - Aggregate all properties related to Shop into ShopState
+  shop?: ShopState;
+  gold?: { delta: number };
+  // TODO - Should be replaced with checking if shop is defined instead
   inShop?: boolean;
-  // True when the ability is being repeated for the same event (Tiger).
-  isRepeat?: boolean;
-};
-
-export type FoodAbilityContext = {
-  self: PetData;
-  fedPet: PetData;
-  friends: PetData[];
-  level: number;
-  foodGroup?: FoodType["foodGroup"];
-};
-
-export type FoodBoughtAbilityContext = {
-  self: PetData;
-  level: number;
-  // The bought food and the multiplier on its attack/health, which abilities
-  // may raise (Cat).
-  purchase: { food: FoodType; multiplier: number };
-};
-
-export type TransformedAbilityContext = {
-  self: PetData;
-  // The board's living pets, in board order (self included).
-  friends: PetData[];
-  level: number;
-};
-
-export type ShopAbilityContext = {
-  self: PetData;
-  selfIndex: number;
-  board: (PetData | null)[];
-  shop: ShopState;
-  level: number;
-  gold: { delta: number };
   // Items stocked by the abilities firing together, so a batch never evicts
   // itself.
-  justStocked: Set<object>;
+  justStocked?: Set<object>;
+  bought?: {
+    // TODO - Consider removing as this is already tracked using source
+    pet?: StaticPet;
+    food?: BoughtFood;
+  };
   lastBattleResult?: "WIN" | "DRAW" | "LOSS";
-  boughtPet?: StaticPet;
+
+  // If this ability was forcibly activated by another pet, rather than by it's own trigger
+  // Ex: Tiger, Anubis
+  externallyActivated?: boolean;
 };
 
 // Pet archetypes from the Tags spec. Super is not an archetype; pets count it
@@ -167,69 +127,40 @@ export enum Tag {
 
 export enum Trigger {
   sell,
-  buy,
+  pet_buy,
+  food_buy,
   faint,
+  summoned,
   start_of_battle,
   level_up,
-  friend_summoned,
   start_of_turn,
   end_turn,
   before_attack,
   after_attack,
   knock_out,
   hurt,
-  friend_ahead_attacks,
-  friend_ate_food,
-  friend_bought,
-  friend_ahead_faints,
-  friend_hurt,
-  friend_faints,
-  food_bought,
+  ate_food,
   transformed,
 }
 
-export type Ability =
-  | { trigger: Trigger.sell; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.buy; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.faint; fn: (ctx: BattleAbilityContext) => void }
-  | {
-      trigger: Trigger.start_of_battle;
-      fn: (ctx: BattleAbilityContext) => void;
-    }
-  | { trigger: Trigger.level_up; fn: (ctx: ShopAbilityContext) => void }
-  | {
-      trigger: Trigger.friend_summoned;
-      fn: (ctx: BattleAbilityContext) => void;
-    }
-  | { trigger: Trigger.start_of_turn; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.end_turn; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.before_attack; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.after_attack; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.hurt; fn: (ctx: BattleAbilityContext) => void }
-  | {
-      trigger: Trigger.friend_ahead_attacks;
-      fn: (ctx: BattleAbilityContext) => void;
-    }
-  | {
-      trigger: Trigger.friend_ahead_faints;
-      fn: (ctx: BattleAbilityContext) => void;
-    }
-  | { trigger: Trigger.friend_ate_food; fn: (ctx: FoodAbilityContext) => void }
-  | { trigger: Trigger.friend_bought; fn: (ctx: ShopAbilityContext) => void }
-  | { trigger: Trigger.knock_out; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.friend_hurt; fn: (ctx: BattleAbilityContext) => void }
-  | { trigger: Trigger.friend_faints; fn: (ctx: BattleAbilityContext) => void }
-  | {
-      trigger: Trigger.food_bought;
-      fn: (ctx: FoodBoughtAbilityContext) => void;
-    }
-  | {
-      trigger: Trigger.transformed;
-      fn: (ctx: TransformedAbilityContext) => void;
-    };
+export enum AbilityRelation {
+  SELF,
+  FRIENDLY,
+  FRIEND,
+  FRIENDLY_AHEAD,
+  BEHIND,
+  FRIENDLY_ADJACENT,
+  ANY,
+  ENEMY,
+  ANY_AHEAD,
+  ANY_FRIENDLY_AHEAD,
+  ANY_BEHIND,
+  OPPOSITE,
+}
 
 export type AbilityData = Pick<Ability, "trigger">;
 
+// Properties distinct to all of a particular pet.  Contains non-serializable information, and should never be passed to the frontend.
 export type StaticPet = {
   name: string;
   sprite: string;
@@ -239,7 +170,7 @@ export type StaticPet = {
   isToken: boolean;
   abilities: Map<Trigger, Ability>;
   innatePerk?:
-    BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+    BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   // Pet types this pet's abilities never activate on (e.g. Fly ignores a
   // fainting Zombie Fly).
   doesNotActivate?: string[];
@@ -252,8 +183,8 @@ export type PetTooltip = Omit<StaticPet, "abilities" | "description"> & {
 };
 
 export type FoodApplyContext = {
-  board: ApiBoard;
-  boardPosition: number;
+  board: Board;
+  index?: number;
   petRegistry: Record<string, StaticPet>;
 };
 
@@ -262,15 +193,15 @@ export type FoodType = {
   sprite: string;
   tier: number;
   foodGroup?: "apple";
-  perk?: BasePerkType | OffensivePerk | DefensivePerk | TriggerPerk | null;
+  perk?: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   isToken: boolean;
   cost?: number;
-  effect: {
-    attack?: number;
-    health?: number;
-    experience?: number;
+  effect?: {
+    attack: number;
+    health: number;
+    experience: number;
     // Attack/health last until the start of next turn.
-    temporary?: boolean;
+    temporary: boolean;
   };
   // Foods that pick their own random targets instead of the player choosing
   // one (e.g. Sushi). Unset means the player picks a pet to feed.
@@ -279,12 +210,22 @@ export type FoodType = {
   // Overrides the standard "apply effect/perk to the targeted pet" behavior
   // for foods that don't fit it (e.g. Pill). Returns a new board and
   // must not mutate the one it's given.
-  applyEffect?: (ctx: FoodApplyContext) => ApiBoard;
+  applyEffect?: (ctx: FoodApplyContext) => Board;
   description: string;
+};
+
+export type BoughtFood = {
+  type: FoodType;
+  multiplier: number;
 };
 
 export enum DamageType {
   UNDEFINED,
   DIRECT,
   ABILITY,
+}
+
+export enum Team {
+  PLAYER,
+  ENEMY,
 }

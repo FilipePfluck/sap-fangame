@@ -1,9 +1,8 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
-import { ChiliPerk } from "@/lib/perks/chili";
-import { Bus } from "@/lib/pets/BaseGame/turtle/token/bus";
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
+import { ChiliPerk } from "@/lib/perks/tier 5/chili";
+import { Bus } from "@/lib/pets";
 
 export const Deer: Readonly<StaticPet> = {
   name: "Deer",
@@ -14,12 +13,23 @@ export const Deer: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const bus = createPet(Bus);
-      bus.attack *= ctx.level;
-      bus.health *= ctx.level;
-      bus.perk = { ...ChiliPerk };
-      new BattleActions(ctx).summon(bus, ctx.selfIndex);
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: Bus.name,
+              attack: Bus.baseAttack * ctx.level,
+              health: Bus.baseHealth * ctx.level,
+              perk: ChiliPerk,
+            }),
+            index: ctx.source.index,
+            source: ctx.source.pet,
+          },
+          team: Team.PLAYER,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,7 +1,7 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { MelonPerk } from "@/lib/perks/melon";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turtle: Readonly<StaticPet> = {
   name: "Turtle",
@@ -12,14 +12,15 @@ export const Turtle: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .filter((pet) => pet.health > 0)
+      const targets = ctx.team.allBehind(ctx.source.index)
+        .filter(p => p.getPerk()?.name != MelonPerk.name)
         .slice(0, ctx.level);
-      for (const friend of friends) {
-        friend.perk = { ...MelonPerk };
-      }
+
+      return new ProcessChange(ctx, targets, {
+        perk: { type: MelonPerk },
+      }).response;
     },
   }),
   description: (level: number) =>

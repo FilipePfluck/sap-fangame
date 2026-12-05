@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, pet } from "@/__tests__/helpers";
-import { applyFoodEffect } from "@/lib/game/food";
+import { pet } from "@/__tests__/helpers";
 import { Apple, BestApple, BetterApple, Cupcake } from "@/lib/foods";
+import { Board } from "@/lib/game/board";
+import { applyFoodEffect } from "@/lib/foods/food";
 
 describe("Jerboa", () => {
   it.each([
@@ -10,38 +11,45 @@ describe("Jerboa", () => {
     { level: 2, expected: 3 },
     { level: 3, expected: 4 },
   ])("gives friends +$level/+$level at level $level", ({ level, expected }) => {
-    const result = applyFoodEffect(
-      Apple,
-      makeBoard([pet({ type: "Jerboa", level }), pet()]),
-      0,
-      PET_REGISTRY
-    );
+    const board = new Board([
+      pet({ type: "Jerboa", level }),
+      pet(),
+      pet(),
+      pet(),
+      pet(),
+    ]);
+    applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
-    expect(result[1]).toMatchObject({ attack: expected, health: expected });
+    expect(board.get(0)?.getStats()).toEqual([2, 2]);
+    expect(board.get(1)?.getStats()).toEqual([expected, expected]);
+    expect(board.get(2)?.getStats()).toEqual([expected, expected]);
+    expect(board.get(3)?.getStats()).toEqual([expected, expected]);
+    expect(board.get(4)?.getStats()).toEqual([expected, expected]);
   });
 
   it.each([{ food: Apple }, { food: BetterApple }, { food: BestApple }])(
     "activates when it eats $food.name",
     ({ food }) => {
-      const result = applyFoodEffect(
-        food,
-        makeBoard([pet({ type: "Jerboa" }), pet()]),
-        0,
-        PET_REGISTRY
-      );
+      const board = new Board([pet({ type: "Jerboa" }), pet()]);
+      applyFoodEffect(food, board, 0, PET_REGISTRY);
 
-      expect(result[1]).toMatchObject({ attack: 2, health: 2 });
+      expect(board.get(1)?.getStats()).toEqual([2, 2]);
     }
   );
 
-  it("triggers only once per turn and ignores non-Apple foods", () => {
-    let board = makeBoard([pet({ type: "Jerboa" }), pet()]);
-    board = applyFoodEffect(Cupcake, board, 0, PET_REGISTRY);
-    expect(board[1]).toMatchObject({ attack: 1, health: 1 });
+  it("triggers only once per turn", () => {
+    const board = new Board([pet({ type: "Jerboa" }), pet()]);
+    applyFoodEffect(Apple, board, 0, PET_REGISTRY);
+    applyFoodEffect(Apple, board, 0, PET_REGISTRY);
+    applyFoodEffect(Apple, board, 0, PET_REGISTRY);
 
-    board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
-    board = applyFoodEffect(Apple, board, 0, PET_REGISTRY);
+    expect(board.get(1)?.getStats()).toEqual([2, 2]);
+  });
 
-    expect(board[1]).toMatchObject({ attack: 2, health: 2 });
+  it("ignores non-Apple foods", () => {
+    const board = new Board([pet({ type: "Jerboa" }), pet()]);
+    applyFoodEffect(Cupcake, board, 0, PET_REGISTRY);
+
+    expect(board.get(1)?.getStats()).toEqual([1, 1]);
   });
 });

@@ -1,26 +1,23 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import { fireShopAbility } from "@/lib/game/shop-ability";
-import { Trigger } from "@/lib/types";
+import { makeShop, pet } from "@/__tests__/helpers";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Pigeon", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
     "adds $level Bread Crumbs to shop at level $level",
     ({ level }) => {
-      const pigeon = pet({ type: "Pigeon", level });
-      const board = makeBoard([pigeon]);
-      const { shop } = fireShopAbility(
-        Trigger.sell,
-        pigeon,
-        0,
-        board,
-        makeShop(),
-        PET_REGISTRY
-      );
+      const board = new Board([pet({ type: "Pigeon", level })]);
+      const self = LocatedPet.fromIndex(board, 0);
+      const shop = makeShop();
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel(), shop };
 
-      expect(shop.shopFoods).toHaveLength(level);
-      for (const food of shop.shopFoods) {
+      new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
+
+      expect(shop.foods).toHaveLength(level);
+      for (const food of shop.foods) {
         expect(food.type).toBe("Bread Crumbs");
         expect(food.frozen).toBe(false);
       }

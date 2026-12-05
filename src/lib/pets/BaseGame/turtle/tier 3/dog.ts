@@ -1,5 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Dog: Readonly<StaticPet> = {
   name: "Dog",
@@ -9,16 +9,15 @@ export const Dog: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const attack = 2 * ctx.level;
-      const health = ctx.level;
-      ctx.self.attack += attack;
-      ctx.self.health += health;
-      if (ctx.inShop) {
-        ctx.self.tempAttack = (ctx.self.tempAttack ?? 0) + attack;
-        ctx.self.tempHealth = (ctx.self.tempHealth ?? 0) + health;
-      }
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: {
+          value: [2 * ctx.level, ctx.level],
+          temporary: true,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,7 +1,7 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Otter: Readonly<StaticPet> = {
   name: "Otter",
@@ -11,21 +11,15 @@ export const Otter: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.buy,
+    trigger: Trigger.pet_buy,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends: { pet: PetData; idx: number }[] = [];
-      for (let i = 0; i < ctx.board.length; i++) {
-        const p = ctx.board[i];
-        if (p !== null && i !== ctx.selfIndex) {
-          friends.push({ pet: p, idx: i });
-        }
-      }
-      if (friends.length === 0) return;
-      const targets = pickN(friends, ctx.level);
-      for (const target of targets) {
-        target.pet.health += 1;
-      }
+      const friends = ctx.team?.getOther(ctx.source.pet);
+      return new ProcessChange(ctx, pickN(friends, ctx.level), {
+        stats: { value: [0, 1] },
+      }).response;
     },
   }),
-  description: (level: number) => `Buy: Give ${numberToText[level]} random friend +1 health.`,
+  description: (level: number) =>
+    `Buy: Give ${numberToText[level]} random friend +1 health.`,
 };

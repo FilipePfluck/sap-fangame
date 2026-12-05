@@ -1,5 +1,5 @@
 import type { StaticPet, FoodType, ShopPet, ShopFood, ShopState } from "@/lib/types";
-import { MAX_TIER } from "@/lib/game/rules";
+import { MAX_TIER } from "@/lib/rules";
 import { pickN, pickRandom } from "@/lib/utils/random";
 
 // Hard ceiling on total shop size (pets + food combined). The turn-based
@@ -90,7 +90,7 @@ export function clearDiscount<T extends { discount?: number }>(item: T): T {
 }
 
 function totalSlots(shop: ShopState): number {
-  return shop.shopPets.length + shop.shopFoods.length;
+  return shop.pets.length + shop.foods.length;
 }
 
 // The shop items at the given positions (out-of-range positions are ignored).
@@ -100,8 +100,8 @@ export function pickFrozenItems(
   foodPositions: number[]
 ): { frozenPets: ShopPet[]; frozenFoods: ShopFood[] } {
   return {
-    frozenPets: petPositions.filter((i) => i < shop.shopPets.length).map((i) => shop.shopPets[i]),
-    frozenFoods: foodPositions.filter((i) => i < shop.shopFoods.length).map((i) => shop.shopFoods[i]),
+    frozenPets: petPositions.filter((i) => i < shop.pets.length).map((i) => shop.pets[i]),
+    frozenFoods: foodPositions.filter((i) => i < shop.foods.length).map((i) => shop.foods[i]),
   };
 }
 
@@ -114,8 +114,8 @@ export function applyFrozenFlags(
   foodPositions: number[]
 ): ShopState {
   return {
-    shopPets: shop.shopPets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
-    shopFoods: shop.shopFoods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
+    pets: shop.pets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
+    foods: shop.foods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
   };
 }
 
@@ -143,8 +143,8 @@ export function freeShopSlots(
   while (totalSlots(shop) + needed > MAX_SHOP_SLOTS) {
     const evicted =
       kind === "food"
-        ? evictOne(shop.shopPets, true) || evictOne(shop.shopFoods, false)
-        : evictOne(shop.shopFoods, false) || evictOne(shop.shopPets, true);
+        ? evictOne(shop.pets, true) || evictOne(shop.foods, false)
+        : evictOne(shop.foods, false) || evictOne(shop.pets, true);
     if (!evicted) break;
   }
 }
@@ -167,7 +167,7 @@ export function stockFood(
     ...(discount ? { discount } : {}),
     ...(multiplier !== 1 ? { multiplier } : {}),
   };
-  shop.shopFoods.push(item);
+  shop.foods.push(item);
   justStocked.add(item);
 }
 
@@ -185,13 +185,13 @@ export function addLevelUpReward(
   const want = Math.min(2, candidates.length);
   if (want === 0) return shop;
 
-  const next: ShopState = { shopPets: [...shop.shopPets], shopFoods: [...shop.shopFoods] };
+  const next: ShopState = { pets: [...shop.pets], foods: [...shop.foods] };
   freeShopSlots(next, want, "pet");
   const picks = pickN(candidates, Math.min(want, MAX_SHOP_SLOTS - totalSlots(next)));
 
   const chained = picks.length === 2;
   for (const p of picks) {
-    next.shopPets.push({ type: p.name, frozen: false, ...(chained ? { chainId } : {}) });
+    next.pets.push({ type: p.name, frozen: false, ...(chained ? { chainId } : {}) });
   }
   return next;
 }

@@ -1,14 +1,12 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { MelonPerk } from "@/lib/perks/melon";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import {
   createAbilityMap,
-  tryIncrementTriggerCount,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
 } from "@/lib/pets/ability";
 
-const TRIGGER_LIMIT = 1;
 
-// TODO - The real ability is "Gain Melon perk and +1 attack. Works 1 / 2 / 3
-// times per turn"; this one scales the attack with level instead.
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
   sprite: "/sap/Ox.webp",
@@ -17,21 +15,21 @@ export const Ox: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ahead_faints,
+    trigger: Trigger.faint,
+    relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_ahead_faints,
-          TRIGGER_LIMIT
-        )
-      ) {
-        return;
-      }
-      ctx.self.attack += ctx.level;
-      ctx.self.perk = { ...MelonPerk };
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.faint,
+        ctx.level
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [1, 0] },
+        perk: { type: MelonPerk },
+      }).response;
     },
   }),
   description: (level: number) =>
-    `Friend ahead faints: Gain Melon perk and +${level} attack. Works 1 time per turn.`,
+    `Friend ahead faints: Gain Melon perk and +1 attack. Works ${level} time per turn.`,
 };

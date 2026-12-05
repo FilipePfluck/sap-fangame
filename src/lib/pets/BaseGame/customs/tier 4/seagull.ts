@@ -1,5 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, GET_EMPTY_ABILITY_RESPONSE, ProcessChange } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
@@ -9,18 +9,21 @@ export const Seagull: Readonly<StaticPet> = {
   baseHealth: 3,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return;
-      const summoned = ctx.team[ctx.summonedIndex];
-      const perk = ctx.self.perk;
-      if (!summoned || !perk || summoned.perk?.name === perk.name) return;
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.friend_summoned, ctx.level)
-      ) {
-        return;
-      }
-      summoned.perk = { ...perk };
+      const perk = ctx.self.pet.getPerk();
+      if (!perk) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (ctx.source.pet.getPerk()?.name == perk.name) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.summoned,
+        ctx.level
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [ctx.source.pet], { perk: { type: perk } })
+        .response;
     },
   }),
   description: (level: number) =>

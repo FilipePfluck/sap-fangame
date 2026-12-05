@@ -1,6 +1,10 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityRelation,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Beaver: Readonly<StaticPet> = {
   name: "Beaver",
@@ -11,18 +15,14 @@ export const Beaver: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends: { pet: PetData; idx: number }[] = [];
-      for (let i = 0; i < ctx.board.length; i++) {
-        const p = ctx.board[i];
-        if (p !== null && i !== ctx.selfIndex) {
-          friends.push({ pet: p, idx: i });
-        }
-      }
-      for (const { pet, idx } of pickN(friends, 2)) {
-        ctx.board[idx] = { ...pet, attack: pet.attack + ctx.level };
-      }
+      const friends = ctx.team.getOther(ctx.source.pet);
+      return new ProcessChange(ctx, pickN(friends, 2), {
+        stats: { value: [ctx.level, 0] },
+      }).response;
     },
   }),
-  description: (level: number) => `Sell: Give two random friends +${level} attack.`,
+  description: (level: number) =>
+    `Sell: Give two random friends +${level} attack.`,
 };

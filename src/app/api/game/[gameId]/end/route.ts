@@ -8,8 +8,8 @@ import { fireBoardShopAbility } from "@/lib/game/shop-ability";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { SHOP_FOOD_POOL } from "@/lib/foods";
 import { pickRandom } from "@/lib/utils/random";
-import { createPet } from "@/lib/game/pet";
-import { TURN_GOLD, TROPHIES_TO_WIN } from "@/lib/game/rules";
+import { createPet, PetInstance } from "@/lib/pets/pet";
+import { TURN_GOLD, TROPHIES_TO_WIN } from "@/lib/rules";
 import { z } from "zod";
 import { PetData, Trigger } from "@/lib/types";
 
@@ -63,8 +63,7 @@ export async function POST(
 
   // End-turn fires before this turn's battle (reacting to the *previous*
   // battle's result), so its buffs help the upcoming fight.
-  const endTurnResult = fireBoardShopAbility(
-    Trigger.end_turn,
+  const endTurnResult = fireEndOfTurn(,
     state.board,
     emptyShop,
     PET_REGISTRY,

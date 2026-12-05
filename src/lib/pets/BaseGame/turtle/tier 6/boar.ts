@@ -1,5 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Boar: Readonly<StaticPet> = {
   name: "Boar",
@@ -10,10 +10,13 @@ export const Boar: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.before_attack,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      ctx.self.attack += 4 * ctx.level;
-      ctx.self.health += 2 * ctx.level;
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [4 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
-  description: (level: number) => `Before attack: Gain +${4 * level} attack and +${2 * level} health.`,
+  description: (level: number) =>
+    `Before attack: Gain +${4 * level} attack and +${2 * level} health.`,
 };

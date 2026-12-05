@@ -3,7 +3,7 @@ import { prisma, toPrismaJson } from "@/lib/prisma";
 import { getLastBoardState } from "@/lib/game/board";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFoodEffect, feedError } from "@/lib/game/food";
+import { applyFoodEffect, feedError } from "@/lib/foods/food";
 import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
 import { resolveExperienceLevelUps } from "@/lib/game/shop-ability";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
@@ -47,7 +47,7 @@ export async function POST(
   }
   const shopNow = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
 
-  const shopFood = shopNow.shopFoods[shopPosition];
+  const shopFood = shopNow.foods[shopPosition];
   if (!shopFood) {
     return Response.json({ error: "Invalid shop position" }, { status: 400 });
   }
@@ -67,7 +67,7 @@ export async function POST(
     return Response.json({ error: "Not enough gold" }, { status: 400 });
   }
 
-  const fedBoard = applyFoodEffect(
+  applyFoodEffect(
     foodDef,
     state.board,
     boardPosition,
@@ -75,13 +75,13 @@ export async function POST(
     shopFood.multiplier
   );
 
-  const newShopFoods = [...shopNow.shopFoods];
+  const newShopFoods = [...shopNow.foods];
   newShopFoods.splice(shopPosition, 1);
 
   const { board: newBoard, shop: newShop, goldDelta } = resolveExperienceLevelUps(
     state.board,
     fedBoard,
-    { shopPets: shopNow.shopPets, shopFoods: newShopFoods },
+    { pets: shopNow.pets, foods: newShopFoods },
     {
       rewardTier: getRewardTier(state.turn.turnNumber),
       rewardPool: SHOP_PET_POOL,

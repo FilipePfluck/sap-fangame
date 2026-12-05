@@ -1,5 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Squirrel: Readonly<StaticPet> = {
   name: "Squirrel",
@@ -10,10 +10,11 @@ export const Squirrel: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      for (const food of ctx.shop.shopFoods) {
-        food.discount = (food.discount ?? 0) + ctx.level;
-      }
+      return new ProcessChange(ctx, [], {
+        shop: { discount: { value: ctx.level, food: true } },
+      }).response;
     },
   }),
   description: (level: number) =>

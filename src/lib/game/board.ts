@@ -1,7 +1,12 @@
-import { getSellValue } from "@/lib/game/costs";
-import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL } from "@/lib/game/rules";
-import { ApiBoard, BuyResponse, PetData, ShopState } from "@/lib/types";
+import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE } from "@/lib/rules";
+import { AbilityContext, ApiBoard, PetData, ShopState, StaticPet, Team, Trigger, } from "@/lib/types";
 import { prisma } from "@/lib/prisma";
+import { PET_REGISTRY } from "@/lib/pets";
+import { PetInstance } from "@/lib/pets/pet";
+import { pickN, sortAscending } from "@/lib/utils/random";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 export type ResolvedBoardState = {
   id: string;
@@ -45,23 +50,231 @@ export async function getLastBoardState(
   };
 }
 
+export enum SummonPriority {
+  HIGH,
+  STANDARD,
+  PERK,
+  WAITS,
+}
+
+export type SummonReference = {
+  summoned: PetInstance;
+  index: number;
+  source: PetInstance;
+  priority?: SummonPriority;
+  skipsFriendSummoned?: boolean;
+  waitsForSpace?: boolean;
+};
+
 export class Board {
-  pets: ApiBoard;
+  private pets: (PetInstance | null)[];
+  private readonly petRegistry = PET_REGISTRY;
+  private faintQueue: LocatedPet[] = [];
+  private summonQueue: SummonReference[] = [];
+  private readonly team: Team;
 
-  constructor(pets: (PetData | null)[]) {
-    this.pets = pets;
+  static fromPetInstance(pets: PetInstance[], team?: Team): Board {
+    const board = new Board([], team);
+    board.pets = pets;
+    return board;
   }
 
-  clone(): Board {
-    return new Board(this.pets.map((p) => (p ? { ...p } : null)));
-  }
-
-  // The `count` back-most living pets, in board order.
-  back(count = 1): PetData[] {
-    const living = this.pets.filter(
-      (pet): pet is PetData => pet !== null && pet.health > 0
+  constructor(
+    pets: (PetData | null)[],
+    team?: Team,
+    petRegistry?: Record<string, StaticPet>
+  ) {
+    this.pets = pets.map((petData) =>
+      petData ? new PetInstance(petData) : null
     );
-    return living.slice(Math.max(0, living.length - count));
+    this.team = team ?? Team.PLAYER;
+    this.petRegistry = petRegistry ?? this.petRegistry;
+  }
+
+  getData = () =>
+    this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
+  clone = () => new Board([...this.getData()]);
+  getTeam = () => this.team;
+  getPetRegistry = () => this.petRegistry;
+
+  getAbilityFor(trigger: Trigger): LocatedPet[] {
+    return this.getLocated().filter(
+      (located) => located != null && located.pet.hasAbility(trigger)
+    );
+  }
+
+  getPerkAbilityFor(trigger: Trigger): LocatedPet[] {
+    return this.getLocated().filter(
+      (located) => located != null && located.pet.perkHasAbility(trigger)
+    );
+  }
+
+  getEventsFor(trigger: Trigger): LocatedPet[] {
+    const output: LocatedPet[] = [];
+
+    this.pets
+      .filter((p) => p != null)
+      .forEach((pet) => {
+        while (pet.getLoggedEvents(trigger) > 0) {
+          pet.resolveLoggedEventTrigger(trigger);
+          const locatedPet = LocatedPet.fromIndex(
+            this,
+            this.getIndexOf(pet.getId())
+          );
+          output.push(locatedPet);
+        }
+      });
+
+    this.faintQueue.forEach((ref) => {
+      while (ref.pet.getLoggedEvents(trigger) > 0) {
+        ref.pet.resolveLoggedEventTrigger(trigger);
+        output.push(ref);
+      }
+    });
+
+    if (trigger == Trigger.faint) {
+      for (const entry of output) {
+        this.faintQueue.push(entry);
+        this.pets[entry.index] = null;
+      }
+    }
+
+    return output;
+  }
+
+  getLiving = () =>
+    this.pets
+      .filter((p) => p != null)
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+
+  // Fetches all LocatedPets present on the board, including currently fainting
+  getLocated = () =>
+    this.pets
+      .filter((p) => p != null)
+      .map((p) => LocatedPet.fromId(this, p.getId()));
+
+  // Gets N randomly selected living LocatedPets
+  getNLocated = (n: number, options?: { skipMaxXp: boolean }) =>
+    pickN(
+      this.getLiving().filter((p) =>
+        options.skipMaxXp ? p.getLevel() != 3 : p
+      ),
+      n
+    ).map((p) => LocatedPet.fromId(this, p.getId()));
+
+  getOther = (pet: PetInstance) =>
+    this.getLiving().filter((p) => pet.getId() != p.getId());
+
+  back = (count = 1) => this.getLiving().slice(-count).reverse();
+  front = (count = 1) => this.getLiving().slice(0, count);
+
+  get = (idx: number) => this.pets[idx];
+  getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
+
+  ahead = (idx: number) => this.allAhead(idx).at(-1) ?? null;
+  allAhead = (idx: number) =>
+    this.pets
+      .slice(0, idx)
+      .filter((p) => p != null)
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+  behind = (idx: number) => this.allBehind(idx)[0] ?? null;
+  allBehind = (idx: number) =>
+    this.pets
+      .slice(idx + 1)
+      .filter((p) => p != null)
+      .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
+
+  march = () => {
+    const marchedArray: (PetInstance | null)[] = this.pets.filter(
+      (p) => p != null
+    );
+    while (marchedArray.length > MAX_TEAM_SIZE) marchedArray.push(null);
+
+    if (marchedArray != this.pets)
+      logFor(
+        LOG_LEVEL.VERBOSE,
+        `\tAdvancing pets forward:\t${this.toString()}`
+      );
+    this.pets = marchedArray;
+  };
+
+  attack = (targetBoard: Board) => {
+    const source = this.getLiving()[0];
+    const target = targetBoard.getLiving()[0];
+    if (source && target) source.attack(target);
+  };
+
+  getFaintQueue = () => this.faintQueue;
+  clearFaintQueue = () => (this.faintQueue = []);
+  pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
+  // Resolves any pending summons, and returns true if anything was summoned, false if not
+  resolveSummonQueue(): boolean {
+    for (const ref of this.summonQueue) {
+      ref.skipsFriendSummoned = ref.skipsFriendSummoned ?? false;
+      ref.waitsForSpace = ref.waitsForSpace ?? false;
+      ref.priority = ref.priority ?? SummonPriority.STANDARD;
+      if (ref.waitsForSpace) ref.priority = SummonPriority.WAITS;
+    }
+
+    // TODO - Move queue to being "assembled" and saved in priority instead to allow "peeking" at the top of the stack (to resolve properly by attack order)
+    const priorityOrder = [
+      SummonPriority.HIGH,
+      SummonPriority.STANDARD,
+      SummonPriority.PERK,
+      SummonPriority.WAITS,
+    ];
+    const flung: SummonReference[] = [];
+    let boardChanged = false;
+    for (const priority of priorityOrder) {
+      const queue = this.summonQueue.filter((r) => r.priority == priority);
+      const failures = this.attemptSummonForAll(queue);
+      if (failures.length != queue.length) boardChanged = true;
+      for (const failure of failures) {
+        if (failure.waitsForSpace)
+          failure.source.refundAbilityActivation(Trigger.faint);
+        else flung.push(failure);
+      }
+    }
+    this.summonQueue = [];
+
+    if (flung.length > 0)
+      logFor(
+        LOG_LEVEL.STANDARD,
+        `\tFlung ${flung.map((r) => r.summoned.toString()).join(", ")}`
+      );
+    return boardChanged;
+  }
+  hasSummons = () => this.summonQueue.length > 0;
+
+  // Returns any unsuccessful summons
+  private attemptSummonForAll(pool: SummonReference[]) {
+    while (pool.length > 0) {
+      pool.sort((a, b) =>
+        sortAscending(a.source.getAttack(), b.source.getAttack())
+      );
+
+      const ref = pool.pop();
+      if (!ref) break;
+      if (!this.attemptSummon(ref)) {
+        pool.push(ref);
+        break;
+      }
+    }
+
+    return pool;
+  }
+
+  // Returns true on successful summon
+  private attemptSummon(ref: SummonReference): boolean {
+    if (!this.openSlot(ref.index)) return false;
+    this.pets[ref.index] = ref.summoned;
+    logFor(
+      LOG_LEVEL.STANDARD,
+      `\tSummoned ${ref.summoned.toString()} at index ${ref.index}`
+    );
+
+    if (!ref.skipsFriendSummoned) ref.summoned.logEvent(Trigger.summoned);
+    return true;
   }
 
   swap(from: number, to: number) {
@@ -76,66 +289,41 @@ export class Board {
     this.pets[to] = tempPet;
   }
 
-  buy(newPet: PetData, i: number): BuyResponse {
+  buy(petData: PetData, i: number): PetInstance {
     const occupant = this.pets[i];
-    const response: BuyResponse = {
-      success: false,
-      wasSummoned: false,
-      levelUpReward: false,
-    };
+    const newPet = new PetInstance(petData);
 
     // Attempt to stack the pet
-    if (occupant?.type === newPet.type) {
-      const error = this.mergeError(occupant, newPet);
-      if (error) {
-        response.error = new Error(error);
-        return response;
-      }
-      response.success = true;
-
-      const initialLevel = occupant.level;
-      const merged = this.mergePets(occupant, newPet);
-      this.pets[i] = merged;
-
-      if (merged.level > initialLevel) response.levelUpReward = true;
-      return response;
+    if (occupant?.getType() === newPet.getType()) {
+      this.pets[i] = PetInstance.fromMerge(occupant, newPet);
+      this.pets[i].logEvent(Trigger.pet_buy);
+      return this.pets[i];
     }
 
     // Attempt to summon the pet, either directly or by freeing space
     if (this.openSlot(i)) {
       this.pets[i] = newPet;
-      response.success = true;
-      response.wasSummoned = true;
-    } else {
-      response.error = new Error("Board is full");
-    }
-
-    return response;
-  }
-
-  leftShift(from: number, to: number) {
-    for (let i = to; i < from; i++) this.swap(i, i + 1);
-  }
-
-  rightShift(from: number, to: number) {
-    for (let i = to; i > from; i--) this.swap(i, i - 1);
+      newPet.logEvent(Trigger.summoned);
+      newPet.logEvent(Trigger.pet_buy)
+      return newPet;
+    } else throw new Error("Board is full");
   }
 
   // Mutates the board and returns if the operation succeeded
   openSlot(target: number): boolean {
     // No-op if slot is open
-    if (this.pets[target] === null) return true;
+    if (this.pets[target] == null) return true;
 
     // Find nearest open slot
     let freePos: number | null = null;
     for (let dist = 1; dist < 5; dist++) {
       const left = target - dist;
       const right = target + dist;
-      if (left >= 0 && this.pets[left] === null) {
+      if (left >= 0 && this.pets[left] == null) {
         freePos = left;
         break;
       }
-      if (right <= 4 && this.pets[right] === null) {
+      if (right <= 4 && this.pets[right] == null) {
         freePos = right;
         break;
       }
@@ -148,69 +336,43 @@ export class Board {
     return true;
   }
 
-  sell(i: number): number {
+  private leftShift(from: number, to: number) {
+    for (let i = to; i < from; i++) this.swap(i, i + 1);
+  }
+
+  private rightShift(from: number, to: number) {
+    for (let i = to; i > from; i--) this.swap(i, i - 1);
+  }
+
+  sell(i: number, ctx?: Partial<AbilityContext>): number {
     const pet = this.pets[i];
 
     if (pet === null) return 0;
-    const sellValue = getSellValue(pet);
+    const sellValue = pet.getSellValue();
+
+    new EventHandler(this, ctx ?? {}).activateFor(Trigger.sell, [
+      LocatedPet.fromIndex(this, i),
+    ]);
+
     this.pets[i] = null;
     return sellValue;
   }
 
   // Mutates the board and returns if the operation succeeded
   merge(i: number, j: number) {
-    const a = this.pets[i]!;
-    const b = this.pets[j]!;
+    const a = this.pets[i];
+    const b = this.pets[j];
 
     if (a === null || b === null) return false;
 
-    const error = this.mergeError(a, b);
-    if (error) throw new Error(error);
-
     this.pets[i] = null;
-    this.pets[j] = this.mergePets(a, b);
+    this.pets[j] = PetInstance.fromMerge(a, b);
 
     return true;
   }
 
-  mergePets(a: PetData, b: PetData): PetData {
-    // TODO: Update pets to have a reasonable method of handling stat changes
-    // The "true" stat value should not be hidden behind visible stat - temp stat
-    const mergedAttack =
-      Math.max(a.attack - (a.tempAttack ?? 0), b.attack - (b.tempAttack ?? 0)) +
-      1;
-    const mergedHealth =
-      Math.max(a.health - (a.tempHealth ?? 0), b.health - (b.tempHealth ?? 0)) +
-      1;
-
-    const mergedTempAttack = Math.max(a.tempAttack ?? 0, b.tempAttack ?? 0);
-    const mergedTempHealth = Math.max(a.tempHealth ?? 0, b.tempHealth ?? 0);
-
-    const mergedXp = this.mergedXp(a, b);
-
-    return {
-      type: a.type,
-      attack: mergedAttack,
-      health: mergedHealth,
-      perk: a.perk ?? b.perk,
-      xp: mergedXp,
-      level: computeLevel(mergedXp),
-      tempAttack: mergedTempAttack,
-      tempHealth: mergedTempHealth,
-    };
-  }
-
-  mergedXp(a: PetData, b: PetData): number {
-    return Math.min(MAX_PET_EXPERIENCE, a.xp + b.xp + 1);
-  }
-
-  mergeError(a: PetData, b: PetData): string | null {
-    if (a === null || b === null) return "Pets must exist";
-    if (a.type !== b.type) return "Pets must be the same type to merge";
-    if (a.xp >= MAX_PET_EXPERIENCE || b.xp >= MAX_PET_EXPERIENCE) {
-      return "Pet has reached max experience";
-    }
-    return null;
+  toString() {
+    return this.pets.map((p) => (p ? p.toString() : "null")).join("\t");
   }
 }
 

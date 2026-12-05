@@ -1,5 +1,6 @@
-import type { StaticPet } from "@/lib/types";
-import { PeanutPerk } from "@/lib/perks/peanut";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { PeanutPerk } from "@/lib/perks/tier 7/peanut";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Scorpion: Readonly<StaticPet> = {
   name: "Scorpion",
@@ -8,7 +9,14 @@ export const Scorpion: Readonly<StaticPet> = {
   baseAttack: 1,
   baseHealth: 3,
   isToken: false,
-  abilities: new Map(),
-  innatePerk: PeanutPerk, // TODO: Should be updated to "Summon" trigger - gaining a Perk is distinct from being innate (ex: Rabbit triggers on gain, not innate)
+  abilities: createAbilityMap({
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.SELF,
+    fn: (ctx) => {
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        perk: { type: PeanutPerk },
+      }).response;
+    },
+  }),
   description: "Summoned: Gain Peanut perk.",
 };

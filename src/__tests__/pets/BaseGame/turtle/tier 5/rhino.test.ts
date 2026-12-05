@@ -18,7 +18,7 @@ describe("Rhino", () => {
         [pet({ type: "Rhino", attack: 6, health: 7, level })],
         [
           pet(),
-          pet({ type: "Dodo",  health: 50 }),
+          pet({ type: "Squirrel",  health: 50 }),
         ],
         PET_REGISTRY
       );

@@ -1,9 +1,7 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { livingPets } from "@/lib/utils/combat";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Mosquito: Readonly<StaticPet> = {
   name: "Mosquito",
@@ -14,12 +12,16 @@ export const Mosquito: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      for (const target of pickN(livingPets(ctx.enemyTeam), ctx.level)) {
-        actions.dealAbilityDamage(target, 1);
-      }
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
+      return new ProcessChange(
+        ctx,
+        pickN(ctx.enemyTeam.getLiving(), ctx.level),
+        { damage: { value: 1 } }
+      ).response;
     },
   }),
-  description: (level: number) => `Start of battle: Deal 1 damage to ${numberToText[level]} random enemies.`
+  description: (level: number) =>
+    `Start of battle: Deal 1 damage to ${numberToText[level]} random enemies.`,
 };

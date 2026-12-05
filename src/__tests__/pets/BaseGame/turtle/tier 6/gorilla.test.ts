@@ -3,26 +3,26 @@ import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
 import { PET_REGISTRY } from "@/lib/pets";
 
+// TODO - Fix Coconut to fix test, currently attacks bypass it
 describe("Gorilla", () => {
   it.each([
-    { level: 1, expectedActivationStep: 1 },
-    { level: 2, expectedActivationStep: 3 },
-    { level: 3, expectedActivationStep: 5 },
-  ])(
-    "gains Coconut up to $level times per battle",
-    ({ level, expectedActivationStep }) => {
-      const { steps } = simulateBattle(
-        [pet({ type: "Gorilla", attack: 7, health: 10, level })],
-        [pet({  health: 100 })],
-        PET_REGISTRY
-      );
+    { level: 1, expectedOn: [1] },
+    { level: 2, expectedOn: [1, 3] },
+    { level: 3, expectedOn: [1, 3, 5] },
+  ])("gains Coconut up to $level times per battle", ({ level, expectedOn }) => {
+    const { steps } = simulateBattle(
+      [pet({ type: "Gorilla", health: 50, level })],
+      [pet({ health: 50 })]
+    );
 
-      expect(steps[expectedActivationStep].attackerTeam[0].perk?.name).toBe(
-        "Coconut"
-      );
-      expect(steps[expectedActivationStep + 2].attackerTeam[0].perk).toBeNull();
-    }
-  );
+    const notExpectedOn = [1, 3, 5].filter(step => !expectedOn.includes(step));
+
+    for (const step of notExpectedOn)
+      expect(steps[step].attackerTeam[0].perk).toBeNull()
+
+    for (const step of expectedOn)
+      expect(steps[step].attackerTeam[0].perk?.name).toBe("Coconut");
+  });
 
   it("resolves both level 2 Elephant hits before Gorilla activates Hurt", () => {
     const { steps } = simulateBattle(

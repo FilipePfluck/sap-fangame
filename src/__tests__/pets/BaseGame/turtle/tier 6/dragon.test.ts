@@ -1,11 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import {
-  fireBoardShopAbility,
-  fireShopFriendBought,
-} from "@/lib/game/shop-ability";
+import { describe, expect, it } from "vitest";
+import { pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Dragon", () => {
   it.each([
@@ -13,81 +11,54 @@ describe("Dragon", () => {
     { level: 2, expected: 3 },
     { level: 3, expected: 4 },
   ])("gives friends +$level/+$level at level $level", ({ level, expected }) => {
-    const board = makeBoard([pet({ type: "Dragon", level }), pet()]);
-    const { board: result } = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
+    const board = new Board([pet({ type: "Dragon", level }), pet()]);
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    events.activateFor(Trigger.pet_buy, [bought]);
 
-    expect(result[1]).toMatchObject({ attack: expected, health: expected });
-    expect(result[0]).toMatchObject({ attack: 1, health: 1 });
+    expect(board.get(1)?.getStats()).toMatchObject([expected, expected]);
   });
 
   it("works at most four times per turn", () => {
-    const shop = makeShop();
-    let board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    for (let i = 0; i < 4; i++) {
-      board = fireShopFriendBought(
-        PET_REGISTRY.Sloth,
-        board,
-        shop,
-        PET_REGISTRY
-      ).board;
-    }
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
-    expect(board[0]?.triggerCountsThisTurn).toEqual({
-      [Trigger.friend_bought]: 4,
+    const board = new Board([pet({ type: "Dragon" }), pet()]);
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
     });
 
-    board = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
+    for (let i = 0; i < 10; i++) events.activateFor(Trigger.pet_buy, [bought]);
+
+    expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
   });
 
   it("no-ops for buying non-tier 1 pets", () => {
-    const board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    expect(board[1]).toMatchObject({ attack: 1, health: 1 });
+    const board = new Board([
+      pet({ type: "Dragon" }),
+      pet({ type: "Hedgehog" }),
+    ]);
+    const bought = LocatedPet.fromIndex(board, 1);
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    events.activateFor(Trigger.pet_buy, [bought]);
 
-    const { board: result } = fireShopFriendBought(
-      PET_REGISTRY.Hedgehog,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
-    expect(result[1]).toMatchObject({ attack: 1, health: 1 });
+    expect(board.get(1)?.getStats()).toMatchObject([1, 1]);
   });
 
   it("resets the four-per-turn limit at start of turn", () => {
-    const shop = makeShop();
-    let board = makeBoard([pet({ type: "Dragon" }), pet()]);
-    for (let i = 0; i < 4; i++) {
-      board = fireShopFriendBought(
-        PET_REGISTRY.Sloth,
-        board,
-        shop,
-        PET_REGISTRY
-      ).board;
-    }
-    expect(board[1]).toMatchObject({ attack: 5, health: 5 });
+    const board = new Board([pet({ type: "Dragon" }), pet()]);
+    const bought = LocatedPet.fromIndex(board, 1);
 
-    board = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    board = fireShopFriendBought(
-      PET_REGISTRY.Sloth,
-      board,
-      shop,
-      PET_REGISTRY
-    ).board;
-    expect(board[1]).toMatchObject({ attack: 6, health: 6 });
+    const events = new EventHandler(board, {
+      bought: { pet: bought.pet.getStatic() },
+    });
+    for (let i = 0; i < 10; i++) events.activateFor(Trigger.pet_buy, [bought]);
+    expect(board.get(1)?.getStats()).toMatchObject([5, 5]);
+
+    events.activateAllFor(Trigger.start_of_turn);
+    events.activateFor(Trigger.pet_buy, [bought]);
+    expect(board.get(1)?.getStats()).toMatchObject([6, 6]);
   });
 });

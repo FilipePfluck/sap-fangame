@@ -1,6 +1,9 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import {
+  AbilityRelation,
+  StaticPet,
+  Trigger,
+} from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Badger: Readonly<StaticPet> = {
   name: "Badger",
@@ -11,18 +14,25 @@ export const Badger: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      const damage = Math.floor(ctx.self.attack * 0.5 * ctx.level);
-      const aheadTarget = [
-        ...ctx.team.slice(0, ctx.selfIndex).reverse(),
-        ...ctx.enemyTeam,
-      ].find((target) => target.health > 0);
-      const behindTarget = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .find((target) => target.health > 0);
-      if (aheadTarget) actions.dealAbilityDamage(aheadTarget, damage);
-      if (behindTarget) actions.dealAbilityDamage(behindTarget, damage);
+      const allyBehind = ctx.team.behind(ctx.self.index);
+      const allyAhead = ctx.team.ahead(ctx.self.index);
+
+      if (!ctx.inShop && ctx.enemyTeam == undefined)
+        throw new Error("Expected enemy team to be defined in battle");
+      const frontEnemy = ctx.enemyTeam ? ctx.enemyTeam.front()[0] : undefined;
+
+      const targets = [];
+      if (allyBehind) targets.push(allyBehind);
+      if (allyAhead) targets.push(allyAhead);
+      else if (frontEnemy) targets.push(frontEnemy);
+
+      return new ProcessChange(ctx, targets, {
+        damage: {
+          value: Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level),
+        },
+      }).response;
     },
   }),
   description: (level) =>

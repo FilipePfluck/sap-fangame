@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { STARTING_LIVES, TURN_GOLD } from "@/lib/game/rules";
+import { STARTING_LIVES, TURN_GOLD } from "@/lib/rules";
 import { generateShop } from "@/lib/game/shop";
 import { ALL_PETS } from "@/lib/pets";
 import { TURTLE_PACK_FOODS } from "@/lib/foods";

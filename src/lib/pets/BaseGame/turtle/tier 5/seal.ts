@@ -1,6 +1,6 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Seal: Readonly<StaticPet> = {
   name: "Seal",
@@ -10,15 +10,13 @@ export const Seal: Readonly<StaticPet> = {
   baseHealth: 8,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return;
-      const friends = ctx.friends.filter(
-        (pet) => pet !== ctx.self && pet.health > 0
-      );
-      for (const friend of pickN(friends, 3)) {
-        friend.attack += ctx.level;
-      }
+      const friends = ctx.team.getOther(ctx.self.pet);
+      return new ProcessChange(ctx, pickN(friends, 3), {
+        stats: { value: [ctx.level, 0] },
+      }).response;
     },
   }),
   description: (level: number) =>

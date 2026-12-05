@@ -1,12 +1,13 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { removeHealth } from "@/lib/utils/combat";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
-  getTriggerCount,
-  incrementTriggerCount,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
 } from "@/lib/pets/ability";
 
 const FRIENDS_HURT_PER_ACTIVATION = 4;
+// Modulus goes from 0 - MAX_VALUE - 1; we want to count from 1 to MAX_VALUE
+const OFFSET = 1;
 
 export const Wolverine: Readonly<StaticPet> = {
   name: "Wolverine",
@@ -16,18 +17,34 @@ export const Wolverine: Readonly<StaticPet> = {
   baseHealth: 7,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_hurt,
+    trigger: Trigger.hurt,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
       // Every hurt counts, including several on the same friend. Only a Tiger
       // repeat skips counting: it replays the hurt that was just counted.
-      const friendsHurt = ctx.isRepeat
-        ? getTriggerCount(ctx.self, Trigger.friend_hurt)
-        : incrementTriggerCount(ctx.self, Trigger.friend_hurt);
-      if (friendsHurt % FRIENDS_HURT_PER_ACTIVATION !== 0) return;
+      const friendsHurt = ctx.externallyActivated
+        ? ctx.self.pet.getAbilityActivation(Trigger.hurt)
+        : ctx.self.pet.logAbilityActivated(Trigger.hurt);
 
-      for (const enemy of ctx.enemyTeam) {
-        removeHealth(enemy, 3 * ctx.level);
-      }
+      const counter = (friendsHurt % FRIENDS_HURT_PER_ACTIVATION) + OFFSET;
+      if (counter != FRIENDS_HURT_PER_ACTIVATION)
+        return {
+          targets: [],
+          source: ctx.self,
+          change: {
+            progress: {
+              required: FRIENDS_HURT_PER_ACTIVATION,
+              current: counter,
+            },
+          },
+        };
+
+      // If hurt in shop, the triggers increment but the enemy does not exist
+      if (ctx.enemyTeam == undefined) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, ctx.enemyTeam.getLiving(), {
+        reduce: { value: 3 * ctx.level, stat: "HEALTH", type: "FLAT" },
+      }).response;
     },
   }),
   description: (level: number) =>

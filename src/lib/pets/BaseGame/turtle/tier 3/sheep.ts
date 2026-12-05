@@ -1,6 +1,7 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
+import { getMinimumXpFor } from "@/lib/game/board";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",
@@ -11,21 +12,24 @@ export const Sheep: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      for (let i = 0; i < 2; i++) {
-        actions.summon(
-          {
-            type: "Ram",
-            attack: 2 * ctx.level,
-            health: 2 * ctx.level,
-            perk: null,
-            xp: 0,
-            level: 1,
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Ram",
+              attack: 2 * ctx.level,
+              health: 2 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            source: ctx.source.pet,
+            index: ctx.source.index,
           },
-          ctx.selfIndex
-        );
-      }
+          team: Team.PLAYER,
+          quantity: 2,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

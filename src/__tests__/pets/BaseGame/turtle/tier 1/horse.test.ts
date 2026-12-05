@@ -1,44 +1,35 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
-import { makeBoard, pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
-import { petToString } from "@/lib/utils/flavor-text";
-import { fireShopFriendSummoned } from "@/lib/game/shop-ability";
-import { PetData } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { Trigger } from "@/lib/types";
+import { Board } from "@/lib/game/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Horse", () => {
   it.each([
-    { level: 1, result: "Zombie Cricket (2/1)" },
-    { level: 2, result: "Zombie Cricket (3/1)" },
-    { level: 3, result: "Zombie Cricket (4/1)" },
+    { level: 1, result: { tempAttack: 1 } },
+    { level: 2, result: { tempAttack: 2 } },
+    { level: 3, result: { tempAttack: 3 } },
   ])(
     "gives summoned pets +$level attack at level $level",
     ({ level, result }) => {
-      // NOTE: Test can fail due to Cricket being incorrectly implemented
-      // Sloth kills Cricket, Cricket summons 1/1 Zombie Cricket, test confirms Horse provides an appropriate buff
       const { steps } = simulateBattle(
-        [
-          pet({ type: "Cricket" }),
-          pet({ type: "Horse", attack: 2,  level }),
-        ],
-        [pet({ attack: 2, health: 10 })],
-        PET_REGISTRY
+        [pet({ type: "Cricket" }), pet({ type: "Horse", level })],
+        [pet()]
       );
 
-      const stepAfterRound1 = steps[1];
-      expect(petToString(stepAfterRound1.attackerTeam[0])).toBe(result);
+      expect(steps[1].attackerTeam[0]).toMatchObject(result);
     }
   );
 
   it("records Horse's shop buff as temporary attack", () => {
-    const horse = pet({ type: "Horse", level: 2 });
-    const sloth = pet();
-    const result = fireShopFriendSummoned(
-      makeBoard([horse, sloth]),
-      1,
-      PET_REGISTRY
-    );
-    expect((result[1] as PetData).attack).toBe(3);
-    expect((result[1] as PetData).tempAttack).toBe(2);
+    const board = new Board([pet({ type: "Horse", level: 2 }), pet()]);
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
+
+    expect(board.get(1)?.getAttack()).toBe(3);
+    expect(board.get(1)?.getTempStats()).toEqual([2, 0]);
   });
 });

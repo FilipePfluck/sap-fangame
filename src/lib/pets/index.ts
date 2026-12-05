@@ -1,77 +1,3 @@
-export { Sloth } from "./BaseGame/turtle/token/sloth";
-export { Duck } from "./BaseGame/turtle/tier 1/duck";
-export { Beaver } from "./BaseGame/turtle/tier 1/beaver";
-export { Pigeon } from "./BaseGame/turtle/tier 1/pigeon";
-export { Otter } from "./BaseGame/turtle/tier 1/otter";
-export { Pig } from "./BaseGame/turtle/tier 1/pig";
-export { Ant } from "./BaseGame/turtle/tier 1/ant";
-export { Mosquito } from "./BaseGame/turtle/tier 1/mosquito";
-export { Fish } from "./BaseGame/turtle/tier 1/fish";
-export { Cricket } from "./BaseGame/turtle/tier 1/cricket";
-export { Horse } from "./BaseGame/turtle/tier 1/horse";
-export { ZombieCricket } from "./BaseGame/turtle/token/zombie-cricket";
-export { Bee } from "./BaseGame/turtle/token/bee";
-export { Snail } from "./BaseGame/turtle/tier 2/snail";
-export { Crab } from "./BaseGame/turtle/tier 2/crab";
-export { Swan } from "./BaseGame/turtle/tier 2/swan";
-export { Dodo } from "./BaseGame/turtle/tier 3/dodo";
-export { Badger } from "./BaseGame/turtle/tier 3/badger";
-export { Dolphin } from "./BaseGame/turtle/tier 3/dolphin";
-export { Skunk } from "./BaseGame/turtle/tier 4/skunk";
-export { Hippo } from "./BaseGame/turtle/tier 4/hippo";
-export { Bison } from "./BaseGame/turtle/tier 4/bison";
-export { Scorpion } from "./BaseGame/turtle/tier 5/scorpion";
-export { Crocodile } from "./BaseGame/turtle/tier 5/crocodile";
-export { Rhino } from "./BaseGame/turtle/tier 5/rhino";
-export { Leopard } from "./BaseGame/turtle/tier 6/leopard";
-export { Boar } from "./BaseGame/turtle/tier 6/boar";
-export { Tiger } from "./BaseGame/turtle/tier 6/tiger";
-export { Squirrel } from "./BaseGame/turtle/tier 4/squirrel";
-export { Peacock } from "./BaseGame/turtle/tier 2/peacock";
-export { Kangaroo } from "./BaseGame/turtle/tier 2/kangaroo";
-export { Elephant } from "./BaseGame/turtle/tier 3/elephant";
-export { Rabbit } from "./BaseGame/turtle/tier 3/rabbit";
-export { Penguin } from "./BaseGame/turtle/tier 4/penguin";
-export { Armadillo } from "./BaseGame/turtle/tier 5/armadillo";
-export { Hedgehog } from "./BaseGame/turtle/tier 2/hedgehog";
-export { Flamingo } from "./BaseGame/turtle/tier 2/flamingo";
-export { Giraffe } from "./BaseGame/turtle/tier 3/giraffe";
-export { Camel } from "./BaseGame/turtle/tier 3/camel";
-export { Dog } from "./BaseGame/turtle/tier 3/dog";
-export { Sheep } from "./BaseGame/turtle/tier 3/sheep";
-export { Ram } from "./BaseGame/turtle/token/ram";
-export { Blowfish } from "./BaseGame/turtle/tier 4/blowfish";
-export { Turtle } from "./BaseGame/turtle/tier 4/turtle";
-export { Whale } from "./BaseGame/turtle/tier 4/whale";
-export { Turkey } from "./BaseGame/turtle/tier 5/turkey";
-export { Monkey } from "./BaseGame/turtle/tier 5/monkey";
-export { Seal } from "./BaseGame/turtle/tier 5/seal";
-export { Rooster } from "./BaseGame/turtle/tier 5/rooster";
-export { Shark } from "./BaseGame/turtle/tier 5/shark";
-export { Chick } from "./BaseGame/turtle/token/chick";
-export { Dragon } from "./BaseGame/turtle/tier 6/dragon";
-export { Mammoth } from "./BaseGame/turtle/tier 6/mammoth";
-export { Snake } from "./BaseGame/turtle/tier 6/snake";
-export { Wolverine } from "./BaseGame/turtle/tier 6/wolverine";
-export { Ox } from "./BaseGame/turtle/tier 3/ox";
-export { Worm } from "./BaseGame/turtle/tier 2/worm";
-export { Spider } from "./BaseGame/turtle/tier 2/spider";
-export { Rat } from "./BaseGame/turtle/tier 2/rat";
-export { Deer } from "./BaseGame/turtle/tier 4/deer";
-export { Cow } from "./BaseGame/turtle/tier 5/cow";
-export { Gorilla } from "./BaseGame/turtle/tier 6/gorilla";
-export { Fly } from "./BaseGame/turtle/tier 6/fly";
-export { Cat } from "./BaseGame/turtle/tier 6/cat";
-export { Bus } from "./BaseGame/turtle/token/bus";
-export { DirtyRat } from "./BaseGame/turtle/token/dirty-rat";
-export { ZombieFly } from "./BaseGame/turtle/token/zombie-fly";
-export { Seagull } from "./BaseGame/customs/tier 4/seagull";
-export { Alpaca } from "./BaseGame/customs/tier 6/alpaca";
-export { Jerboa } from "./BaseGame/customs/tier 4/jerboa";
-export { SugarGlider } from "./BaseGame/customs/tier 3/sugar-glider";
-export { Flounder } from "./BaseGame/customs/tier 5/flounder";
-export { AdultFlounder } from "./BaseGame/customs/token/adult-flounder";
-
 import { Sloth } from "./BaseGame/turtle/token/sloth";
 import { Duck } from "./BaseGame/turtle/tier 1/duck";
 import { Beaver } from "./BaseGame/turtle/tier 1/beaver";
@@ -145,7 +71,80 @@ import { Jerboa } from "./BaseGame/customs/tier 4/jerboa";
 import { SugarGlider } from "./BaseGame/customs/tier 3/sugar-glider";
 import { Flounder } from "./BaseGame/customs/tier 5/flounder";
 import { AdultFlounder } from "./BaseGame/customs/token/adult-flounder";
-import { MAX_PET_LEVEL } from "@/lib/game/rules";
+export { Sloth } from "./BaseGame/turtle/token/sloth";
+export { Duck } from "./BaseGame/turtle/tier 1/duck";
+export { Beaver } from "./BaseGame/turtle/tier 1/beaver";
+export { Pigeon } from "./BaseGame/turtle/tier 1/pigeon";
+export { Otter } from "./BaseGame/turtle/tier 1/otter";
+export { Pig } from "./BaseGame/turtle/tier 1/pig";
+export { Ant } from "./BaseGame/turtle/tier 1/ant";
+export { Mosquito } from "./BaseGame/turtle/tier 1/mosquito";
+export { Fish } from "./BaseGame/turtle/tier 1/fish";
+export { Cricket } from "./BaseGame/turtle/tier 1/cricket";
+export { Horse } from "./BaseGame/turtle/tier 1/horse";
+export { ZombieCricket } from "./BaseGame/turtle/token/zombie-cricket";
+export { Bee } from "./BaseGame/turtle/token/bee";
+export { Snail } from "./BaseGame/turtle/tier 2/snail";
+export { Crab } from "./BaseGame/turtle/tier 2/crab";
+export { Swan } from "./BaseGame/turtle/tier 2/swan";
+export { Dodo } from "./BaseGame/turtle/tier 3/dodo";
+export { Badger } from "./BaseGame/turtle/tier 3/badger";
+export { Dolphin } from "./BaseGame/turtle/tier 3/dolphin";
+export { Skunk } from "./BaseGame/turtle/tier 4/skunk";
+export { Hippo } from "./BaseGame/turtle/tier 4/hippo";
+export { Bison } from "./BaseGame/turtle/tier 4/bison";
+export { Scorpion } from "./BaseGame/turtle/tier 5/scorpion";
+export { Crocodile } from "./BaseGame/turtle/tier 5/crocodile";
+export { Rhino } from "./BaseGame/turtle/tier 5/rhino";
+export { Leopard } from "./BaseGame/turtle/tier 6/leopard";
+export { Boar } from "./BaseGame/turtle/tier 6/boar";
+export { Tiger } from "./BaseGame/turtle/tier 6/tiger";
+export { Squirrel } from "./BaseGame/turtle/tier 4/squirrel";
+export { Peacock } from "./BaseGame/turtle/tier 2/peacock";
+export { Kangaroo } from "./BaseGame/turtle/tier 2/kangaroo";
+export { Elephant } from "./BaseGame/turtle/tier 3/elephant";
+export { Rabbit } from "./BaseGame/turtle/tier 3/rabbit";
+export { Penguin } from "./BaseGame/turtle/tier 4/penguin";
+export { Armadillo } from "./BaseGame/turtle/tier 5/armadillo";
+export { Hedgehog } from "./BaseGame/turtle/tier 2/hedgehog";
+export { Flamingo } from "./BaseGame/turtle/tier 2/flamingo";
+export { Giraffe } from "./BaseGame/turtle/tier 3/giraffe";
+export { Camel } from "./BaseGame/turtle/tier 3/camel";
+export { Dog } from "./BaseGame/turtle/tier 3/dog";
+export { Sheep } from "./BaseGame/turtle/tier 3/sheep";
+export { Ram } from "./BaseGame/turtle/token/ram";
+export { Blowfish } from "./BaseGame/turtle/tier 4/blowfish";
+export { Turtle } from "./BaseGame/turtle/tier 4/turtle";
+export { Whale } from "./BaseGame/turtle/tier 4/whale";
+export { Turkey } from "./BaseGame/turtle/tier 5/turkey";
+export { Monkey } from "./BaseGame/turtle/tier 5/monkey";
+export { Seal } from "./BaseGame/turtle/tier 5/seal";
+export { Rooster } from "./BaseGame/turtle/tier 5/rooster";
+export { Shark } from "./BaseGame/turtle/tier 5/shark";
+export { Chick } from "./BaseGame/turtle/token/chick";
+export { Dragon } from "./BaseGame/turtle/tier 6/dragon";
+export { Mammoth } from "./BaseGame/turtle/tier 6/mammoth";
+export { Snake } from "./BaseGame/turtle/tier 6/snake";
+export { Wolverine } from "./BaseGame/turtle/tier 6/wolverine";
+export { Ox } from "./BaseGame/turtle/tier 3/ox";
+export { Worm } from "./BaseGame/turtle/tier 2/worm";
+export { Spider } from "./BaseGame/turtle/tier 2/spider";
+export { Rat } from "./BaseGame/turtle/tier 2/rat";
+export { Deer } from "./BaseGame/turtle/tier 4/deer";
+export { Cow } from "./BaseGame/turtle/tier 5/cow";
+export { Gorilla } from "./BaseGame/turtle/tier 6/gorilla";
+export { Fly } from "./BaseGame/turtle/tier 6/fly";
+export { Cat } from "./BaseGame/turtle/tier 6/cat";
+export { Bus } from "./BaseGame/turtle/token/bus";
+export { DirtyRat } from "./BaseGame/turtle/token/dirty-rat";
+export { ZombieFly } from "./BaseGame/turtle/token/zombie-fly";
+export { Seagull } from "./BaseGame/customs/tier 4/seagull";
+export { Alpaca } from "./BaseGame/customs/tier 6/alpaca";
+export { Jerboa } from "./BaseGame/customs/tier 4/jerboa";
+export { SugarGlider } from "./BaseGame/customs/tier 3/sugar-glider";
+export { Flounder } from "./BaseGame/customs/tier 5/flounder";
+export { AdultFlounder } from "./BaseGame/customs/token/adult-flounder";
+import { MAX_PET_LEVEL } from "@/lib/rules";
 import type { StaticPet } from "@/lib/types";
 
 export const TURTLE_PACK_PETS = [
@@ -238,21 +237,39 @@ export const SHOP_PET_POOL: StaticPet[] = ALL_PETS.filter((p) => !p.isToken);
 
 function stripTooltipNotes(text: string): string {
   return text
-    .replace(/\s*\(\s*(?:Level up reward|Level-up reward|Note|Notes)\s*[:\-]?[\s\S]*?\)\s*/gi, " ")
+    .replace(
+      /\s*\(\s*(?:Level up reward|Level-up reward|Note|Notes)\s*[:\-]?[\s\S]*?\)\s*/gi,
+      " "
+    )
     .replace(/\s*(?:\r?\n)\s*(?:Note|Notes)\s*:\s*[\s\S]*$/gi, "")
     .replace(/\s*(?:\r?\n)\s*(?:Note|Notes)\s*[-:]\s*[\s\S]*$/gi, "")
-    .replace(/\s*(?:\r?\n)\s*(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[\s\S]*$/gi, "")
-    .replace(/\s*\b(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[A-Z][\w\s-]*\.?\s*$/gi, "")
+    .replace(
+      /\s*(?:\r?\n)\s*(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[\s\S]*$/gi,
+      ""
+    )
+    .replace(
+      /\s*\b(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[A-Z][\w\s-]*\.?\s*$/gi,
+      ""
+    )
     .trim();
 }
 
-function getPetDescription(pet: StaticPet | undefined, level: number): string | undefined {
+function getPetDescription(
+  pet: StaticPet | undefined,
+  level: number
+): string | undefined {
   if (!pet) return undefined;
-  const description = typeof pet.description === "function" ? pet.description(level) : pet.description;
+  const description =
+    typeof pet.description === "function"
+      ? pet.description(level)
+      : pet.description;
   return description ? stripTooltipNotes(description) : undefined;
 }
 
-export function getPetTooltipText(pet: StaticPet | undefined, level: number): string {
+export function getPetTooltipText(
+  pet: StaticPet | undefined,
+  level: number
+): string {
   const description = getPetDescription(pet, level);
   return pet && description ? `${pet.name}\n${description}` : "";
 }

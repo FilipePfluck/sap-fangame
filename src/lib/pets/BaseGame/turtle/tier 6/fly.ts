@@ -1,7 +1,11 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
+import { getMinimumXpFor } from "@/lib/game/board";
 import { ZombieFly } from "@/lib/pets/BaseGame/turtle/token/zombie-fly";
 
 const TRIGGER_LIMIT = 3;
@@ -14,24 +18,31 @@ export const Fly: Readonly<StaticPet> = {
   baseHealth: 4,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_faints,
+    trigger: Trigger.faint,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_faints,
-          TRIGGER_LIMIT
-        )
-      ) {
-        return;
-      }
-      const zombieFly = createPet(ZombieFly);
-      zombieFly.attack *= ctx.level;
-      zombieFly.health *= ctx.level;
-      new BattleActions(ctx).summon(
-        zombieFly,
-        ctx.faintedIndex ?? ctx.selfIndex
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.faint,
+        TRIGGER_LIMIT
       );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Zombie Fly",
+              attack: 4 * ctx.level,
+              health: 4 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            index: ctx.source.index,
+            source: ctx.self.pet,
+            waitsForSpace: true,
+          },
+          team: Team.PLAYER,
+        },
+      }).response;
     },
   }),
   doesNotActivate: [ZombieFly.name],

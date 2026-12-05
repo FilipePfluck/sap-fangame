@@ -1,6 +1,9 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
-import { grantExperience } from "@/lib/game/merge";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const SHOP_EXPERIENCE = 1;
 const BATTLE_EXPERIENCE = 3;
@@ -13,20 +16,18 @@ export const Alpaca: Readonly<StaticPet> = {
   baseHealth: 7,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.summonedIndex === undefined) return;
-      const summoned = ctx.team[ctx.summonedIndex];
-      if (!summoned || summoned.health <= 0) return;
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.friend_summoned, ctx.level)
-      ) {
-        return;
-      }
-      grantExperience(
-        summoned,
-        ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.summoned,
+        ctx.level
       );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        xp: ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE,
+      }).response;
     },
   }),
   description: (level: number) =>

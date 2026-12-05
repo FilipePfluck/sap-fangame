@@ -1,5 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Flamingo: Readonly<StaticPet> = {
   name: "Flamingo",
@@ -10,15 +10,13 @@ export const Flamingo: Readonly<StaticPet> = {
   isToken: false,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .filter((friend) => friend.health > 0)
-        .slice(0, 2);
-      for (const friend of friends) {
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-      }
+      return new ProcessChange(
+        ctx,
+        ctx.team.allBehind(ctx.source.index).slice(0, 2),
+        { stats: { value: [ctx.level, ctx.level] } }
+      ).response;
     },
   }),
   description: (level: number) =>

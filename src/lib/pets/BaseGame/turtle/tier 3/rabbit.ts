@@ -1,7 +1,8 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import {
   createAbilityMap,
-  tryIncrementTriggerCount,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
 } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
@@ -14,18 +15,18 @@ export const Rabbit: Readonly<StaticPet> = {
   baseHealth: 2,
   isToken: false,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
+    relation: AbilityRelation.FRIENDLY,
     fn: (ctx) => {
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_ate_food,
-          TRIGGER_LIMIT
-        )
-      ) {
-        return;
-      }
-      ctx.fedPet.health += ctx.level;
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.ate_food,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        stats: { value: [0, 1] },
+      }).response;
     },
   }),
   description: (level: number) =>
