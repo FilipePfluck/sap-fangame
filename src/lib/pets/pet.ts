@@ -245,6 +245,7 @@ export class PetInstance {
     if (finalLevel > initialLevel) {
       this.incrementSellValue(finalLevel - initialLevel);
       this.logEvent(Trigger.level_up);
+      this.clearAbilityActivation();
     }
 
     // Always add full stats provided by XP, even if all XP cannot be granted
