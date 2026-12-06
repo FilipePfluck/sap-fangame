@@ -86,7 +86,7 @@ export class LocatedPet {
   private isFriendly = (to: LocatedPet) => this.team == to.team;
 
   private isFriend = (to: LocatedPet) =>
-    this.isFriendly(to) && this.pet.getId() != to.pet.getId();
+    this.isFriendly(to) && !this.isSelf(to);
 
   private isFriendlyAhead = (to: LocatedPet) =>
     this.isFriendly(to) && this.index - to.index == this.AHEAD;
