@@ -3,11 +3,13 @@ import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Boar: Readonly<StaticPet> = {
   name: "Boar",
-  sprite: "/sap/boar.webp",
+  sprite: "/sap/boar.png",
   tier: 6,
   baseAttack: 10,
   baseHealth: 6,
   isToken: false,
+  tags: [],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.before_attack,
     fn: (ctx) => {

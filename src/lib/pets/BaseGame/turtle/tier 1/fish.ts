@@ -1,14 +1,16 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import { PetData, StaticPet, Tag, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Fish: Readonly<StaticPet> = {
   name: "Fish",
-  sprite: "/sap/fish.webp",
+  sprite: "/sap/fish.png",
   tier: 1,
   baseAttack: 3,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.LevelUp],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.level_up,
     // ctx.level is the OLD level (before level-up) — see fireShopAbility call sites.

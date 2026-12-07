@@ -1,15 +1,17 @@
-import { StaticPet, Trigger } from "@/lib/types";
+import { StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap } from "@/lib/pets/ability";
 import { BattleActions } from "@/lib/game/ability-actions";
 import { getMinimumXpFor } from "@/lib/game/board";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
-  sprite: "/sap/Whale.webp",
+  sprite: "/sap/Whale.png",
   tier: 4,
   baseAttack: 3,
   baseHealth: 7,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap(
     {
       trigger: Trigger.start_of_battle,

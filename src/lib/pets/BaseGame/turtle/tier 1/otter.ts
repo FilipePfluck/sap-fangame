@@ -1,15 +1,17 @@
-import { PetData, StaticPet, Trigger } from "@/lib/types";
+import { PetData, StaticPet, Tag, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Otter: Readonly<StaticPet> = {
   name: "Otter",
-  sprite: "/sap/otter.webp",
+  sprite: "/sap/otter.png",
   tier: 1,
   baseAttack: 1,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Cycle],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.buy,
     fn: (ctx) => {

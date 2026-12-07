@@ -9,6 +9,11 @@ export const DEFAULT_MAX_ATTACK = 50;
 export const DEFAULT_MAX_HEALTH = 50;
 export const MAX_PET_LEVEL = 3;
 export const MAX_TIER = 6;
+// Tier for tokens that sit above the shop tiers; shops never reach it.
+export const TOKEN_TIER = 7;
+// Tag limits on a single pet (Tags spec).
+export const MAX_TAGS_PER_PET = 3;
+export const MAX_SUPER_TAGS_PER_PET = 3;
 export const MAX_ROUNDS = 50;
 export const MAX_TEAM_SIZE = 5;
 

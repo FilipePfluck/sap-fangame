@@ -28,11 +28,13 @@ export function pet(petData: Partial<PetData> = {}): PetData {
 export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
   return {
     name,
-    sprite: "/sap/sloth.webp",
+    sprite: "/sap/sloth.png",
     tier,
     baseAttack: 1,
     baseHealth: 1,
     isToken: false,
+    tags: [],
+    superTags: 0,
     abilities: new Map([[ability.trigger, ability]]),
     description: "",
   };
