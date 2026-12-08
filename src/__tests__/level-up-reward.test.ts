@@ -6,9 +6,10 @@ import { applyFoodEffect } from "@/lib/foods/food";
 import { resolveExperienceLevelUps, resolveLevelUp } from "@/lib/game/shop-ability";
 import { Chocolate } from "@/lib/foods/tier 5/chocolate";
 import type { AbilityContext, ShopState } from "@/lib/types";
-import { EMPTY_SHOP, pet } from "./helpers";
+import { pet } from "./helpers";
 import { Board } from "@/lib/game/board";
 import { PetInstance } from "@/lib/pets/pet";
+import { EMPTY_SHOP } from "@/lib/game/eventHandler";
 
 describe("getRewardTier", () => {
   it("is one above the highest unlocked tier", () => {

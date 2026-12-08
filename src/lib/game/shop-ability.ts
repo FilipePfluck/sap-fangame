@@ -6,8 +6,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { addLevelUpReward } from "@/lib/game/shop";
-import { EMPTY_SHOP } from "@/__tests__/helpers";
-import { EventHandler } from "@/lib/game/eventHandler";
+import { EMPTY_SHOP, EventHandler } from "@/lib/game/eventHandler";
 
 export type ShopAbilityResult = {
   board: (PetData | null)[];

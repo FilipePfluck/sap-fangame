@@ -1,15 +1,8 @@
 import { PET_REGISTRY } from "@/lib/pets";
 import { getMinimumXpFor } from "@/lib/game/board";
-import {
-  PetData,
-  ShopState,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { PetData, ShopState, StaticPet, Trigger } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 import { Ability } from "@/lib/pets/ability";
-
-export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
 
 export function pet(data: Partial<PetData> & { level?: number } = {}): PetData {
   const level = data.level ?? 1;
@@ -24,7 +17,8 @@ export function pet(data: Partial<PetData> & { level?: number } = {}): PetData {
     tempHealth: data.tempHealth ?? 0,
     perk: data.perk ? { ...data.perk } : null,
     xp: data.xp ?? getMinimumXpFor(level),
-    abilityActivationsThisTurn: data.abilityActivationsThisTurn ?? {} as Record<Trigger, number>,
+    abilityActivationsThisTurn:
+      data.abilityActivationsThisTurn ?? ({} as Record<Trigger, number>),
   };
 }
 

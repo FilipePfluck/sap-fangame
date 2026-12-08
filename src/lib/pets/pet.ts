@@ -98,7 +98,6 @@ export class PetInstance {
       attack: 1,
       health: 1,
       type: this.type.name,
-      perk: null,
       xp: 0,
       abilityActivationsThisTurn: {},
       tempAttack: 0,
@@ -107,6 +106,7 @@ export class PetInstance {
       maxHealth: DEFAULT_MAX_HEALTH,
       sellValue: 1,
       ...data,
+      perk: data.perk ? { ...data.perk } : null,
     };
 
     this.id = args?.id ?? nextId;

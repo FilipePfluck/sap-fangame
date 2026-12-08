@@ -13,10 +13,10 @@ import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
 
-export type BattleResult = "WIN" | "DRAW" | "LOSS" | undefined;
+export type BattleResult = "WIN" | "DRAW" | "LOSS";
 
 export type BattleSimulationResult = {
-  result: BattleResult;
+  result?: BattleResult;
   steps: BattleStep[];
 };
 
@@ -25,7 +25,7 @@ export function simulateBattle(
   opponentTeam: (PetData | null)[],
   petRegistry?: Record<string, StaticPet>
 ): BattleSimulationResult {
-  return new Battle(playerTeam, opponentTeam, petRegistry).result;
+  return Battle.fromApiBoard(playerTeam, opponentTeam, petRegistry).result;
 }
 
 export class Battle {
@@ -36,14 +36,26 @@ export class Battle {
   result: BattleSimulationResult = { result: undefined, steps: [] };
   totalRounds: number = 0;
 
-  constructor(
+  static fromApiBoard(
     playerTeam: ApiBoard,
     opponentTeam: ApiBoard,
     petRegistry?: Record<string, StaticPet>
+  ): Battle {
+    return new Battle(
+      new Board(playerTeam, Team.PLAYER),
+      new Board(opponentTeam, Team.ENEMY),
+      petRegistry
+    );
+  }
+
+  constructor(
+    playerTeam: Board,
+    opponentTeam: Board,
+    petRegistry?: Record<string, StaticPet>
   ) {
     this.petRegistry = petRegistry ?? this.petRegistry;
-    this.playerTeam = new Board(playerTeam, Team.PLAYER);
-    this.opponentTeam = new Board(opponentTeam, Team.ENEMY);
+    this.playerTeam = playerTeam;
+    this.opponentTeam = opponentTeam;
 
     this.simulate();
   }

@@ -1,4 +1,4 @@
-import { AbilityContext, Team, Trigger } from "@/lib/types";
+import { AbilityContext, ShopState, Team, Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { sortAscendingPair } from "@/lib/utils/random";
@@ -29,6 +29,8 @@ export type LocatedPair = {
   source: LocatedPet;
   activated: LocatedPet;
 };
+
+export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
 
 export class EventHandler {
   readonly playerTeam: Board;
@@ -63,6 +65,9 @@ export class EventHandler {
         "EventHandler was provided an EnemyTeam that is actually a Player board!"
       );
   }
+
+  getGold = () => this.baseContext.gold?.delta ?? 0;
+  getShop = () => this.baseContext.shop ?? EMPTY_SHOP;
 
   private resolveFaint() {
     let acted = false;
