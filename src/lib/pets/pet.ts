@@ -1,5 +1,5 @@
 import { AbilityData, DamageType, type PetData, PetTooltip, type StaticPet, Trigger, } from "@/lib/types";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 import { PET_REGISTRY } from "@/lib/pets/index";
 import {
   DEFAULT_MAX_ATTACK,

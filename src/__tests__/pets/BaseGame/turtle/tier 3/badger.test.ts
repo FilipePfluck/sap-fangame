@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Battle, simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 
 // TODO - Tests are failing because Badger is receiving the incorrect team (ctx.team = enemyTeam and ctx.enemyTeam = team)
 describe("Badger", () => {

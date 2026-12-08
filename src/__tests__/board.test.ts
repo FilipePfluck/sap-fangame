@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";

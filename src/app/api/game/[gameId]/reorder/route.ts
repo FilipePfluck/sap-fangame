@@ -1,11 +1,11 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { z } from "zod";
 
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const ReorderSchema = z.object({
   from: z.number().int().min(0).max(4),

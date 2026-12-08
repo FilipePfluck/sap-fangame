@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Alpaca", () => {

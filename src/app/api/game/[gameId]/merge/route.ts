@@ -1,13 +1,14 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { Board, getLastBoardState } from "@/lib/game/board";
-import { mergePets, mergeError, levelUpRewardEarned } from "@/lib/game/merge";
+import { Board } from "@/lib/board/board";
+import { mergePets, mergeError, levelUpRewardEarned } from "@/lib/board/merge";
 import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { resolveLevelUp } from "@/lib/game/shop-ability";
 import { z } from "zod";
 import { AbilityContext, ApiBoard, ShopState } from "@/lib/types";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const MergeSchema = z.object({
   from: z.number().int().min(0).max(4),

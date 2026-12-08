@@ -6,7 +6,7 @@ import { simulateBattle } from "@/lib/game/battle";
 import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple, Cupcake } from "@/lib/foods";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Rabbit", () => {

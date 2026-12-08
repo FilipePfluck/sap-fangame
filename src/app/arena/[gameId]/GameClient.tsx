@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
-import { mergePets, mergeError } from "@/lib/game/merge";
+import { mergePets, mergeError } from "@/lib/board/merge";
 import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
@@ -16,7 +16,7 @@ import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer from "./PackViewer";
 import Tooltip from "./Tooltip";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 
 function frozenFromShop(shop: ShopState) {
   return {

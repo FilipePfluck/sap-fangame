@@ -3,7 +3,7 @@ import { makeShop, pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
 

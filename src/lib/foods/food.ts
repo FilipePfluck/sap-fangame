@@ -5,7 +5,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { MAX_PET_LEVEL } from "@/lib/rules";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";

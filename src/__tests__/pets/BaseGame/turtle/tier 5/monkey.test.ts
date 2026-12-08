@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { Trigger } from "@/lib/types";
 

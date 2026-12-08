@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MushroomPerk } from "@/lib/perks/tier 6/mushroom";
 import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 
 describe("Mushroom", () => {
   it("summons the same pet as a 1/1", () => {

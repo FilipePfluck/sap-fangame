@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 
 describe("Whale", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(

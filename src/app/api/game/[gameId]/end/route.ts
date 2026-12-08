@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { Board, getLastBoardState } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { Battle } from "@/lib/game/battle";
 import { generateShop, getUnlockedTiers, pickFrozenItems } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
@@ -13,6 +13,7 @@ import { z } from "zod";
 import { PetData, Team, Trigger } from "@/lib/types";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { BattleResult } from "@prisma/client";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const EndTurnSchema = z.object(FrozenPositionsShape);
 

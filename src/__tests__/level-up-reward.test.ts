@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { addLevelUpReward, getRewardTier, MAX_SHOP_SLOTS } from "@/lib/game/shop";
-import { levelUpRewardEarned } from "@/lib/game/merge";
+import { levelUpRewardEarned } from "@/lib/board/merge";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFoodEffect } from "@/lib/foods/food";
 import { resolveExperienceLevelUps, resolveLevelUp } from "@/lib/game/shop-ability";
 import { Chocolate } from "@/lib/foods/tier 5/chocolate";
 import type { AbilityContext, ShopState } from "@/lib/types";
 import { pet } from "./helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { EMPTY_SHOP } from "@/lib/game/eventHandler";
 

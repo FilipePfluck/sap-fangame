@@ -9,7 +9,7 @@ import { MeatBone } from "@/lib/foods/tier 2/meat-bone";
 import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { pet } from "../helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 

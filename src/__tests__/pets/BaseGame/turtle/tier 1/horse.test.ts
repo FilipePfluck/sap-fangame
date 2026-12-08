@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
 import { Trigger } from "@/lib/types";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
 

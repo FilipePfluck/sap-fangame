@@ -5,7 +5,7 @@ import { sortAscendingPair } from "@/lib/utils/random";
 import { Ability } from "@/lib/pets/ability";
 import { isAbilityPerk } from "@/lib/perks/perk";
 import { triggerEffect } from "@/lib/perks";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 
 const TRIGGER_ORDER = [
   Trigger.start_of_turn,

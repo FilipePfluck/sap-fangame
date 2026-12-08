@@ -8,7 +8,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
-import { SummonReference } from "@/lib/game/board";
+import { SummonReference } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { ShopActions } from "@/lib/game/ability-actions";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";

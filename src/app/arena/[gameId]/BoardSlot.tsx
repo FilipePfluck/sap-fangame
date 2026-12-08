@@ -6,7 +6,7 @@ import { FOOD_SPRITES } from "@/lib/sprites";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { getPerkTooltipText } from "@/lib/foods";
 import Tooltip from "./Tooltip";
-import { computeLevel } from "@/lib/game/board";
+import { computeLevel } from "@/lib/board/board";
 
 type BoardSlotProps = {
   pet: PetData | null;

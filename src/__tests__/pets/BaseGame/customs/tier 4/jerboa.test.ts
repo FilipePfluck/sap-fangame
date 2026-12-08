@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
 import { pet } from "@/__tests__/helpers";
 import { Apple, BestApple, BetterApple, Cupcake } from "@/lib/foods";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { applyFoodEffect } from "@/lib/foods/food";
 
 describe("Jerboa", () => {

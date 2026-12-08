@@ -1,5 +1,5 @@
 import { PET_REGISTRY } from "@/lib/pets";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 import { PetData, ShopState, StaticPet, Trigger } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 import { Ability } from "@/lib/pets/ability";

@@ -3,7 +3,7 @@ import { PET_REGISTRY } from "@/lib/pets";
 import { pet } from "@/__tests__/helpers";
 import { applyFoodEffect } from "@/lib/foods/food";
 import { Apple } from "@/lib/foods";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 
 describe("Seal", () => {
   it("buffs friends when Seal eats food", () => {

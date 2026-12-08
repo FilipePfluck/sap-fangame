@@ -4,7 +4,7 @@ import { ApiBoard, Trigger } from "@/lib/types";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { Cupcake } from "@/lib/foods";
 import { applyFoodEffect } from "@/lib/foods/food";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Sugar Glider", () => {

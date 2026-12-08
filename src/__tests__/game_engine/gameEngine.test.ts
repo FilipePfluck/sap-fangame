@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { simulateBattle } from "@/lib/game/battle";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { LocatedPet } from "@/lib/pets/locatedPet";

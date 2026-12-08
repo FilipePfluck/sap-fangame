@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Trigger } from "@/lib/types";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { pet } from "../helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";

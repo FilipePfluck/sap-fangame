@@ -11,7 +11,7 @@ import {
 import { FOOD_REGISTRY, SHOP_FOOD_POOL, getFoodTooltipText, getPerkTooltipText } from "@/lib/foods";
 import { StaticPet, FoodType, Trigger, ShopState } from "@/lib/types";
 import { pet } from "@/__tests__/helpers";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 

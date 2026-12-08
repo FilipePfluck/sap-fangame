@@ -1,6 +1,5 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import {
   addLevelUpReward,
@@ -16,8 +15,9 @@ import {
   ShopState,
   Trigger,
 } from "@/lib/types";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const BuyPetSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),

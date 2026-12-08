@@ -1,9 +1,10 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { Board, getLastBoardState } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { z } from "zod";
 import { AbilityContext } from "@/lib/types";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const SellPetSchema = z.object({
   boardPosition: z.number().int().min(0).max(4),

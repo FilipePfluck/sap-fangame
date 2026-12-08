@@ -1,7 +1,7 @@
 import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",

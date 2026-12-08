@@ -1,6 +1,13 @@
 import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE } from "@/lib/rules";
-import { AbilityContext, ApiBoard, PetData, ShopState, StaticPet, Team, Trigger, } from "@/lib/types";
-import { prisma } from "@/lib/prisma";
+import {
+  AbilityContext,
+  ApiBoard,
+  PetData,
+  ShopState,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
 import { pickN, sortAscending } from "@/lib/utils/random";
@@ -22,33 +29,6 @@ export type ResolvedBoardState = {
     trophies: number;
   };
 };
-
-export async function getLastBoardState(
-  gameId: string
-): Promise<ResolvedBoardState | null> {
-  const boardState = await prisma.boardState.findFirst({
-    where: { gameId },
-    orderBy: { createdAt: "desc" },
-    include: { turn: true },
-  });
-
-  if (!boardState) return null;
-
-  return {
-    id: boardState.id,
-    gameId: boardState.gameId,
-    turnId: boardState.turnId,
-    board: boardState.boardState as ApiBoard,
-    shop: boardState.shopState as ShopState,
-    goldRemaining: boardState.goldRemaining,
-    turn: {
-      id: boardState.turn.id,
-      turnNumber: boardState.turn.turnNumber,
-      lives: boardState.turn.lives,
-      trophies: boardState.turn.trophies,
-    },
-  };
-}
 
 export enum SummonPriority {
   HIGH,
@@ -157,7 +137,7 @@ export class Board {
   getNLocated = (n: number, options?: { skipMaxXp: boolean }) =>
     pickN(
       this.getLiving().filter((p) =>
-        options.skipMaxXp ? p.getLevel() != 3 : p
+        options?.skipMaxXp ? p.getLevel() != 3 : p
       ),
       n
     ).map((p) => LocatedPet.fromId(this, p.getId()));
@@ -304,7 +284,7 @@ export class Board {
     if (this.openSlot(i)) {
       this.pets[i] = newPet;
       newPet.logEvent(Trigger.summoned);
-      newPet.logEvent(Trigger.pet_buy)
+      newPet.logEvent(Trigger.pet_buy);
       return newPet;
     } else throw new Error("Board is full");
   }

@@ -8,7 +8,7 @@ import {
 } from "@/lib/types";
 import { PET_REGISTRY } from "@/lib/pets";
 import { MAX_ROUNDS } from "@/lib/rules";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";

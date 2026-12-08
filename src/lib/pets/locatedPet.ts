@@ -1,6 +1,6 @@
 import { PetInstance } from "@/lib/pets/pet";
 import { AbilityRelation, Team, Trigger } from "@/lib/types";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 
 export class LocatedPet {
   pet: PetInstance;

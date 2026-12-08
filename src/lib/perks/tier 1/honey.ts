@@ -2,7 +2,7 @@ import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
 import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
-import { SummonPriority } from "@/lib/game/board";
+import { SummonPriority } from "@/lib/board/board";
 
 export const HoneyPerk: AbilityPerk = {
   name: "Honey",

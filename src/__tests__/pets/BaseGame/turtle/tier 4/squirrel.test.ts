@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { makeShop, pet } from "@/__tests__/helpers";
 import { getFoodCost } from "@/lib/game/costs";
 import { FOOD_REGISTRY } from "@/lib/foods";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { Trigger } from "@/lib/types";
 import { EventHandler } from "@/lib/game/eventHandler";
 

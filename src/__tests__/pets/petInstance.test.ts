@@ -3,7 +3,7 @@ import { PetInstance } from "@/lib/pets/pet";
 import { petInstance } from "@/__tests__/helpers";
 import { AbilityContext, Trigger } from "@/lib/types";
 import { MAX_PET_EXPERIENCE } from "@/lib/rules";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { Ability } from "@/lib/pets/ability";

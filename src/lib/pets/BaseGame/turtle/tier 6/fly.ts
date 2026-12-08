@@ -5,7 +5,7 @@ import {
   ProcessChange,
 } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
-import { getMinimumXpFor } from "@/lib/game/board";
+import { getMinimumXpFor } from "@/lib/board/board";
 import { ZombieFly } from "@/lib/pets/BaseGame/turtle/token/zombie-fly";
 
 const TRIGGER_LIMIT = 3;

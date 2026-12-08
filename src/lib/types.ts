@@ -5,7 +5,7 @@ import {
   type OffensivePerk,
 } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
-import { Board } from "@/lib/game/board";
+import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { Ability } from "@/lib/pets/ability";
 

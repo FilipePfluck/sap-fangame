@@ -1,6 +1,5 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { applyFoodEffect, feedError } from "@/lib/foods/food";
@@ -9,6 +8,7 @@ import { resolveExperienceLevelUps } from "@/lib/game/shop-ability";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { getFoodCost } from "@/lib/game/costs";
 import { z } from "zod";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const BuyFoodSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
