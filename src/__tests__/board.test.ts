@@ -140,7 +140,7 @@ describe("Board", () => {
         pet({ type: "Badger" }),
       ]);
 
-      expect(board.ahead(2)?.getType()).toBe("Fish");
+      expect(board.ahead(2)[0]?.getType()).toBe("Fish");
     });
 
     it("skips null pets ahead", () => {
@@ -150,7 +150,7 @@ describe("Board", () => {
         pet({ type: "Badger" }),
       ]);
 
-      expect(board.ahead(2)?.getType()).toBe("Ant");
+      expect(board.ahead(2)[0]?.getType()).toBe("Ant");
     });
 
     it("skips fainted pets", () => {
@@ -161,17 +161,60 @@ describe("Board", () => {
       ]);
       board.get(1)?.logEvent(Trigger.faint);
 
-      expect(board.ahead(2)?.getType()).toBe("Ant");
+      expect(board.ahead(2)[0]?.getType()).toBe("Ant");
     });
 
-    it("returns null if no pet is ahead", () => {
+    it("returns empty array if no pet is ahead", () => {
       const board = new Board([
         pet({ type: "Ant" }),
         pet({ type: "Fish" }),
         pet({ type: "Badger" }),
       ]);
 
-      expect(board.ahead(0)).toBeNull();
+      expect(board.ahead(0)).toBe([]);
+    });
+  });
+
+  describe("behind", () => {
+    it("returns the pet immediately behind", () => {
+      const board = new Board([
+        pet({ type: "Ant" }),
+        pet({ type: "Fish" }),
+        pet({ type: "Badger" }),
+      ]);
+
+      expect(board.behind(0)[0]?.getType()).toBe("Fish");
+    });
+
+    it("skips null pets behind", () => {
+      const board = new Board([
+        pet({ type: "Ant" }),
+        null,
+        pet({ type: "Badger" }),
+      ]);
+
+      expect(board.behind(0)[0]?.getType()).toBe("Badger");
+    });
+
+    it("skips fainted pets", () => {
+      const board = new Board([
+        pet({ type: "Ant" }),
+        pet({ type: "Fish" }),
+        pet({ type: "Badger" }),
+      ]);
+      board.get(1)?.logEvent(Trigger.faint);
+
+      expect(board.behind(0)[0]?.getType()).toBe("Badger");
+    });
+
+    it("returns empty array if no pet is behind", () => {
+      const board = new Board([
+        pet({ type: "Ant" }),
+        pet({ type: "Fish" }),
+        pet({ type: "Badger" }),
+      ]);
+
+      expect(board.behind(2)).toBe([]);
     });
   });
 

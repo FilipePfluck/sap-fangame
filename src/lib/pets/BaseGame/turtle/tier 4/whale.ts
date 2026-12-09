@@ -25,11 +25,11 @@ export const Whale: Readonly<StaticPet> = {
         const target = ctx.team.ahead(ctx.self.index);
         if (target.length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
-        const swallowed = target.clone();
+        const swallowed = target[0].clone();
         swallowed.setLevel(ctx.level);
         swallowed.setPerk(null);
         ctx.self.pet.storePet(swallowed);
-        target.setEvent(Trigger.faint, 1);
+        target[0].setEvent(Trigger.faint, 1);
 
         // TODO - Ability feels a bit specific - should likely still include in ProcessChange
         return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
