@@ -83,10 +83,17 @@ export class PetInstance {
       abilityActivationsThisTurn: {} as Record<Trigger, number>,
     });
 
-    if (newPet.getLevel() > initialLevel) newPet.logEvent(Trigger.level_up);
-    if (newPet.getLevel() != 2 && initialLevel != 2)
-      newPet.logEvent(Trigger.earned_shop_reward);
+    if (newPet.getLevel() > initialLevel) {
+      newPet.logEvent(Trigger.level_up);
+      if (!PetInstance.isStackingLevel2s(a, b)) {
+        newPet.logEvent(Trigger.earned_shop_reward);
+      }
+    }
     return newPet;
+  }
+
+  private static isStackingLevel2s(a: PetInstance, b: PetInstance) {
+    return (a.getLevel() == 2 && b.getLevel() == 2);
   }
 
   constructor(data: Partial<PetData>, args?: OptionalConstructor) {

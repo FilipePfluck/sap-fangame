@@ -1,11 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { addLevelUpReward, getRewardTier, MAX_SHOP_SLOTS } from "@/lib/game/shop";
-import { levelUpRewardEarned } from "@/lib/board/merge";
-import { SHOP_PET_POOL } from "@/lib/pets";
+import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import  { ShopState, Trigger } from "@/lib/types";
 import { pet } from "../helpers";
-import { EMPTY_SHOP } from "@/lib/game/eventHandler";
+import { EMPTY_SHOP, EventHandler } from "@/lib/game/eventHandler";
 import { Board } from "@/lib/board/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { applyFoodEffect } from "@/lib/foods/food";
+import { Chocolate } from "@/lib/foods";
 
 describe("getRewardTier", () => {
   it("is one above the highest unlocked tier", () => {
@@ -227,30 +229,56 @@ describe("addLevelUpReward", () => {
   });
 });
 
-describe("levelUpRewardEarned", () => {
-  it("a merge that reaches 2 XP earns a reward", () => {
-    expect(levelUpRewardEarned(pet({ xp: 1, level: 1 }), pet({ xp: 0, level: 1 }))).toBe(true);
-  });
-  it("merging two level-2 pets does not, regardless of xp", () => {
-    expect(levelUpRewardEarned(pet({ xp: 2, level: 2 }), pet({ xp: 2, level: 2 }))).toBe(false);
-    expect(levelUpRewardEarned(pet({ xp: 4, level: 2 }), pet({ xp: 4, level: 2 }))).toBe(false);
-  });
-  it("level 2 + level 1 reaching 5 XP earns a reward", () => {
-    expect(levelUpRewardEarned(pet({ xp: 4, level: 2 }), pet({ xp: 0, level: 1 }))).toBe(true);
-  });
-  it("no reward when the merge does not level up", () => {
-    expect(levelUpRewardEarned(pet({ xp: 0, level: 1 }), pet({ xp: 0, level: 1 }))).toBe(false);
-    expect(levelUpRewardEarned(pet({ xp: 2, level: 2 }), pet({ xp: 0, level: 1 }))).toBe(false);
-  });
-});
+describe("leveling in shop", () => {
+  describe("earns a level-up reward from", () => {
+    it("from food experience", () => {
+      const board = new Board([pet({ xp: 1 })]);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(0);
 
-describe.todo("leveling in shop", () => {
-  describe("stocks level-up reward by default", () => {
-    it("from food experience", () => {});
-    it("from buying pets onto existing pets", () => {});
-    it("from merging pets on board", () => {});
-    it("from pet abilities", () => {});
-  })
-  it("stocks a level-up reward by default", () => {});
-  it("stocks nothing when earnsReward is false", () => {});
+      applyFoodEffect(Chocolate, board, 0, PET_REGISTRY);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(1);
+    });
+
+    it("from buying pets onto existing pets", () => {
+      const board = new Board([pet({ type: "Sloth", xp: 1 })]);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(0);
+
+      board.buy(pet({ type: "Sloth" }), 0);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(1);
+    });
+
+    it.each([
+      { desc: "at level 1 to level 2", pets: [pet({ xp: 1 }), pet({ xp: 1 })] },
+      {
+        desc: "at level 1 and 2 to level 3",
+        pets: [pet({ xp: 1 }), pet({ xp: 4 })],
+      },
+    ])("from merging $desc", ({ pets }) => {
+      const board = new Board(pets);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(0);
+
+      board.merge(0, 1);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(1);
+    });
+
+    it("from pet abilities", () => {
+      const board = new Board([pet({ xp: 1 }), pet({ type: "Alpaca" })]);
+      expect(board.get(0)?.getLoggedEvents(Trigger.earned_shop_reward)).toBe(0);
+
+      new EventHandler(board, { team: board }).activateFor(Trigger.summoned, [
+        LocatedPet.fromIndex(board, 0),
+      ]);
+      expect(board.get(0)?.getLoggedEvents(Trigger.earned_shop_reward)).toBe(1);
+    });
+  });
+
+  describe("does not earn a level-up reward from", () => {
+    it("when merging two level-2 pets", () => {
+      const board = new Board([pet({ xp: 2 }), pet({ xp: 2 })]);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(0);
+
+      board.merge(0, 1);
+      expect(board.getEventsFor(Trigger.earned_shop_reward).length).toBe(0);
+    });
+  });
 });

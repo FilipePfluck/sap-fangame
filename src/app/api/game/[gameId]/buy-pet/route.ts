@@ -99,7 +99,7 @@ export async function POST(
   if (pet.getLoggedEvents(Trigger.earned_shop_reward)) {
     shop = addLevelUpReward({
       pack: SHOP_PET_POOL,
-      pet,
+      board,
       shop,
       turn: state.turn.turnNumber,
     });
