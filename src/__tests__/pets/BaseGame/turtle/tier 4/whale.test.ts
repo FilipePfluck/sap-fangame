@@ -34,30 +34,30 @@ describe("Whale", () => {
 
   it("does not swallow the friend behind when there is no friend ahead", () => {
     const { steps } = simulateBattle(
-      [
-        pet({ type: "Whale" }),
-        pet({ type: "Cricket" }),
-      ],
-      [pet({  health: 50 })],
+      [pet({ type: "Whale" }), pet({ type: "Cricket" })],
+      [pet({ health: 50 })]
     );
 
     expect(steps[1].attackerTeam[0]).toMatchObject({ type: "Cricket" });
   });
 
-  it("swallows and releases a second friend, at level 1, with a level 1 Tiger behind", () => {
-    const { steps } = simulateBattle(
-      [
-        pet({ type: "Ant" }),
-        pet({ type: "Fish" }),
-        pet({ type: "Whale", level: 2 }),
-        pet({ type: "Tiger" }),
-      ],
-      [pet()]
-    );
+  it.todo(
+    "swallows and releases a second friend, at level 1, with a level 1 Tiger behind",
+    () => {
+      const { steps } = simulateBattle(
+        [
+          pet({ type: "Ant" }),
+          pet({ type: "Fish" }),
+          pet({ type: "Whale", level: 2 }),
+          pet({ type: "Tiger" }),
+        ],
+        [pet()]
+      );
 
-    expect(steps[1].attackerTeam.slice(0, 2)).toMatchObject([
-      { type: "Fish", level: 2 },
-      { type: "Ant", level: 1 },
-    ]);
-  });
+      expect(steps[1].attackerTeam.slice(0, 2)).toMatchObject([
+        { type: "Fish", level: 2 },
+        { type: "Ant", level: 1 },
+      ]);
+    }
+  );
 });

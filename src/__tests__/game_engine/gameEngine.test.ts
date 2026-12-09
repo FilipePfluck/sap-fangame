@@ -202,4 +202,43 @@ describe("Ability", () => {
       expect(result).toBe("DRAW");
     });
   });
+
+  it("resets activations on level-up", () => {
+    const board = new Board([
+      pet({ type: "Alpaca" }),
+      pet({
+        type: "Rabbit",
+        xp: 1,
+        abilityActivationsThisTurn: { [Trigger.ate_food]: 2 },
+      }),
+    ]);
+    expect(board.get(1)?.getAbilityActivation(Trigger.ate_food)).toBe(2);
+    expect(board.get(1)?.getLevel()).toBe(1);
+
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
+
+    expect(board.get(1)?.getAbilityActivation(Trigger.ate_food)).toBe(0);
+    expect(board.get(1)?.getLevel()).toBe(2);
+  });
+
+  it("does not reset activations when gaining xp without leveling-up", () => {
+    const board = new Board([
+      pet({ type: "Alpaca" }),
+      pet({
+        type: "Rabbit",
+        abilityActivationsThisTurn: { [Trigger.ate_food]: 2 },
+      }),
+    ]);
+    expect(board.get(1)?.getAbilityActivation(Trigger.ate_food)).toBe(2);
+    expect(board.get(1)?.getLevel()).toBe(1);
+
+    new EventHandler(board, {}).activateFor(Trigger.summoned, [
+      LocatedPet.fromIndex(board, 1),
+    ]);
+
+    expect(board.get(1)?.getAbilityActivation(Trigger.ate_food)).toBe(2);
+    expect(board.get(1)?.getLevel()).toBe(1);
+  });
 });
