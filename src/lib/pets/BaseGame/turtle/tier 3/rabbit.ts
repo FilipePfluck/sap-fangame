@@ -25,7 +25,7 @@ export const Rabbit: Readonly<StaticPet> = {
       if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
       return new ProcessChange(ctx, [ctx.source.pet], {
-        stats: { value: [0, 1] },
+        stats: { value: [0, ctx.level] },
       }).response;
     },
   }),

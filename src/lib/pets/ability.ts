@@ -287,7 +287,7 @@ export class ProcessChange {
 
     if (this.change.shop.multiplier) {
       if (this.ctx.bought && this.ctx.bought.food) {
-        this.ctx.bought.food.multiplier += this.ctx.level;
+        this.ctx.bought.food.multiplier += this.change.shop.multiplier;
       } else {
         logFor(
           LOG_LEVEL.WARNING,

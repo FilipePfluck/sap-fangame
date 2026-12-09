@@ -10,6 +10,20 @@ import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Rabbit", () => {
+  it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
+    "gives +$level health at level $level when a friend eats",
+    ({ level }) => {
+      const board = new Board([
+        pet({ type: "Rabbit", level }),
+        pet({ type: "Ant" }),
+      ]);
+      applyFoodEffect(Apple, board, 1, PET_REGISTRY);
+
+      expect(board.get(1)?.getHealth()).toBe(2 + level);
+    }
+  );
+  
+  
   it("gives the fed friend health, including when Rabbit eats", () => {
     const board = new Board([pet({ type: "Rabbit" }), pet({ type: "Ant" })]);
     applyFoodEffect(Apple, board, 1, PET_REGISTRY);
