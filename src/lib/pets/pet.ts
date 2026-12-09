@@ -319,7 +319,7 @@ export class PetInstance {
     if (perk.usesRemaining == 0) this.data.perk = null;
   }
 
-  private getDamage(damage = this.data.attack): {
+  private getDamage(damage = this.getAttack()): {
     damage: number;
     instantKill: boolean;
     decayPerk: boolean;
