@@ -1,6 +1,16 @@
-import type { StaticPet, FoodType, ShopPet, ShopFood, ShopState } from "@/lib/types";
+import {
+  StaticPet,
+  FoodType,
+  ShopPet,
+  ShopFood,
+  ShopState,
+  Trigger,
+} from "@/lib/types";
 import { MAX_TIER } from "@/lib/rules";
 import { pickN, pickRandom } from "@/lib/utils/random";
+import { SHOP_PET_POOL } from "@/lib/pets";
+import { PetInstance } from "@/lib/pets/pet";
+import { Board } from "@/lib/board/board";
 
 // Hard ceiling on total shop size (pets + food combined). The turn-based
 // slot counts below are just how many *new* items generateShop rolls each
@@ -163,27 +173,46 @@ export function stockFood(
   justStocked.add(item);
 }
 
+// TODO - Consider better option for organizing this
+export type LevelUpContext = {
+  board: Board;
+  shop: ShopState;
+  turn: number;
+  pack: StaticPet[];
+}
+
 // Adds two random next-tier pets as a chained pair (buying one removes the
 // other). A full shop makes room by deleting unfrozen items; frozen items win,
 // so only as many as fit are added. A lone pet is just a normal shop pet, so
 // it gets no chainId.
 export function addLevelUpReward(
-  shop: ShopState,
-  tier: number,
-  pack: StaticPet[],
+  ctx: LevelUpContext,
   chainId: string = crypto.randomUUID()
 ): ShopState {
-  const candidates = pack.filter((p) => !p.isToken && p.tier === tier);
-  const want = Math.min(2, candidates.length);
-  if (want === 0) return shop;
+  const rewardCount = ctx.board.getEventsFor(Trigger.earned_shop_reward).length;
 
-  const next: ShopState = { pets: [...shop.pets], foods: [...shop.foods] };
-  freeShopSlots(next, want, "pet");
-  const picks = pickN(candidates, Math.min(want, MAX_SHOP_SLOTS - totalSlots(next)));
+  for (let i = 0; i < rewardCount; i++) {
+    const tier = getRewardTier(ctx.turn);
+    const candidates = ctx.pack.filter((p) => !p.isToken && p.tier === tier);
+    const want = Math.min(2, candidates.length);
 
-  const chained = picks.length === 2;
-  for (const p of picks) {
-    next.pets.push({ type: p.name, frozen: false, ...(chained ? { chainId } : {}) });
+    if (want === 0) return ctx.shop;
+
+    freeShopSlots(ctx.shop, want, "pet");
+    const picks = pickN(
+      candidates,
+      Math.min(want, MAX_SHOP_SLOTS - totalSlots(ctx.shop))
+    );
+
+    const chained = picks.length === 2;
+    for (const p of picks) {
+      ctx.shop.pets.push({
+        type: p.name,
+        frozen: false,
+        ...(chained ? { chainId } : {}),
+      });
+    }
   }
-  return next;
+
+  return ctx.shop;
 }

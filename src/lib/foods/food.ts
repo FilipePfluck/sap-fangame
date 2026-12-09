@@ -60,7 +60,7 @@ export function applyFoodEffect(
     for (const fed of targets) fed.pet.setPerk(bought.type.perk);
 
   if (food.applyEffect)
-    board = food.applyEffect({
+    food.applyEffect({
       team: board,
       targets: index != undefined ? [board.get(index)!] : [],
     });
@@ -68,6 +68,7 @@ export function applyFoodEffect(
   return board;
 }
 
+// TODO - Add to board as a method
 // Why `food` can't be fed right now, or null if it can. Shared by the buy
 // route and the client so the two can't disagree.
 export function feedError(

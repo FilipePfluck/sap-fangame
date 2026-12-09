@@ -1,20 +1,12 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import {
-  addLevelUpReward,
-  applyFrozenFlags,
-  getRewardTier,
-} from "@/lib/game/shop";
+import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { getPetCost } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
-import {
-  AbilityContext,
-  ShopState,
-  Trigger,
-} from "@/lib/types";
+import { AbilityContext, ShopState, Trigger } from "@/lib/types";
 import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
@@ -85,30 +77,32 @@ export async function POST(
   const freshPet = createPet(petDef, shopPet.tempHealthBonus);
 
   const board = new Board(state.board);
-  const boughtPet = board.buy(freshPet, boardPosition);
+  // TODO - This should be wrapped in a try / catch, as it can error on an invalid purchase (ex: Board full)
+  const pet = board.buy(freshPet, boardPosition);
 
   // Buying one half of a chained level-up reward removes the other half.
   const newShopPets = shopNow.pets.filter(
     (p, i) =>
       i !== shopPosition && !(shopPet.chainId && p.chainId === shopPet.chainId)
   );
-  let currentShop: ShopState = {
+  let shop: ShopState = {
     pets: newShopPets,
     foods: shopNow.foods,
   };
 
   const ctx: Partial<AbilityContext> = {
     team: board,
-    shop: currentShop,
-    bought: { pet: boughtPet.getStatic() },
+    shop: shop,
+    bought: { pet: pet.getStatic() },
   };
 
-  if (boughtPet.getLoggedEvents(Trigger.level_up)) {
-    currentShop = addLevelUpReward(
-      currentShop,
-      getRewardTier(state.turn.turnNumber),
-      SHOP_PET_POOL
-    );
+  if (pet.getLoggedEvents(Trigger.earned_shop_reward)) {
+    shop = addLevelUpReward({
+      pack: SHOP_PET_POOL,
+      pet,
+      shop,
+      turn: state.turn.turnNumber,
+    });
   }
 
   new EventHandler(board, ctx).fireAllStoredTriggers();
@@ -118,7 +112,7 @@ export async function POST(
       gameId,
       turnId: state.turnId,
       boardState: toPrismaJson(ctx.team!.getData()),
-      shopState: currentShop,
+      shopState: shop,
       goldRemaining: state.goldRemaining - cost + (ctx.gold?.delta ?? 0),
     },
   });

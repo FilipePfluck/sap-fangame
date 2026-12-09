@@ -53,7 +53,7 @@ export class Board {
   private summonQueue: SummonReference[] = [];
   private readonly team: Team;
 
-  static fromPetInstance(pets: PetInstance[], team?: Team): Board {
+  static fromPetInstance(pets: (PetInstance | null)[], team?: Team): Board {
     const board = new Board([], team);
     board.pets = pets;
     return board;
@@ -73,7 +73,8 @@ export class Board {
 
   getData = () =>
     this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
-  clone = () => Board.fromPetInstance(this.pets.map((pet) => pet.clone()));
+  clone = () =>
+    Board.fromPetInstance(this.pets.map((pet) => (pet ? pet.clone() : null)));
   getTeam = () => this.team;
   getPetRegistry = () => this.petRegistry;
 
@@ -343,14 +344,18 @@ export class Board {
   }
 
   // Mutates the board and returns if the operation succeeded
-  merge(i: number, j: number) {
-    const a = this.pets[i];
-    const b = this.pets[j];
+  merge(from: number, to: number) {
+    if (this.pets[from] == null) throw new Error("Source pet does not exist");
+    if (this.pets[to] == null) throw new Error("Target pet does not exist");
+    if (from == to) throw new Error("Tried to merge a pet with itself");
+
+    const a = this.pets[from];
+    const b = this.pets[to];
 
     if (a === null || b === null) return false;
 
-    this.pets[i] = null;
-    this.pets[j] = PetInstance.fromMerge(a, b);
+    this.pets[from] = null;
+    this.pets[to] = PetInstance.fromMerge(a, b);
 
     return true;
   }

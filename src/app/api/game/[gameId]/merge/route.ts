@@ -1,14 +1,13 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { Board } from "@/lib/board/board";
-import { mergePets, mergeError, levelUpRewardEarned } from "@/lib/board/merge";
-import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
+import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
-import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { resolveLevelUp } from "@/lib/game/shop-ability";
+import { SHOP_PET_POOL } from "@/lib/pets";
 import { z } from "zod";
-import { AbilityContext, ApiBoard, ShopState } from "@/lib/types";
+import { ShopState, Trigger } from "@/lib/types";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 const MergeSchema = z.object({
   from: z.number().int().min(0).max(4),
@@ -51,66 +50,49 @@ export async function POST(
     return Response.json({ error: "Game state not found" }, { status: 404 });
   }
 
-  const petFrom = state.board[from];
-  const petTo = state.board[to];
+  try {
+    const board = new Board(state.board);
+    board.merge(from, to);
 
-  if (!petFrom) {
-    return Response.json({ error: "No pet at source position" }, { status: 400 });
-  }
-  if (!petTo) {
-    return Response.json({ error: "No pet at target position" }, { status: 400 });
-  }
-  const error = mergeError(petFrom, petTo);
-  if (error) {
-    return Response.json({ error }, { status: 400 });
-  }
-
-  const preMergeLevel = petTo.level;
-  const merged = mergePets(petFrom, petTo);
-  const didLevelUp = merged.level > preMergeLevel;
-
-  const currentBoard: ApiBoard = [...state.board];
-  currentBoard[to] = merged;
-  currentBoard[from] = null;
-  const currentShop: ShopState = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
-
-  const board = new Board(currentBoard);
-  const pet = board.get(to);
-  if (pet == null) throw new Error("Pet not found");
-  
-  const ctx: AbilityContext = {
-    source: pet,
-    sourceIndex: to,
-    level: pet.getLevel(),
-    team: board,
-    shop: currentShop,
-  };
-  
-  if (didLevelUp) {
-    resolveLevelUp(
-      ctx,
-      {
-        rewardTier: getRewardTier(state.turn.turnNumber),
-        rewardPool: SHOP_PET_POOL,
-        petRegistry: PET_REGISTRY,
-        earnsReward: levelUpRewardEarned(petFrom, petTo),
-      }
+    let shop: ShopState = applyFrozenFlags(
+      state.shop,
+      frozenPetPositions,
+      frozenFoodPositions
     );
+
+    const pet = board.get(to);
+    if (pet?.getLoggedEvents(Trigger.earned_shop_reward)) {
+      shop = addLevelUpReward({
+        pack: SHOP_PET_POOL,
+        board,
+        shop,
+        turn: state.turn.turnNumber,
+      });
+    }
+
+    const ctx = { gold: { delta: 0 }, shop };
+    new EventHandler(board, ctx).fireAllStoredTriggers();
+
+    const boardState = await prisma.boardState.create({
+      data: {
+        gameId,
+        turnId: state.turnId,
+        boardState: toPrismaJson(board.getData()),
+        shopState: ctx.shop,
+        goldRemaining: state.goldRemaining + ctx.gold.delta,
+      },
+    });
+
+    return Response.json({
+      board: boardState.boardState,
+      shop: boardState.shopState,
+      gold: boardState.goldRemaining,
+    });
+  } catch (error) {
+    if (error instanceof Error) {
+      return Response.json({ error: error.message }, { status: 400 });
+    } else {
+      return Response.json({ error: "Unknown error" }, { status: 400 });
+    }
   }
-
-  const boardState = await prisma.boardState.create({
-    data: {
-      gameId,
-      turnId: state.turnId,
-      boardState: toPrismaJson(board.getData()),
-      shopState: ctx.shop!,
-      goldRemaining: state.goldRemaining + (ctx.gold?.delta ?? 0),
-    },
-  });
-
-  return Response.json({
-    board: boardState.boardState,
-    shop: boardState.shopState,
-    gold: boardState.goldRemaining,
-  });
 }

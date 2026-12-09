@@ -84,6 +84,8 @@ export class PetInstance {
     });
 
     if (newPet.getLevel() > initialLevel) newPet.logEvent(Trigger.level_up);
+    if (newPet.getLevel() != 2 && initialLevel != 2)
+      newPet.logEvent(Trigger.earned_shop_reward);
     return newPet;
   }
 
@@ -243,6 +245,7 @@ export class PetInstance {
     if (finalLevel > initialLevel) {
       this.incrementSellValue(finalLevel - initialLevel);
       this.logEvent(Trigger.level_up);
+      this.logEvent(Trigger.earned_shop_reward); // Always activates from adding XP directly
       this.clearAbilityActivation();
     }
 

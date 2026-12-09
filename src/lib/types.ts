@@ -141,6 +141,7 @@ export enum Trigger {
   hurt,
   ate_food,
   transformed,
+  earned_shop_reward,
 }
 
 export enum AbilityRelation {
