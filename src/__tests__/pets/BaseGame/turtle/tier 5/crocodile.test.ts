@@ -30,4 +30,12 @@ describe("Crocodile", () => {
     expect(steps[1].defenderTeam).toHaveLength(1);
     expect(steps[1].defenderTeam[0].health).toBe(4);
   });
+
+  it("does not crash on no-op", () => {
+    const { result } = simulateBattle(
+      [pet({ type: "Crocodile", level: 2 })],
+      []
+    );
+    expect(result).toBe("WIN");
+  });
 });

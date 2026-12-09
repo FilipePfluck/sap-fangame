@@ -30,10 +30,7 @@ export const Dolphin: Readonly<StaticPet> = {
         );
       }
 
-      return {
-        ...responses[0],
-        targets: responses.map((v) => v.targets[0]),
-      };
+      return { ...responses[0], targets: responses.map((v) => v.targets[0]) };
     },
   }),
   description: (level: number) =>
