@@ -1,6 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Armadillo: Readonly<StaticPet> = {
   name: "Armadillo",
@@ -13,12 +12,16 @@ export const Armadillo: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      for (const target of livingPets([...ctx.team, ...ctx.enemyTeam])) {
-        target.health += 8 * ctx.level;
-      }
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+      return new ProcessChange(
+        ctx,
+        [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()],
+        { stats: { value: [0, 8 * ctx.level] } }
+      ).response;
     },
   }),
   description: (level: number) =>
-    `Start of battle: Give ALL pets +${8 * level} health.`
+    `Start of battle: Give ALL pets +${8 * level} health.`,
 };

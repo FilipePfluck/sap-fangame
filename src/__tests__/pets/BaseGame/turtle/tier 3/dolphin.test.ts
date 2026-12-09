@@ -37,4 +37,9 @@ describe("Dolphin", () => {
     // the second (now lowest) is targeted too — both die pre-combat.
     expect(result).toBe("WIN");
   });
+  
+  it("does not crash on no-op", () => {
+    const { result } = simulateBattle([pet({ type: "Dolphin", level: 2 })], []);
+    expect(result).toBe("WIN");
+  });
 });

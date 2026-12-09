@@ -1,6 +1,16 @@
-import type { StaticPet, FoodType, ShopPet, ShopFood, ShopState } from "@/lib/types";
-import { MAX_TIER } from "@/lib/game/rules";
+import {
+  StaticPet,
+  FoodType,
+  ShopPet,
+  ShopFood,
+  ShopState,
+  Trigger,
+} from "@/lib/types";
+import { MAX_TIER } from "@/lib/rules";
 import { pickN, pickRandom } from "@/lib/utils/random";
+import { SHOP_PET_POOL } from "@/lib/pets";
+import { PetInstance } from "@/lib/pets/pet";
+import { Board } from "@/lib/board/board";
 
 // Hard ceiling on total shop size (pets + food combined). The turn-based
 // slot counts below are just how many *new* items generateShop rolls each
@@ -40,8 +50,8 @@ export type GenerateShopArgs = {
 };
 
 export type GeneratedShop = {
-  shopPets: ShopPet[];
-  shopFoods: ShopFood[];
+  pets: ShopPet[];
+  foods: ShopFood[];
 };
 
 export function generateShop({
@@ -73,7 +83,7 @@ export function generateShop({
     shopFoods.push({ type: pickRandom(foodPool).name, frozen: false });
   }
 
-  return { shopPets, shopFoods };
+  return { pets: shopPets, foods: shopFoods };
 }
 
 // The level-up reward draws from the tier just above what's currently unlocked.
@@ -81,16 +91,8 @@ export function getRewardTier(turn: number): number {
   return Math.min(Math.max(...getUnlockedTiers(turn)) + 1, MAX_TIER);
 }
 
-// Drops an item's discount. Discounts last for the turn they were applied in,
-// so items carried over (frozen) into the next turn's shop start at full price.
-export function clearDiscount<T extends { discount?: number }>(item: T): T {
-  const copy = { ...item };
-  delete copy.discount;
-  return copy;
-}
-
 function totalSlots(shop: ShopState): number {
-  return shop.shopPets.length + shop.shopFoods.length;
+  return shop.pets.length + shop.foods.length;
 }
 
 // The shop items at the given positions (out-of-range positions are ignored).
@@ -100,8 +102,8 @@ export function pickFrozenItems(
   foodPositions: number[]
 ): { frozenPets: ShopPet[]; frozenFoods: ShopFood[] } {
   return {
-    frozenPets: petPositions.filter((i) => i < shop.shopPets.length).map((i) => shop.shopPets[i]),
-    frozenFoods: foodPositions.filter((i) => i < shop.shopFoods.length).map((i) => shop.shopFoods[i]),
+    frozenPets: petPositions.filter((i) => i < shop.pets.length).map((i) => shop.pets[i]),
+    frozenFoods: foodPositions.filter((i) => i < shop.foods.length).map((i) => shop.foods[i]),
   };
 }
 
@@ -114,8 +116,8 @@ export function applyFrozenFlags(
   foodPositions: number[]
 ): ShopState {
   return {
-    shopPets: shop.shopPets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
-    shopFoods: shop.shopFoods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
+    pets: shop.pets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
+    foods: shop.foods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
   };
 }
 
@@ -143,8 +145,8 @@ export function freeShopSlots(
   while (totalSlots(shop) + needed > MAX_SHOP_SLOTS) {
     const evicted =
       kind === "food"
-        ? evictOne(shop.shopPets, true) || evictOne(shop.shopFoods, false)
-        : evictOne(shop.shopFoods, false) || evictOne(shop.shopPets, true);
+        ? evictOne(shop.pets, true) || evictOne(shop.foods, false)
+        : evictOne(shop.foods, false) || evictOne(shop.pets, true);
     if (!evicted) break;
   }
 }
@@ -167,8 +169,16 @@ export function stockFood(
     ...(discount ? { discount } : {}),
     ...(multiplier !== 1 ? { multiplier } : {}),
   };
-  shop.shopFoods.push(item);
+  shop.foods.push(item);
   justStocked.add(item);
+}
+
+// TODO - Consider better option for organizing this
+export type LevelUpContext = {
+  board: Board;
+  shop: ShopState;
+  turn: number;
+  pack: StaticPet[];
 }
 
 // Adds two random next-tier pets as a chained pair (buying one removes the
@@ -176,22 +186,33 @@ export function stockFood(
 // so only as many as fit are added. A lone pet is just a normal shop pet, so
 // it gets no chainId.
 export function addLevelUpReward(
-  shop: ShopState,
-  tier: number,
-  pack: StaticPet[],
+  ctx: LevelUpContext,
   chainId: string = crypto.randomUUID()
 ): ShopState {
-  const candidates = pack.filter((p) => !p.isToken && p.tier === tier);
-  const want = Math.min(2, candidates.length);
-  if (want === 0) return shop;
+  const rewardCount = ctx.board.getEventsFor(Trigger.earned_shop_reward).length;
 
-  const next: ShopState = { shopPets: [...shop.shopPets], shopFoods: [...shop.shopFoods] };
-  freeShopSlots(next, want, "pet");
-  const picks = pickN(candidates, Math.min(want, MAX_SHOP_SLOTS - totalSlots(next)));
+  for (let i = 0; i < rewardCount; i++) {
+    const tier = getRewardTier(ctx.turn);
+    const candidates = ctx.pack.filter((p) => !p.isToken && p.tier === tier);
+    const want = Math.min(2, candidates.length);
 
-  const chained = picks.length === 2;
-  for (const p of picks) {
-    next.shopPets.push({ type: p.name, frozen: false, ...(chained ? { chainId } : {}) });
+    if (want === 0) return ctx.shop;
+
+    freeShopSlots(ctx.shop, want, "pet");
+    const picks = pickN(
+      candidates,
+      Math.min(want, MAX_SHOP_SLOTS - totalSlots(ctx.shop))
+    );
+
+    const chained = picks.length === 2;
+    for (const p of picks) {
+      ctx.shop.pets.push({
+        type: p.name,
+        frozen: false,
+        ...(chained ? { chainId } : {}),
+      });
+    }
   }
-  return next;
+
+  return ctx.shop;
 }

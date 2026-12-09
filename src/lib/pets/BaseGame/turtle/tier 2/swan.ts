@@ -1,6 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { ShopActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Swan: Readonly<StaticPet> = {
   name: "Swan",
@@ -13,8 +12,11 @@ export const Swan: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      new ShopActions(ctx).goldGain(ctx.level);
+      return new ProcessChange(ctx, [], {
+        shop: { gaveGold: ctx.level },
+      }).response;
     },
   }),
   description: (level: number) => `Start of turn: Gain +${level} gold.`,

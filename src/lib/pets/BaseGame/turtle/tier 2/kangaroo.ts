@@ -1,5 +1,13 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  AbilityRelation,
+  StaticPet,
+  Tag,
+  Trigger,
+} from "@/lib/types";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Kangaroo: Readonly<StaticPet> = {
   name: "Kangaroo",
@@ -11,10 +19,12 @@ export const Kangaroo: Readonly<StaticPet> = {
   tags: [Tag.Guard],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ahead_attacks,
+    trigger: Trigger.after_attack,
+    relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      ctx.self.attack += ctx.level;
-      ctx.self.health += ctx.level;
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

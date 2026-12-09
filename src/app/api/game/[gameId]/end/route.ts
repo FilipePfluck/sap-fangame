@@ -1,17 +1,19 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
-import { simulateBattle } from "@/lib/game/battle";
-import { generateShop, getUnlockedTiers, pickFrozenItems, clearDiscount } from "@/lib/game/shop";
+import { Board } from "@/lib/board/board";
+import { Battle } from "@/lib/game/battle";
+import { generateShop, getUnlockedTiers, pickFrozenItems } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
-import { fireBoardShopAbility } from "@/lib/game/shop-ability";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { SHOP_FOOD_POOL } from "@/lib/foods";
 import { pickRandom } from "@/lib/utils/random";
-import { createPet } from "@/lib/game/pet";
-import { TURN_GOLD, TROPHIES_TO_WIN } from "@/lib/game/rules";
+import { createPet } from "@/lib/pets/pet";
+import { TURN_GOLD, TROPHIES_TO_WIN } from "@/lib/rules";
 import { z } from "zod";
-import { PetData, Trigger } from "@/lib/types";
+import { PetData, Team, Trigger } from "@/lib/types";
+import { EventHandler } from "@/lib/game/eventHandler";
+import { BattleResult } from "@prisma/client";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const EndTurnSchema = z.object(FrozenPositionsShape);
 
@@ -49,7 +51,10 @@ export async function POST(
   const [game, state, previousBattle] = await Promise.all([
     prisma.game.findUnique({ where: { id: gameId } }),
     getLastBoardState(gameId),
-    prisma.battle.findFirst({ where: { gameId }, orderBy: { createdAt: "desc" } }),
+    prisma.battle.findFirst({
+      where: { gameId },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
   if (!game || game.playerId !== session.user.id) {
     return Response.json({ error: "Not found" }, { status: 404 });
@@ -59,18 +64,18 @@ export async function POST(
   }
 
   const { lives, trophies, turnNumber } = state.turn;
-  const emptyShop = { shopPets: [], shopFoods: [] };
+  const emptyShop = { pets: [], foods: [] };
 
   // End-turn fires before this turn's battle (reacting to the *previous*
   // battle's result), so its buffs help the upcoming fight.
-  const endTurnResult = fireBoardShopAbility(
-    Trigger.end_turn,
-    state.board,
-    emptyShop,
-    PET_REGISTRY,
-    previousBattle?.result
-  );
-  const preBattleBoard = endTurnResult.board;
+  const board = new Board(state.board);
+  const preBattleHandler = new EventHandler(board, {
+    team: board,
+    shop: emptyShop,
+    lastBattleResult: previousBattle?.result,
+  });
+  preBattleHandler.activateAllFor(Trigger.end_turn);
+  const preBattleBoard = board.clone();
 
   await prisma.submittedTeam.create({
     data: {
@@ -80,7 +85,7 @@ export async function POST(
       turnNumber,
       lives,
       trophies,
-      team: toPrismaJson(preBattleBoard),
+      team: toPrismaJson(board.getData()),
     },
   });
 
@@ -98,9 +103,10 @@ export async function POST(
   const opponentTeam = matchedSubmission
     ? (matchedSubmission.team as PetData[])
     : buildGhostTeam(turnNumber);
+  const opponentBoard = new Board(opponentTeam, Team.ENEMY);
   const opponentName = matchedSubmission?.playerName ?? null;
 
-  const { result, steps } = simulateBattle(preBattleBoard, opponentTeam, PET_REGISTRY);
+  const { result, steps } = new Battle(board, opponentBoard, PET_REGISTRY).result;
   const newLives = result === "LOSS" ? lives - 1 : lives;
   const newTrophies = result === "WIN" ? trophies + 1 : trophies;
 
@@ -110,17 +116,23 @@ export async function POST(
     turn: turnNumber + 1,
     pack: SHOP_PET_POOL,
     foodTypes: SHOP_FOOD_POOL,
-    frozenPets: frozenPets.map(clearDiscount),
-    frozenFoods: frozenFoods.map(clearDiscount),
+    frozenPets,
+    frozenFoods,
   });
 
   // Start-of-turn fires right after the battle, on the pre-battle board and
   // the new turn's shop (so it can e.g. discount or stock it) — battle itself
   // stays fully ephemeral and never mutates persisted state.
-  const startOfTurnResult = fireBoardShopAbility(Trigger.start_of_turn, preBattleBoard, generatedShop, PET_REGISTRY);
-  const nextBoard = startOfTurnResult.board;
-  const nextShop = startOfTurnResult.shop;
-  const turnGoldDelta = endTurnResult.goldDelta + startOfTurnResult.goldDelta;
+  const postBattleHandler = new EventHandler(preBattleBoard, {
+    team: preBattleBoard,
+    shop: generatedShop,
+  });
+  postBattleHandler.activateAllFor(Trigger.start_of_turn);
+
+  const nextBoard = postBattleHandler.playerTeam;
+  const nextShop = postBattleHandler.getShop();
+  const turnGoldDelta =
+    preBattleHandler.getGold() + postBattleHandler.getGold();
 
   const gameStatus = newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
 
@@ -130,7 +142,7 @@ export async function POST(
         gameId,
         opponentTeam: toPrismaJson(opponentTeam),
         opponentName,
-        result,
+        result: result ?? BattleResult.DRAW,
         steps: toPrismaJson(steps),
       },
     });

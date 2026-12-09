@@ -1,7 +1,8 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
-  tryIncrementTriggerCount,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
 } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 4;
@@ -16,23 +17,23 @@ export const Dragon: Readonly<StaticPet> = {
   tags: [Tag.Cycle, Tag.Buff],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_bought,
+    trigger: Trigger.pet_buy,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      if (ctx.boughtPet?.tier !== 1) return;
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_bought,
-          TRIGGER_LIMIT
-        )
-      ) {
-        return;
-      }
-      for (const friend of ctx.board) {
-        if (!friend || friend === ctx.self || friend.health <= 0) continue;
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-      }
+      if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
+
+      const tier = ctx.bought.pet.tier;
+      if (tier != 1) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.pet_buy,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

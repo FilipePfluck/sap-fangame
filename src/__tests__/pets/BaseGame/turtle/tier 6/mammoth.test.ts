@@ -1,21 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { battleContext, pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
-import { Trigger } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { simulateBattle } from "@/lib/game/battle";
 
 describe("Mammoth", () => {
-  it("buffs living friends but not itself or pending faints", () => {
-    const mammoth = pet({ type: "Mammoth", attack: 4, health: 0 });
-    const deadFriend = pet({  health: 0 });
-    const livingFriend = pet({  health: 10 });
-    const ability = PET_REGISTRY.Mammoth.abilities.get(Trigger.faint);
-    if (!ability || ability.trigger !== Trigger.faint)
-      throw new Error("Expected faint ability");
+  it.each([
+    { level: 1, expected: 3, effect: 2 },
+    { level: 2, expected: 5, effect: 4 },
+    { level: 3, expected: 7, effect: 6 },
+  ])(
+    "gives $effect/$effect to all allies on faint at level $level",
+    ({ level, expected }) => {
+      const { steps } = simulateBattle(
+        [pet({ type: "Mammoth", level }), pet(), pet(), pet(), pet()],
+        [pet(), pet(), pet(), pet()]
+      );
 
-    ability.fn(battleContext(mammoth, [mammoth, deadFriend, livingFriend], []));
-
-    expect(mammoth.health).toBe(0);
-    expect(deadFriend.health).toBe(0);
-    expect(livingFriend).toMatchObject({ attack: 3, health: 12 });
-  });
+      for (const ally of steps[1].attackerTeam)
+        expect(ally).toMatchObject({ attack: expected, health: expected });
+      for (const enemy of steps[1].defenderTeam)
+        expect(enemy).toMatchObject({ attack: 1, health: 1 });
+    }
+  );
 });

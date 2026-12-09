@@ -1,7 +1,6 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { ShopActions } from "@/lib/game/ability-actions";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { BreadCrumbs } from "@/lib/foods/BaseGame/turtle/token/bread-crumbs";
 
 export const Pigeon: Readonly<StaticPet> = {
@@ -15,12 +14,13 @@ export const Pigeon: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new ShopActions(ctx);
-      for (let i = 0; i < ctx.level; i++) {
-        actions.stockShopFood(BreadCrumbs);
-      }
+      return new ProcessChange(ctx, [], {
+        shop: { stocked: { food: BreadCrumbs, quantity: ctx.level } },
+      }).response;
     },
   }),
-  description: (level: number) => `Sell: Stock ${numberToText[level]} free Bread Crumbs.`
+  description: (level: number) =>
+    `Sell: Stock ${numberToText[level]} free Bread Crumbs.`,
 };

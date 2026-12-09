@@ -1,75 +1,36 @@
 import { describe, it, expect } from "vitest";
-import { pet, registryWith, staticPet } from "@/__tests__/helpers";
-import { type PetData, Trigger } from "@/lib/types";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { makeShop, pet } from "@/__tests__/helpers";
+import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
-import { fireShopFriendSummoned } from "@/lib/game/shop-ability";
-import { PET_REGISTRY } from "@/lib/pets";
+import { Board } from "@/lib/board/board";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Alpaca", () => {
-  const summoner = (name: string, summons: number) =>
-    staticPet(name, {
-      trigger: Trigger.start_of_battle,
-      fn: (ctx) => {
-        for (let i = 0; i < summons; i++) {
-          new BattleActions(ctx).summon(
-            pet(),
-            ctx.selfIndex
-          );
-        }
-      },
-    });
-
-  it.each([
-    { level: 1, expectedCount: 1 },
-    { level: 2, expectedCount: 2 },
-    { level: 3, expectedCount: 3 },
-  ])(
+  it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
     "grants 3 experience to up to $expectedCount friends in battle",
-    ({ level, expectedCount }) => {
-      const tripleSummoner = summoner("Alpaca Test Summoner", 3);
+    ({ level }) => {
       const { steps } = simulateBattle(
         [
-          pet({ type: tripleSummoner.name, attack: 100, health: 100 }),
-          pet({ type: "Alpaca", attack: 3, health: 7, level }),
+          pet({ type: "Cricket" }),
+          pet({ type: "Cricket" }),
+          pet({ type: "Cricket" }),
+          pet({ type: "Alpaca", level }),
         ],
-        [pet({ attack: 0, health: 1000 })],
-        registryWith(tripleSummoner)
-      );
-      const summoned = steps[1].attackerTeam.filter(
-        (friend) => friend.type === "Sloth"
+        [pet({ attack: 50, health: 50 })]
       );
 
-      expect(summoned.filter((friend) => friend.xp === 3)).toHaveLength(
-        expectedCount
-      );
-      expect(summoned.filter((friend) => friend.xp === 0)).toHaveLength(
-        3 - expectedCount
-      );
+      const expected = [3, level >= 2 ? 3 : 0, level >= 3 ? 3 : 0];
+      expect(steps[1].attackerTeam[0].xp).toBe(expected[0]);
+      expect(steps[3].attackerTeam[0].xp).toBe(expected[1]);
+      expect(steps[5].attackerTeam[0].xp).toBe(expected[2]);
     }
   );
 
-  it("carries its shop trigger use into battle", () => {
-    const shopTeam = fireShopFriendSummoned(
-      [
-        pet(),
-        pet({ type: "Alpaca", attack: 3, health: 7, level: 2 }),
-      ],
-      0,
-      PET_REGISTRY
-    );
-    const alpaca = shopTeam[1] as PetData;
-    const doubleSummoner = summoner("Alpaca Carryover Summoner", 2);
-    const { steps } = simulateBattle(
-      [pet({ type: doubleSummoner.name, attack: 100, health: 100 }), alpaca],
-      [pet({ attack: 0, health: 1000 })],
-      registryWith(doubleSummoner)
-    );
-    const summoned = steps[1].attackerTeam.filter(
-      (friend) => friend.type === "Sloth"
-    );
+  it("gives 1 experience in shop", () => {
+    const board = new Board([pet({ type: "Alpaca" }), pet()])
+    board.get(1)?.logEvent(Trigger.summoned);
+    new EventHandler(board, { shop: makeShop() }).fireAllStoredTriggers();
 
-    expect(summoned.filter((friend) => friend.xp === 3)).toHaveLength(1);
-    expect(summoned.filter((friend) => friend.xp === 0)).toHaveLength(1);
+    expect(board.get(1)?.getXp()).toBe(1);
   });
 });

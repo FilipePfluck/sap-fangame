@@ -1,13 +1,12 @@
 import type { FoodType } from "@/lib/types";
-import { CoconutPerk } from "@/lib/perks/coconut";
-import { TOKEN_TIER } from "@/lib/game/rules";
+import { givePerkDescription } from "@/lib/perks/give-perk-description";
+import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Coconut: FoodType = {
   name: "Coconut",
-  sprite: "/sap/Coconut.png",
-  tier: TOKEN_TIER,
+  sprite: "/sap/coconut.webp",
+  tier: 7,
   perk: CoconutPerk,
   isToken: true,
-  effect: {},
-  description: CoconutPerk.description,
+  description: givePerkDescription(CoconutPerk),
 };

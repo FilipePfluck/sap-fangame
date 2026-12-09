@@ -1,4 +1,416 @@
-import type { Ability, PetData, StaticPet, Trigger } from "@/lib/types";
+import {
+  AbilityContext,
+  AbilityRelation,
+  DamageType,
+  FoodType,
+  StaticPet,
+  Team,
+  Trigger,
+} from "@/lib/types";
+import { PetInstance } from "@/lib/pets/pet";
+import { SummonReference } from "@/lib/board/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { ShopActions } from "@/lib/game/ability-actions";
+import { LOG_LEVEL, logFor } from "@/lib/utils/log";
+import {
+  AbilityPerk,
+  BasePerkType,
+  DefensivePerk,
+  OffensivePerk,
+} from "@/lib/perks/perk";
+
+export type Ability = {
+  trigger: Trigger;
+  // Which team and related pets should activate the ability
+  // Ex: Hedgehog (team: player, relation: self) - Activates when it itself faints
+  // Ex: Turkey (team: player, relation: friend) - Activates on another pet summoning
+  // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
+  relation: AbilityRelation;
+  fn: (ctx: AbilityContext) => AbilityResponse;
+};
+export type AbilityResponse = {
+  source: LocatedPet;
+  targets: PetInstance[];
+  change: ChangeRequest;
+};
+
+export type ChangeRequest = {
+  damage?: {
+    value: number;
+    type?: DamageType;
+  };
+  reduce?: {
+    value: number;
+    type: "FLAT" | "PERCENTAGE";
+    stat: "ATTACK" | "HEALTH";
+  };
+  // TODO - Consider making all pets activate on a modulus, but default modulus is 1
+  progress?: {
+    current: number;
+    required: number;
+  };
+  stats?: {
+    value: number[];
+    temporary?: boolean;
+  };
+  xp?: number;
+  sellValue?: number;
+  transform?: {
+    into: StaticPet;
+    options: TransformPreserve;
+  };
+  shop?: {
+    stocked?: {
+      pet?: StaticPet;
+      food?: FoodType;
+      replaced?: boolean;
+      quantity?: number;
+      discount?: number;
+    };
+    multiplier?: number;
+    discount?: {
+      value: number;
+      pet?: boolean;
+      food?: boolean;
+    };
+    gaveGold?: number;
+    stats?: {
+      value: number[];
+      for: "All" | "Current" | "Tier";
+    };
+  };
+  perk?: {
+    type: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk;
+    replace?: boolean;
+  };
+  queuedSummon?: {
+    team: Team;
+    reference: SummonReference;
+    quantity?: number;
+  };
+};
+
+export type TransformPreserve = {
+  // Maintains original stats if true, uses new pet's stats if false
+  stats?: boolean;
+  // Maintains original perk if true, replaces it with new pet's perks if false
+  perk?: boolean;
+  // Maintains original level if true, reduces to level 1 if false
+  level?: boolean;
+  // Maintains original xp if true, reduces to nearest level if false
+  experience?: boolean;
+};
+
+export const NO_CHANGE_ABILITY = {} as ChangeRequest;
+
+export function GET_EMPTY_ABILITY_RESPONSE(
+  source: LocatedPet
+): AbilityResponse {
+  return {
+    source,
+    targets: [],
+    change: NO_CHANGE_ABILITY,
+  };
+}
+
+// Used to process abilities in a consistent manner using data
+export class ProcessChange {
+  response: AbilityResponse;
+  private readonly ctx: AbilityContext;
+  private readonly targets: PetInstance[];
+  private change: ChangeRequest;
+
+  constructor(
+    ctx: AbilityContext,
+    targets: PetInstance[],
+    change: ChangeRequest
+  ) {
+    this.ctx = ctx;
+    this.targets = targets;
+    this.change = change;
+
+    this.response = {
+      source: ctx.self,
+      targets: targets.filter((p) => p != null).map((p) => p.clone()),
+      change,
+    };
+
+    logFor(LOG_LEVEL.STANDARD, this.toString());
+    this.process();
+  }
+
+  private process() {
+    for (const target of this.targets) {
+      this.processTransform(target);
+      this.processDamage(target);
+      this.processReduce(target);
+      this.processStats(target);
+      this.processXp(target);
+      this.processSellValue(target);
+      this.processPerk(target);
+    }
+    this.processSummons();
+    this.processShop();
+  }
+
+  private processDamage(target: PetInstance) {
+    if (this.change.damage == undefined) return;
+    const value = this.change.damage.value;
+    const type = this.change.damage.type ?? DamageType.ABILITY;
+
+    target.takeDamage(value, this.ctx.self.pet, type);
+  }
+
+  private processReduce(target: PetInstance) {
+    if (this.change.reduce == undefined) return;
+    const value = this.change.reduce.value;
+
+    // TODO - Implement
+    if (this.change.reduce.stat == "ATTACK") {
+    }
+
+    if (this.change.reduce.stat == "HEALTH") {
+      if (this.change.reduce.type == "FLAT") target.removeHealth(value);
+      if (this.change.reduce.type == "PERCENTAGE")
+        target.removePercentageHealth(value);
+    }
+  }
+
+  private processStats(target: PetInstance) {
+    if (this.change.stats == undefined) return;
+    if (this.change.stats.temporary)
+      target.addTempStats(this.change.stats.value);
+    else target.addStats(this.change.stats.value);
+  }
+
+  private processXp(target: PetInstance) {
+    if (this.change.xp == undefined) return;
+    target.addXp(this.change.xp);
+  }
+
+  private processSellValue(target: PetInstance) {
+    if (this.change.sellValue == undefined) return;
+    target.incrementSellValue(this.change.sellValue);
+  }
+
+  private processSummons() {
+    if (this.change.queuedSummon == undefined) return;
+    const targetBoard =
+      this.change.queuedSummon.team == Team.PLAYER
+        ? this.ctx.team
+        : this.ctx.enemyTeam;
+
+    if (targetBoard == undefined) {
+      logFor(LOG_LEVEL.STANDARD, "Target summon board unavailable");
+      return;
+    }
+
+    const quantity = this.change.queuedSummon.quantity ?? 1;
+    for (let i = 0; i < quantity; i++)
+      targetBoard.pushSummonQueue(this.change.queuedSummon.reference);
+  }
+
+  private processPerk(target: PetInstance) {
+    if (this.change.perk == undefined) return;
+    const replace = this.change.perk.replace ?? false;
+    if (replace) target.setPerk(this.change.perk.type);
+    else if (target.getPerk() != this.change.perk.type)
+      target.setPerk(this.change.perk.type);
+  }
+
+  private processTransform(target: PetInstance) {
+    if (this.change.transform == undefined) return;
+    target.transform(this.change.transform.into, this.change.transform.options);
+  }
+
+  private processShop() {
+    if (this.change.shop == undefined) return;
+
+    const shopAction = new ShopActions(this.ctx);
+    const discount = this.change.shop.stocked?.discount ?? 0;
+
+    if (this.change.shop.stocked) {
+      if (this.ctx.shop == undefined)
+        throw new Error("Expected shop to be defined");
+
+      if (this.change.shop.stocked.replaced) {
+        if (this.change.shop.stocked.pet) this.ctx.shop.pets = [];
+        if (this.change.shop.stocked.food) this.ctx.shop.foods = [];
+      }
+
+      const quantity = this.change.shop.stocked.quantity ?? 1;
+      const stockedFood = this.change.shop.stocked.food;
+      const stockedPet = this.change.shop.stocked.pet;
+      for (let i = 0; i < quantity; i++) {
+        if (stockedFood) shopAction.stockShopFood(stockedFood, { discount });
+        // TODO - Add support for stocking pets when needed
+        if (stockedPet) {
+        }
+      }
+    }
+
+    if (this.change.shop.discount) {
+      if (this.ctx.shop == undefined)
+        throw new Error("Expected shop to be defined");
+      const discount = this.change.shop.discount.value;
+
+      if (this.change.shop.discount.pet)
+        for (const pet of this.ctx.shop.pets)
+          pet.discount = (pet.discount ?? 0) + discount;
+
+      if (this.change.shop.discount.food)
+        for (const food of this.ctx.shop.foods)
+          food.discount = (food.discount ?? 0) + discount;
+    }
+
+    if (this.change.shop.gaveGold) {
+      // TODO - Switch to this returning state, rather than mutating state to avoid this from being required
+      // Did some digging and realistically, despite how janky JavaScript / TypeScript is for type safety and
+      // immutability, we should be avoiding mutation.  Which is annoying because it involves SO much duplication
+      // of data.
+      if (this.ctx.gold == undefined)
+        throw new Error("Shop gold must be defined");
+      this.ctx.gold.delta += this.change.shop.gaveGold;
+    }
+
+    // TODO - Expand shop scaling to be handled reasonably
+    if (this.change.shop.stats) {
+      if (this.change.shop.stats.for == "Current") {
+        if (this.ctx.shop?.pets == undefined)
+          throw new Error("Expected shop pets to be defined");
+
+        const tempHealth = this.change.shop.stats.value[1];
+        for (const pet of this.ctx.shop.pets)
+          pet.tempHealthBonus = (pet.tempHealthBonus ?? 0) + tempHealth;
+      }
+    }
+
+    if (this.change.shop.multiplier) {
+      if (this.ctx.bought && this.ctx.bought.food) {
+        this.ctx.bought.food.multiplier += this.change.shop.multiplier;
+      } else {
+        logFor(
+          LOG_LEVEL.WARNING,
+          "Ability that multiplies food effect was activated without buying a food"
+        );
+      }
+    }
+  }
+
+  toString() {
+    const output = ["\n\t>> Ability activated <<"];
+    output.push(`of:\t${this.ctx.self.pet.toString()}`);
+
+    if (this.ctx.source) output.push(`by:\t${this.ctx.source.pet.toString()}`);
+
+    if (this.targets.length > 0)
+      output.push(`to:\t${this.targets.map((p) => p.toString()).join(", ")}`);
+
+    if (this.change.damage)
+      output.push(`took ${this.change.damage.value} damage`);
+
+    if (this.change.reduce) {
+      const reduce = this.change.reduce;
+      const msg = [reduce.stat.toLowerCase()];
+      msg.push("reduced by");
+      if (reduce.type == "PERCENTAGE") msg.push(`${reduce.value * 100}%`);
+      else msg.push(`${reduce.value}`);
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.progress) {
+      const progress = this.change.progress;
+      output.push(`reached ${progress.current}/${progress.required}`);
+    }
+
+    if (this.change.stats) {
+      const stats = this.change.stats;
+      const msg = ["gained"];
+      if (stats.temporary) msg.push("temporary");
+      msg.push(`+${stats.value.join("/")}`);
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.xp) output.push(`gained +${this.change.xp} XP`);
+
+    if (this.change.sellValue)
+      output.push(`gained +${this.change.sellValue}g sell value`);
+
+    if (this.change.transform) {
+      const transform = this.change.transform;
+      const msg = [`transformed into ${transform.into.name}`];
+
+      if (transform.options.stats === false)
+        msg.push(
+          `with ${transform.into.baseAttack}/${transform.into.baseHealth}`
+        );
+
+      if (transform.options.perk === false) {
+        const newPerk = transform.into.innatePerk;
+        if (newPerk == null) msg.push("with perk removed");
+        else msg.push(`with ${newPerk.name}`);
+      }
+
+      if (transform.options.level === false) msg.push("with no experience");
+
+      if (transform.options.experience === false)
+        msg.push("reduced to nearest level");
+
+      output.push(msg.join(" "));
+    }
+
+    if (this.change.shop) {
+      const shop = this.change.shop;
+      if (shop.stocked) {
+        const msg = [shop.stocked.replaced ? "replaced" : "stocked"];
+        if (shop.stocked.quantity && shop.stocked.quantity > 1)
+          msg.push(shop.stocked.quantity.toString());
+        else msg.push("a(n)");
+        if (shop.stocked.pet) msg.push(shop.stocked.pet.name);
+        if (shop.stocked.food) msg.push(shop.stocked.food.name);
+        if (shop.stocked.discount && shop.stocked.discount > 0)
+          msg.push(`with ${shop.stocked.discount.toString()}g discount`);
+        output.push(msg.join(" "));
+      }
+
+      if (shop.multiplier)
+        output.push(`applied x${shop.multiplier + 1} to food`);
+
+      if (shop.discount) {
+        if (shop.discount.pet)
+          output.push(`discounted shop pets by ${shop.discount.value}`);
+        if (shop.discount.food)
+          output.push(`discounted shop food by ${shop.discount.value}`);
+      }
+
+      if (shop.gaveGold) output.push(`gave +${shop.gaveGold} gold`);
+
+      if (shop.stats) {
+        const amount = shop.stats.value.join("/");
+        const target = shop.stats.for.toLowerCase();
+        output.push(`gave +${amount} to ${target} shop pets`);
+      }
+    }
+
+    if (this.change.perk) output.push(`gained ${this.change.perk.type.name}`);
+
+    if (this.change.queuedSummon) {
+      const queued = this.change.queuedSummon;
+      const msg = ["queued"];
+      if (queued.quantity && queued.quantity > 1)
+        msg.push(queued.quantity.toString());
+      msg.push(queued.reference.summoned.toString());
+      if (queued.team == Team.ENEMY) msg.push("for enemy");
+      msg.push(`at ${queued.reference.index}`);
+      if (queued.reference.waitsForSpace) msg.push("if there's space");
+      if (queued.reference.skipsFriendSummoned)
+        msg.push("without activating summoned abilities");
+      output.push(msg.join(" "));
+    }
+
+    return output.join("\n\t> ") + "\n";
+  }
+}
 
 export function createAbilityMap(
   ...abilities: Ability[]
@@ -6,48 +418,3 @@ export function createAbilityMap(
   return new Map(abilities.map((ability) => [ability.trigger, ability]));
 }
 
-function abilityMatchesTrigger<T extends Trigger>(
-  ability: Ability,
-  trigger: T
-): ability is Extract<Ability, { trigger: T }> {
-  return ability.trigger === trigger;
-}
-
-export function getAbility<T extends Trigger>(
-  pet: StaticPet | undefined,
-  trigger: T
-): Extract<Ability, { trigger: T }> | undefined {
-  const ability = pet?.abilities.get(trigger);
-  if (!ability || !abilityMatchesTrigger(ability, trigger)) return undefined;
-  return ability;
-}
-
-export function getTriggerCount(pet: PetData, trigger: Trigger): number {
-  return pet.triggerCountsThisTurn?.[trigger] ?? 0;
-}
-
-// Records one more `trigger` on `pet` and returns the new count. Abilities
-// that fire every Nth trigger check it with a modulus (count % N === 0).
-export function incrementTriggerCount(
-  pet: PetData,
-  trigger: Trigger
-): number {
-  const count = getTriggerCount(pet, trigger) + 1;
-  pet.triggerCountsThisTurn = {
-    ...pet.triggerCountsThisTurn,
-    [trigger]: count,
-  };
-  return count;
-}
-
-// For abilities that stop after `limit` triggers: records one more `trigger`
-// and returns true, or returns false once the limit is reached.
-export function tryIncrementTriggerCount(
-  pet: PetData,
-  trigger: Trigger,
-  limit: number
-): boolean {
-  if (getTriggerCount(pet, trigger) >= limit) return false;
-  incrementTriggerCount(pet, trigger);
-  return true;
-}

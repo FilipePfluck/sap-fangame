@@ -1,33 +1,29 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
 
 describe("Boar", () => {
   it.each([
-    { level: 1, ability: "+4/+2", result: "Boar (14/8)" },
-    { level: 2, ability: "+8/+4", result: "Boar (18/10)" },
-    { level: 3, ability: "+12/+6", result: "Boar (22/12)" },
+    { level: 1, ability: "+4/+2", result: { attack: 5, health: 3 } },
+    { level: 2, ability: "+8/+4", result: { attack: 9, health: 5 } },
+    { level: 3, ability: "+12/+6", result: { attack: 13, health: 7 } },
   ])("gains $ability before attack at level $level", ({ level, result }) => {
     const { steps } = simulateBattle(
-      [pet({ type: "Boar", attack: 10, health: 6, level })],
-      [pet({  health: 100 })],
-      PET_REGISTRY
+      [pet({ type: "Boar", level })],
+      [pet({ attack: 0, health: 50 })]
     );
 
-    expect(steps[1].description).toContain(result);
+    expect(steps[1].attackerTeam[0]).toMatchObject(result);
   });
 
   it("retriggers", () => {
     const { steps } = simulateBattle(
-      [pet({ type: "Boar", attack: 10, health: 6 })],
-      [pet({  health: 100 })],
-      PET_REGISTRY
+      [pet({ type: "Boar" })],
+      [pet({ attack: 0, health: 50 })],
     );
 
-    expect(steps[1].description).toContain("Boar (14/8)");
-    expect(steps[2].description).toContain("Boar (18/9)");
-    expect(steps[3].description).toContain("Boar (22/10)");
-    expect(steps[4].description).toContain("Boar (26/11)");
+    expect(steps[1].attackerTeam[0]).toMatchObject({ attack: 5, health: 3 });
+    expect(steps[2].attackerTeam[0]).toMatchObject({ attack: 9, health: 5 });
+    expect(steps[3].attackerTeam[0]).toMatchObject({ attack: 13, health: 7 });
   });
 });

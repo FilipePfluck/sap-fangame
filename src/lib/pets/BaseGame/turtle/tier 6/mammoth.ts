@@ -1,6 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Mammoth: Readonly<StaticPet> = {
   name: "Mammoth",
@@ -13,12 +12,11 @@ export const Mammoth: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      for (const friend of livingPets(ctx.team)) {
-        if (friend === ctx.self) continue;
-        friend.attack += 2 * ctx.level;
-        friend.health += 2 * ctx.level;
-      }
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [2 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

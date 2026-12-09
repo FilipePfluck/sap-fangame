@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PET_REGISTRY } from "@/lib/pets";
-import { MAX_SUPER_TAGS_PER_PET, MAX_TAGS_PER_PET } from "@/lib/game/rules";
 import { ALL_TAGS } from "@/lib/tags";
+import { MAX_SUPER_TAGS_PER_PET, MAX_TAGS_PER_PET } from "@/lib/rules";
 
 const pets = Object.values(PET_REGISTRY);
 

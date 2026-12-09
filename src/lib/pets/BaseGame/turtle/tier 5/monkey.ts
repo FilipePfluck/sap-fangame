@@ -1,5 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Monkey: Readonly<StaticPet> = {
   name: "Monkey",
@@ -12,11 +12,11 @@ export const Monkey: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const frontFriend =
-        ctx.board.find((pet) => pet !== null && pet.health > 0) ?? ctx.self;
-      frontFriend.attack += 2 * ctx.level;
-      frontFriend.health += 2 * ctx.level;
+      return new ProcessChange(ctx, [ctx.team.front()[0]], {
+        stats: { value: [2 * ctx.level, 2 * ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

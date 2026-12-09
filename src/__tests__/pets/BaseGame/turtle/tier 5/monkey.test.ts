@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import { fireBoardShopAbility } from "@/lib/game/shop-ability";
+import { pet } from "@/__tests__/helpers";
+import { Board } from "@/lib/board/board";
+import { EventHandler } from "@/lib/game/eventHandler";
 import { Trigger } from "@/lib/types";
 
 describe("Monkey", () => {
@@ -12,16 +12,11 @@ describe("Monkey", () => {
   ])(
     "gives the front-most pet, including itself, +$buff/+$buff at level $level",
     ({ level, expected }) => {
-      const board = makeBoard([pet({ type: "Monkey", level }), pet()]);
-      const { board: result } = fireBoardShopAbility(
-        Trigger.end_turn,
-        board,
-        makeShop(),
-        PET_REGISTRY
-      );
+      const board = new Board([pet({ type: "Monkey", level }), pet()]);
+      new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
-      expect(result[0]).toMatchObject({ attack: expected, health: expected });
-      expect(result[1]).toMatchObject({ attack: 1, health: 1 });
+      expect(board.get(0)?.getStats()).toMatchObject([expected, expected]);
+      expect(board.get(1)?.getStats()).toMatchObject([1, 1]);
     }
   );
 });

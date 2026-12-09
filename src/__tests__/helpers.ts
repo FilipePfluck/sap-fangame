@@ -1,31 +1,36 @@
 import { PET_REGISTRY } from "@/lib/pets";
-import { getMinimumXpFor } from "@/lib/game/board";
-import type {
-  Ability,
-  ApiBoard,
-  BattleAbilityContext,
-  PetData,
-  ShopState,
-  StaticPet,
-} from "@/lib/types";
+import { getMinimumXpFor } from "@/lib/board/board";
+import { PetData, ShopState, StaticPet, Trigger } from "@/lib/types";
+import { PetInstance } from "@/lib/pets/pet";
+import { Ability } from "@/lib/pets/ability";
 
-export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
-
-export function pet(petData: Partial<PetData> = {}): PetData {
-  const data = structuredClone(petData);
+export function pet(data: Partial<PetData> & { level?: number } = {}): PetData {
   const level = data.level ?? 1;
   return {
-    ...data,
     type: data.type ?? "Sloth",
     attack: data.attack ?? 1,
     health: data.health ?? 1,
-    perk: data.perk ?? null,
-    level,
+    maxAttack: data.maxAttack ?? 50,
+    maxHealth: data.maxHealth ?? 50,
+    sellValue: data.sellValue ?? 1,
+    tempAttack: data.tempAttack ?? 0,
+    tempHealth: data.tempHealth ?? 0,
+    perk: data.perk ? { ...data.perk } : null,
     xp: data.xp ?? getMinimumXpFor(level),
+    abilityActivationsThisTurn:
+      data.abilityActivationsThisTurn ?? ({} as Record<Trigger, number>),
   };
 }
 
-export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
+export function petInstance(petData: Partial<PetData> = {}): PetInstance {
+  return new PetInstance(pet(petData));
+}
+
+export function staticPet(
+  name: string,
+  ability: Ability,
+  { tier, description } = { tier: 1, description: "" }
+): StaticPet {
   return {
     name,
     sprite: "/sap/sloth.png",
@@ -36,7 +41,7 @@ export function staticPet(name: string, ability: Ability, tier = 1): StaticPet {
     tags: [],
     superTags: 0,
     abilities: new Map([[ability.trigger, ability]]),
-    description: "",
+    description,
   };
 }
 
@@ -47,37 +52,12 @@ export function registryWith(...pets: StaticPet[]): Record<string, StaticPet> {
   };
 }
 
-export function makeBoard(pets: (PetData | null)[]): ApiBoard {
-  const board: ApiBoard = [null, null, null, null, null];
-  pets.forEach((p, i) => {
-    board[i] = p;
-  });
-  return board;
-}
-
 export function makeShop(
   petType: string[] = [],
   foodTypes: string[] = []
 ): ShopState {
   return {
-    shopPets: petType.map((t) => ({ type: t, frozen: false })),
-    shopFoods: foodTypes.map((t) => ({ type: t, frozen: false })),
-  };
-}
-
-export function battleContext(
-  self: PetData,
-  team: PetData[],
-  enemyTeam: PetData[]
-): BattleAbilityContext {
-  return {
-    self,
-    selfIndex: team.indexOf(self),
-    team,
-    enemyTeam,
-    level: self.level,
-    summonRequests: [],
-    hurtPets: [],
-    petRegistry: PET_REGISTRY,
+    pets: petType.map((t) => ({ type: t, frozen: false })),
+    foods: foodTypes.map((t) => ({ type: t, frozen: false })),
   };
 }

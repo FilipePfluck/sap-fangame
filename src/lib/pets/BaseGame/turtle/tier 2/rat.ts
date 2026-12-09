@@ -1,9 +1,7 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { createPet } from "@/lib/game/pet";
-import { BattleActions } from "@/lib/game/ability-actions";
-import { DirtyRat } from "@/lib/pets/BaseGame/turtle/token/dirty-rat";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const Rat: Readonly<StaticPet> = {
   name: "Rat",
@@ -16,14 +14,24 @@ export const Rat: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      for (let i = 0; i < ctx.level; i++) {
-        actions.summon(createPet(DirtyRat), 0, {
-          onEnemyTeam: true,
-          skipsFriendSummoned: true,
-        });
-      }
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Dirty Rat",
+              attack: 1,
+              health: 1,
+            }),
+            source: ctx.self.pet,
+            index: 0,
+            skipsFriendSummoned: true,
+          },
+          team: Team.ENEMY,
+          quantity: ctx.level,
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

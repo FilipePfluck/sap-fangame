@@ -1,5 +1,9 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
 const TRIGGER_LIMIT = 2;
@@ -14,16 +18,20 @@ export const Cat: Readonly<StaticPet> = {
   tags: [Tag.Food, Tag.Buff],
   superTags: 1,
   abilities: createAbilityMap({
-    trigger: Trigger.food_bought,
+    trigger: Trigger.food_buy,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const { effect } = ctx.purchase.food;
-      if (!effect.attack && !effect.health) return;
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.food_bought, TRIGGER_LIMIT)
-      ) {
-        return;
-      }
-      ctx.purchase.multiplier += ctx.level;
+      if (!ctx.bought || !ctx.bought.food) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      const effect = ctx.bought?.food?.type.effect;
+      if (!(effect?.attack || effect?.health)) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
+        Trigger.food_buy,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      return new ProcessChange(ctx, [], { shop: { multiplier: ctx.level } })
+        .response;
     },
   }),
   description: (level: number) =>

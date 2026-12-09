@@ -1,5 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turkey: Readonly<StaticPet> = {
   name: "Turkey",
@@ -11,14 +11,12 @@ export const Turkey: Readonly<StaticPet> = {
   tags: [Tag.Summon],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_summoned,
+    trigger: Trigger.summoned,
+    relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      const index = ctx.summonedIndex;
-      if (index === undefined) return;
-      const summoned = ctx.team[index];
-      if (!summoned || summoned.health <= 0) return;
-      summoned.attack += 3 * ctx.level;
-      summoned.health += ctx.level;
+      return new ProcessChange(ctx, [ctx.source.pet], {
+        stats: { value: [3 * ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

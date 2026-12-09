@@ -1,9 +1,7 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { livingPets } from "@/lib/utils/combat";
 import { numberToText } from "@/lib/utils/flavor-text";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Leopard: Readonly<StaticPet> = {
   name: "Leopard",
@@ -16,13 +14,14 @@ export const Leopard: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      const enemies = livingPets(ctx.enemyTeam);
-      if (enemies.length === 0) return;
-      for (const target of pickN(enemies, ctx.level)) {
-        actions.dealAbilityDamage(target, Math.floor(ctx.self.attack * 0.5));
-      }
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
+      return new ProcessChange(
+        ctx,
+        pickN(ctx.enemyTeam.getLiving(), ctx.level),
+        { damage: { value: Math.floor(ctx.self.pet.getAttack() * 0.5) } }
+      ).response;
     },
   }),
   description: (level: number) =>

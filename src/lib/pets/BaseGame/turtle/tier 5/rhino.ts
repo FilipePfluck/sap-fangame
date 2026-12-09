@@ -1,7 +1,9 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Rhino: Readonly<StaticPet> = {
   name: "Rhino",
@@ -14,13 +16,19 @@ export const Rhino: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const target = livingPets(ctx.enemyTeam)[0];
-      if (!target) return;
-      const isTier1 = ctx.petRegistry[target.type]?.tier === 1;
-      new BattleActions(ctx).dealAbilityDamage(target, (isTier1 ? 8 : 4) * ctx.level);
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
+      const target = ctx.enemyTeam.front()[0];
+      if (target == undefined) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      const isTier1 = ctx.enemyTeam.getPetRegistry()[target.getType()]?.tier === 1;
+      const damage = (isTier1 ? 8 : 4) * ctx.level;
+
+      return new ProcessChange(ctx, [target], {
+        damage: { value: damage },
+      }).response;
     },
   }),
-  description:
-    (level: number) => `Knock out: Deal ${4 * level} damage to the first enemy. Double against Tier 1 Pets.`,
+  description: (level: number) =>
+    `Knock out: Deal ${4 * level} damage to the first enemy. Double against Tier 1 Pets.`,
 };

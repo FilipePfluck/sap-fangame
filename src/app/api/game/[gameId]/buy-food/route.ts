@@ -1,14 +1,15 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFoodEffect, feedError } from "@/lib/game/food";
-import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
-import { resolveExperienceLevelUps } from "@/lib/game/shop-ability";
+import { applyFoodEffect, feedError } from "@/lib/foods/food";
+import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { getFoodCost } from "@/lib/game/costs";
 import { z } from "zod";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
+import { Board } from "@/lib/board/board";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 const BuyFoodSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -45,9 +46,9 @@ export async function POST(
   if (!state) {
     return Response.json({ error: "Game state not found" }, { status: 404 });
   }
-  const shopNow = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
+  const shop = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
 
-  const shopFood = shopNow.shopFoods[shopPosition];
+  const shopFood = shop.foods[shopPosition];
   if (!shopFood) {
     return Response.json({ error: "Invalid shop position" }, { status: 400 });
   }
@@ -57,7 +58,9 @@ export async function POST(
     return Response.json({ error: "Unknown food type" }, { status: 400 });
   }
 
-  const feedProblem = feedError(foodDef, state.board, boardPosition);
+  const board = new Board(state.board);
+
+  const feedProblem = feedError(foodDef, board, boardPosition);
   if (feedProblem) {
     return Response.json({ error: feedProblem }, { status: 400 });
   }
@@ -67,35 +70,34 @@ export async function POST(
     return Response.json({ error: "Not enough gold" }, { status: 400 });
   }
 
-  const fedBoard = applyFoodEffect(
+  applyFoodEffect(
     foodDef,
-    state.board,
+    board,
     boardPosition,
     PET_REGISTRY,
     shopFood.multiplier
   );
 
-  const newShopFoods = [...shopNow.shopFoods];
+  const newShopFoods = [...shop.foods];
   newShopFoods.splice(shopPosition, 1);
 
-  const { board: newBoard, shop: newShop, goldDelta } = resolveExperienceLevelUps(
-    state.board,
-    fedBoard,
-    { shopPets: shopNow.shopPets, shopFoods: newShopFoods },
-    {
-      rewardTier: getRewardTier(state.turn.turnNumber),
-      rewardPool: SHOP_PET_POOL,
-      petRegistry: PET_REGISTRY,
-    }
-  );
+  addLevelUpReward({
+    pack: SHOP_PET_POOL,
+    board,
+    shop,
+    turn: state.turn.turnNumber,
+  });
+
+  const ctx = { gold: { delta: 0 }, shop };
+  new EventHandler(board, ctx).fireAllStoredTriggers();
 
   const boardState = await prisma.boardState.create({
     data: {
       gameId,
       turnId: state.turnId,
-      boardState: toPrismaJson(newBoard),
-      shopState: newShop,
-      goldRemaining: state.goldRemaining - cost + goldDelta,
+      boardState: toPrismaJson(board.getData()),
+      shopState: shop,
+      goldRemaining: state.goldRemaining - cost + ctx.gold.delta,
     },
   });
 

@@ -1,6 +1,6 @@
-import { PetData, StaticPet, Tag, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Penguin: Readonly<StaticPet> = {
   name: "Penguin",
@@ -13,18 +13,15 @@ export const Penguin: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const eligibleFriends = ctx.board.filter(
-        (friend): friend is PetData =>
-          friend !== null &&
-          friend !== ctx.self &&
-          friend.health > 0 &&
-          friend.level >= 2
-      );
-      for (const friend of pickN(eligibleFriends, 2)) {
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-      }
+      const targets = ctx.team
+        .getOther(ctx.self.pet)
+        .filter((p) => p.getLevel() > 1);
+
+      return new ProcessChange(ctx, pickN(targets, 2), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,12 +1,12 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { ROLL_COST } from "@/lib/game/costs";
 import { generateShop, pickFrozenItems } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { SHOP_PET_POOL } from "@/lib/pets";
 import { SHOP_FOOD_POOL } from "@/lib/foods";
 import { z } from "zod";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const RollSchema = z.object(FrozenPositionsShape);
 

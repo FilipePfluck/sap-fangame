@@ -1,5 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Camel: Readonly<StaticPet> = {
   name: "Camel",
@@ -12,13 +12,11 @@ export const Camel: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friend = ctx.team
-        .slice(ctx.selfIndex + 1)
-        .find((pet) => pet.health > 0);
-      if (!friend) return;
-      friend.attack += ctx.level;
-      friend.health += 2 * ctx.level;
+      return new ProcessChange(ctx, ctx.team.behind(ctx.self.index), {
+        stats: { value: [ctx.level, ctx.level * 2] },
+      }).response;
     },
   }),
   description: (level: number) =>

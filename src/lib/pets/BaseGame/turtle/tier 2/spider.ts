@@ -1,8 +1,14 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
+import {
+  AbilityRelation,
+  StaticPet,
+  Tag,
+  Team,
+  Trigger,
+} from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { getMinimumXpFor } from "@/lib/game/board";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
+import { getMinimumXpFor } from "@/lib/board/board";
 
 const SUMMONED_TIER = 3;
 
@@ -17,23 +23,26 @@ export const Spider: Readonly<StaticPet> = {
   superTags: 2,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const pool = Object.values(ctx.petRegistry).filter(
-        (pet) => pet.tier === SUMMONED_TIER && !pet.isToken
-      );
-      if (pool.length === 0) return;
+      const pack = Object.values(ctx.team.getPetRegistry());
+      const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
 
-      new BattleActions(ctx).summon(
-        {
-          type: pickRandom(pool).name,
-          attack: 2 * ctx.level,
-          health: 2 * ctx.level,
-          perk: null,
-          xp: getMinimumXpFor(ctx.level),
-          level: ctx.level,
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: pickRandom(pool).name,
+              attack: 2 * ctx.level,
+              health: 2 * ctx.level,
+              xp: getMinimumXpFor(ctx.level),
+            }),
+            index: ctx.source.index,
+            source: ctx.source.pet,
+          },
+          team: Team.PLAYER,
         },
-        ctx.selfIndex
-      );
+      }).response;
     },
   }),
   description: (level: number) =>

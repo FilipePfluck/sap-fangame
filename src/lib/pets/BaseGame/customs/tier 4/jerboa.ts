@@ -1,5 +1,8 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap, tryIncrementTriggerCount } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import {
+  createAbilityMap,
+  GET_EMPTY_ABILITY_RESPONSE, ProcessChange,
+} from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
 
@@ -13,23 +16,16 @@ export const Jerboa: Readonly<StaticPet> = {
   tags: [Tag.Buff],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.foodGroup !== "apple") return;
-      if (
-        !tryIncrementTriggerCount(
-          ctx.self,
-          Trigger.friend_ate_food,
-          TRIGGER_LIMIT
-        )
-      ) {
-        return;
-      }
-      for (const friend of ctx.friends) {
-        if (friend === ctx.self) continue;
-        friend.attack += ctx.level;
-        friend.health += ctx.level;
-      }
+      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.ate_food, TRIGGER_LIMIT);
+      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+
+      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+        stats: { value: [ctx.level, ctx.level] },
+      }).response;
     },
   }),
   description: (level: number) =>

@@ -1,5 +1,9 @@
-import { PetData, StaticPet, Tag, Trigger } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import {
+  AbilityRelation,
+  StaticPet,
+ Tag, Trigger,
+} from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Giraffe: Readonly<StaticPet> = {
   name: "Giraffe",
@@ -12,16 +16,15 @@ export const Giraffe: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friend = ctx.board
-        .slice(0, ctx.selfIndex)
-        .filter((pet): pet is PetData => pet !== null && pet.health > 0)
-        .pop();
-      if (!friend) return;
-      friend.attack += ctx.level;
-      friend.health += ctx.level;
+      return new ProcessChange(
+        ctx,
+        ctx.team.allAhead(ctx.self.index).slice(-ctx.level),
+        { stats: { value: [1, 1] } }
+      ).response;
     },
   }),
   description: (level: number) =>
-    `Start of turn: Give the nearest friend ahead +${level} attack and +${level} health.`,
+    `Start of turn: Give the nearest ${level} ${level > 1 ? "friends" : "friend"} ahead +1 attack and +1 health.`,
 };

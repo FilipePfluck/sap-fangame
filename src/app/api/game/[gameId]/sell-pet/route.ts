@@ -1,13 +1,10 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
-import { PET_REGISTRY } from "@/lib/pets";
-import { getSellValue } from "@/lib/game/costs";
-import { fireShopAbility } from "@/lib/game/shop-ability";
-import { applyFrozenFlags } from "@/lib/game/shop";
+import { Board } from "@/lib/board/board";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { z } from "zod";
-import { ApiBoard, Trigger } from "@/lib/types";
+import { AbilityContext } from "@/lib/types";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const SellPetSchema = z.object({
   boardPosition: z.number().int().min(0).max(4),
@@ -31,7 +28,7 @@ export async function POST(
     return Response.json({ error: "Invalid request", details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { boardPosition, frozenPetPositions, frozenFoodPositions } = parsed.data;
+  const { boardPosition } = parsed.data;
   const [game, state] = await Promise.all([
     prisma.game.findUnique({ where: { id: gameId } }),
     getLastBoardState(gameId),
@@ -48,18 +45,13 @@ export async function POST(
     return Response.json({ error: "No pet at board position" }, { status: 400 });
   }
 
-  const baseGoldGain = getSellValue(pet);
-  const newBoard: ApiBoard = [...state.board];
-  newBoard[boardPosition] = null;
+  const baseGoldGain = pet.sellValue;
+  const board = new Board(state.board);
+  const shop = state.shop;
+  const ctx: Partial<AbilityContext> = { shop };
+  board.sell(boardPosition, ctx);
 
-  const { board, shop, goldDelta } = fireShopAbility(
-    Trigger.sell,
-    pet,
-    boardPosition,
-    newBoard,
-    applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions),
-    PET_REGISTRY,
-  );
+  const goldDelta = ctx.gold?.delta ?? 0;
 
   const boardState = await prisma.boardState.create({
     data: {

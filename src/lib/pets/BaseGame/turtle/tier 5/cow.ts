@@ -1,12 +1,10 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { ShopActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { Milk } from "@/lib/foods/BaseGame/turtle/token/milk";
 import { BetterMilk } from "@/lib/foods/BaseGame/turtle/token/better-milk";
 import { BestMilk } from "@/lib/foods/BaseGame/turtle/token/best-milk";
 
 const MILK_BY_LEVEL = [Milk, BetterMilk, BestMilk];
-const MILKS_STOCKED = 2;
 
 export const Cow: Readonly<StaticPet> = {
   name: "Cow",
@@ -18,10 +16,19 @@ export const Cow: Readonly<StaticPet> = {
   tags: [Tag.Food, Tag.Cycle],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.buy,
+    trigger: Trigger.pet_buy,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const milk = MILK_BY_LEVEL[ctx.level - 1];
-      new ShopActions(ctx).replaceShopFood(Array(MILKS_STOCKED).fill(milk));
+      return new ProcessChange(ctx, [], {
+        shop: {
+          stocked: {
+            food: MILK_BY_LEVEL[ctx.level - 1],
+            discount: 3,
+            quantity: 2,
+            replaced: true,
+          },
+        },
+      }).response;
     },
   }),
   description: (level: number) =>

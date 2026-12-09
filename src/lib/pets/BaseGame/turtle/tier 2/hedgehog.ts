@@ -1,7 +1,13 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import {
+  AbilityRelation,
+  StaticPet,
+  Tag,
+  Trigger,
+} from "@/lib/types";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
 
 export const Hedgehog: Readonly<StaticPet> = {
   name: "Hedgehog",
@@ -14,12 +20,17 @@ export const Hedgehog: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
-      for (const pet of livingPets([...ctx.team, ...ctx.enemyTeam])) {
-        actions.dealAbilityDamage(pet, 2 * ctx.level);
-      }
+      const targets = ctx.enemyTeam
+        ? [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]
+        : ctx.team.getLiving();
+
+      return new ProcessChange(ctx, targets, {
+        damage: { value: ctx.level * 2 },
+      }).response;
     },
   }),
-  description: (level: number) => `Faint: Deal ${2 * level} damage to ALL pets.`,
+  description: (level: number) =>
+    `Faint: Deal ${2 * level} damage to ALL pets.`,
 };

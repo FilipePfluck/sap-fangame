@@ -1,6 +1,9 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
+import {
+  createAbilityMap,
+  ProcessChange,
+} from "@/lib/pets/ability";
+import { PetInstance } from "@/lib/pets/pet";
 
 export const Cricket: Readonly<StaticPet> = {
   name: "Cricket",
@@ -13,19 +16,24 @@ export const Cricket: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      new BattleActions(ctx).summon(
-        {
-          type: "Zombie Cricket",
-          attack: ctx.level,
-          health: ctx.level,
-          perk: null,
-          xp: 0,
-          level: 1,
+      return new ProcessChange(ctx, [], {
+        queuedSummon: {
+          reference: {
+            summoned: new PetInstance({
+              type: "Zombie Cricket",
+              attack: ctx.level,
+              health: ctx.level,
+            }),
+            index: ctx.self.index,
+            source: ctx.self.pet,
+          },
+          team: Team.PLAYER,
         },
-        ctx.selfIndex
-      );
+      }).response;
     },
   }),
-  description: (level: number) => `Faint: Summon one ${level}/${level} Zombie Cricket.`
+  description: (level: number) =>
+    `Faint: Summon one ${level}/${level} Zombie Cricket.`,
 };
