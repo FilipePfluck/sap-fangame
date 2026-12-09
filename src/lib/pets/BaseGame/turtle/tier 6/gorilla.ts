@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -8,11 +8,13 @@ import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
   name: "Gorilla",
-  sprite: "/sap/Gorilla.webp",
+  sprite: "/sap/Gorilla.png",
   tier: 6,
   baseAttack: 7,
   baseHealth: 10,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,

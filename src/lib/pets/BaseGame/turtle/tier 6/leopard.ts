@@ -1,15 +1,17 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Leopard: Readonly<StaticPet> = {
   name: "Leopard",
-  sprite: "/sap/leopard.webp",
+  sprite: "/sap/leopard.png",
   tier: 6,
   baseAttack: 10,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,

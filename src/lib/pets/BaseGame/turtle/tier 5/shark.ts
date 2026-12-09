@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 
@@ -9,6 +9,8 @@ export const Shark: Readonly<StaticPet> = {
   baseAttack: 2,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,

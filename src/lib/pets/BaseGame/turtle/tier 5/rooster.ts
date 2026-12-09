@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import {
   createAbilityMap,
@@ -9,11 +9,13 @@ import { PetInstance } from "@/lib/pets/pet";
 
 export const Rooster: Readonly<StaticPet> = {
   name: "Rooster",
-  sprite: "/sap/Rooster.webp",
+  sprite: "/sap/Rooster.png",
   tier: 5,
   baseAttack: 6,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

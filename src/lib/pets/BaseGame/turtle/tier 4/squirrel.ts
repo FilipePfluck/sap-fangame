@@ -1,13 +1,15 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Squirrel: Readonly<StaticPet> = {
   name: "Squirrel",
-  sprite: "/sap/squirrel.webp",
+  sprite: "/sap/squirrel.png",
   tier: 4,
   baseAttack: 2,
   baseHealth: 5,
   isToken: false,
+  tags: [Tag.Food],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,

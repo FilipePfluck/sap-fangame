@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -10,11 +10,13 @@ const BATTLE_EXPERIENCE = 3;
 
 export const Alpaca: Readonly<StaticPet> = {
   name: "Alpaca",
-  sprite: "/sap/Alpaca.webp",
+  sprite: "/sap/Alpaca.png",
   tier: 6,
   baseAttack: 3,
   baseHealth: 7,
   isToken: false,
+  tags: [Tag.Summon, Tag.LevelUp],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,

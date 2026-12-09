@@ -1,13 +1,15 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, GET_EMPTY_ABILITY_RESPONSE, ProcessChange } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
-  sprite: "/sap/Seagull.webp",
+  sprite: "/sap/Seagull.png",
   tier: 4,
   baseAttack: 4,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Summon, Tag.Perk],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,

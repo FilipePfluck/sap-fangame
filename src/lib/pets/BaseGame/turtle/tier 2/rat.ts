@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
@@ -10,6 +10,8 @@ export const Rat: Readonly<StaticPet> = {
   baseAttack: 3,
   baseHealth: 6,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

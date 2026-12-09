@@ -4,6 +4,7 @@ import { join } from "path";
 import { PET_REGISTRY } from "@/lib/pets";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { SUPER_TAG_DISPLAY, TAG_DISPLAY } from "@/lib/tags";
+import { MicrowaveOven } from "@/lib/pets/BaseGame/customs/token/microwave-oven";
 
 const spriteDir = join(process.cwd(), "public", "sap");
 const onDisk = new Set(readdirSync(spriteDir));
@@ -12,6 +13,8 @@ const entries = [
   ...Object.values(PET_REGISTRY).map((p) => ({ name: p.name, sprite: p.sprite })),
   ...Object.values(FOOD_REGISTRY).map((f) => ({ name: f.name, sprite: f.sprite })),
   ...[...Object.values(TAG_DISPLAY), SUPER_TAG_DISPLAY].map((t) => ({ name: `${t.label} tag`, sprite: t.sprite })),
+  // Toys aren't in a registry yet.
+  { name: MicrowaveOven.name, sprite: MicrowaveOven.sprite },
 ];
 
 describe("sprites", () => {
@@ -21,21 +24,18 @@ describe("sprites", () => {
     expect(onDisk.has(sprite.slice("/sap/".length))).toBe(true);
   });
 
-  it.each(entries)("$name sprite matches its image format", ({ sprite }) => {
+  // Every sprite is a 256 x 256 PNG.
+  it.each(entries)("$name sprite is a 256 x 256 PNG", ({ sprite }) => {
+    expect(sprite.endsWith(".png")).toBe(true);
     const bytes = readFileSync(join(process.cwd(), "public", sprite));
-    if (sprite.endsWith(".png")) {
-      expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-    } else {
-      expect(bytes.subarray(0, 4).toString()).toBe("RIFF");
-      expect(bytes.subarray(8, 12).toString()).toBe("WEBP");
-    }
+    expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    // The size is in the header (IHDR): width, then height.
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([256, 256]);
   });
 
   it("has no orphaned sprite files", () => {
     const used = new Set(entries.map((e) => e.sprite.slice("/sap/".length)));
-    const orphans = [...onDisk].filter(
-      (f) => (f.endsWith(".webp") || f.endsWith(".png")) && !used.has(f)
-    );
+    const orphans = [...onDisk].filter((f) => !used.has(f));
     expect(orphans).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   AbilityResponse,
   createAbilityMap,
@@ -7,11 +7,13 @@ import {
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",
-  sprite: "/sap/crocodile.webp",
+  sprite: "/sap/crocodile.png",
   tier: 5,
   baseAttack: 8,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,

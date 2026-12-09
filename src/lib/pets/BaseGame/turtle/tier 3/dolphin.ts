@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   AbilityResponse,
   createAbilityMap,
@@ -7,11 +7,13 @@ import {
 
 export const Dolphin: Readonly<StaticPet> = {
   name: "Dolphin",
-  sprite: "/sap/dolphin.webp",
+  sprite: "/sap/dolphin.png",
   tier: 3,
   baseAttack: 4,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,

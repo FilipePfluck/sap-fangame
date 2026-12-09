@@ -1,15 +1,17 @@
-import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/board/board";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",
-  sprite: "/sap/Sheep.webp",
+  sprite: "/sap/Sheep.png",
   tier: 3,
   baseAttack: 2,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

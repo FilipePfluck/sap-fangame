@@ -1,6 +1,7 @@
 import {
   AbilityRelation,
   StaticPet,
+  Tag,
   Team,
   Trigger,
 } from "@/lib/types";
@@ -12,11 +13,13 @@ import {
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
-  sprite: "/sap/Whale.webp",
+  sprite: "/sap/Whale.png",
   tier: 4,
   baseAttack: 3,
   baseHealth: 7,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap(
     {
       trigger: Trigger.start_of_battle,

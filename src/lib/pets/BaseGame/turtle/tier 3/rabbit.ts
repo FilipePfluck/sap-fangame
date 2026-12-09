@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -9,11 +9,13 @@ const TRIGGER_LIMIT = 3;
 
 export const Rabbit: Readonly<StaticPet> = {
   name: "Rabbit",
-  sprite: "/sap/Rabbit.webp",
+  sprite: "/sap/Rabbit.png",
   tier: 3,
   baseAttack: 1,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Food],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,

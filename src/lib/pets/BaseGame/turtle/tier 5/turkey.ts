@@ -1,13 +1,15 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turkey: Readonly<StaticPet> = {
   name: "Turkey",
-  sprite: "/sap/Turkey.webp",
+  sprite: "/sap/Turkey.png",
   tier: 5,
   baseAttack: 3,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,

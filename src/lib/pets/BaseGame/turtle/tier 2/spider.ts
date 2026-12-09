@@ -1,6 +1,7 @@
 import {
   AbilityRelation,
   StaticPet,
+  Tag,
   Team,
   Trigger,
 } from "@/lib/types";
@@ -13,11 +14,13 @@ const SUMMONED_TIER = 3;
 
 export const Spider: Readonly<StaticPet> = {
   name: "Spider",
-  sprite: "/sap/Spider.webp",
+  sprite: "/sap/Spider.png",
   tier: 2,
   baseAttack: 2,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 2,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

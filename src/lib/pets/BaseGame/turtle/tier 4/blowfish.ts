@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import {
   createAbilityMap,
@@ -13,6 +13,8 @@ export const Blowfish: Readonly<StaticPet> = {
   baseAttack: 3,
   baseHealth: 6,
   isToken: false,
+  tags: [Tag.Hurt, Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,

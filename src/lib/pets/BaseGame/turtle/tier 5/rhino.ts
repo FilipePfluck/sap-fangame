@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -7,11 +7,13 @@ import {
 
 export const Rhino: Readonly<StaticPet> = {
   name: "Rhino",
-  sprite: "/sap/rhino.webp",
+  sprite: "/sap/rhino.png",
   tier: 5,
   baseAttack: 6,
   baseHealth: 7,
   isToken: false,
+  tags: [Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
     relation: AbilityRelation.SELF,

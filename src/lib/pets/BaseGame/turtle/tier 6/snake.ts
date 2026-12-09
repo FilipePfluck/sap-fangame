@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import {
   createAbilityMap,
@@ -10,11 +10,13 @@ const TRIGGER_LIMIT = 5;
 
 export const Snake: Readonly<StaticPet> = {
   name: "Snake",
-  sprite: "/sap/Snake.webp",
+  sprite: "/sap/Snake.png",
   tier: 6,
   baseAttack: 8,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Guard, Tag.Disruption],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
     relation: AbilityRelation.FRIENDLY_AHEAD,

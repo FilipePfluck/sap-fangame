@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -11,11 +11,13 @@ const OFFSET = 1;
 
 export const Wolverine: Readonly<StaticPet> = {
   name: "Wolverine",
-  sprite: "/sap/Wolverine.webp",
+  sprite: "/sap/Wolverine.png",
   tier: 6,
   baseAttack: 5,
   baseHealth: 7,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.FRIEND,

@@ -1,18 +1,20 @@
 import {
   AbilityRelation,
   StaticPet,
-  Trigger,
+ Tag, Trigger,
 } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Beaver: Readonly<StaticPet> = {
   name: "Beaver",
-  sprite: "/sap/beaver.webp",
+  sprite: "/sap/beaver.png",
   tier: 1,
   baseAttack: 3,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Cycle],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,

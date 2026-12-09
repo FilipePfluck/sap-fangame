@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Team, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -17,6 +17,8 @@ export const Fly: Readonly<StaticPet> = {
   baseAttack: 4,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.Summon],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,

@@ -1,15 +1,17 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Turtle: Readonly<StaticPet> = {
   name: "Turtle",
-  sprite: "/sap/Turtle.webp",
+  sprite: "/sap/Turtle.png",
   tier: 4,
   baseAttack: 2,
   baseHealth: 5,
   isToken: false,
+  tags: [Tag.Perk],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

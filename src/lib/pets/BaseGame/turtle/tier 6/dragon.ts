@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import {
   createAbilityMap,
   GET_EMPTY_ABILITY_RESPONSE,
@@ -14,6 +14,8 @@ export const Dragon: Readonly<StaticPet> = {
   baseAttack: 3,
   baseHealth: 8,
   isToken: false,
+  tags: [Tag.Cycle, Tag.Buff],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.pet_buy,
     relation: AbilityRelation.FRIEND,

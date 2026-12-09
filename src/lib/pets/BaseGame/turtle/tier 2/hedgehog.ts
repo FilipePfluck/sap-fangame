@@ -1,6 +1,7 @@
 import {
   AbilityRelation,
   StaticPet,
+  Tag,
   Trigger,
 } from "@/lib/types";
 import {
@@ -10,11 +11,13 @@ import {
 
 export const Hedgehog: Readonly<StaticPet> = {
   name: "Hedgehog",
-  sprite: "/sap/Hedgehog.webp",
+  sprite: "/sap/Hedgehog.png",
   tier: 2,
   baseAttack: 4,
   baseHealth: 2,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,

@@ -7,11 +7,13 @@ import {
 
 export const Crab: Readonly<StaticPet> = {
   name: "Crab",
-  sprite: "/sap/crab.webp",
+  sprite: "/sap/crab.png",
   tier: 2,
   baseAttack: 4,
   baseHealth: 1,
   isToken: false,
+  tags: [],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,

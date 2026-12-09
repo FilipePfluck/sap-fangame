@@ -1,13 +1,15 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Peacock: Readonly<StaticPet> = {
   name: "Peacock",
-  sprite: "/sap/Peacock.webp",
+  sprite: "/sap/Peacock.png",
   tier: 2,
   baseAttack: 2,
   baseHealth: 5,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,

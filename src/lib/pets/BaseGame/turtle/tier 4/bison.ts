@@ -2,6 +2,7 @@ import {
   AbilityRelation,
   StaticPet,
   Trigger,
+  Tag
 } from "@/lib/types";
 import {
   createAbilityMap,
@@ -11,11 +12,13 @@ import {
 
 export const Bison: Readonly<StaticPet> = {
   name: "Bison",
-  sprite: "/sap/bison.webp",
+  sprite: "/sap/bison.png",
   tier: 4,
   baseAttack: 4,
   baseHealth: 4,
   isToken: false,
+  tags: [Tag.LevelUp],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
     relation: AbilityRelation.SELF,

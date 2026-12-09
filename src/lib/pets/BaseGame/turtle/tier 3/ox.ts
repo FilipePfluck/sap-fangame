@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import {
   createAbilityMap,
@@ -9,11 +9,13 @@ import {
 
 export const Ox: Readonly<StaticPet> = {
   name: "Ox",
-  sprite: "/sap/Ox.webp",
+  sprite: "/sap/Ox.png",
   tier: 3,
   baseAttack: 1,
   baseHealth: 3,
   isToken: false,
+  tags: [Tag.Perk],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIENDLY_AHEAD,

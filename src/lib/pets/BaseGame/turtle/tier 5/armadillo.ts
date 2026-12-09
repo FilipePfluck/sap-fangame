@@ -1,13 +1,15 @@
-import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Armadillo: Readonly<StaticPet> = {
   name: "Armadillo",
-  sprite: "/sap/Armadillo.webp",
+  sprite: "/sap/Armadillo.png",
   tier: 5,
   baseAttack: 4,
   baseHealth: 8,
   isToken: false,
+  tags: [Tag.Hurt],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,

@@ -12,11 +12,13 @@ import {
 
 export const Ant: Readonly<StaticPet> = {
   name: "Ant",
-  sprite: "/sap/ant.webp",
+  sprite: "/sap/ant.png",
   tier: 1,
   baseAttack: 2,
   baseHealth: 2,
   isToken: false,
+  tags: [],
+  superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
