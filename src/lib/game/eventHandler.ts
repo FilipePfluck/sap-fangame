@@ -30,6 +30,8 @@ export type LocatedPair = {
   activated: LocatedPet;
 };
 
+const sortPair = (pair: LocatedPair) => pair.activated.pet.getAttack();
+
 export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
 
 export class EventHandler {
@@ -147,15 +149,11 @@ export class EventHandler {
   }
 
   private fireFor(trigger: Trigger, pets: LocatedPet[]) {
-    const { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
+    let { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
 
     while (activatedPet.length > 0 && activatedPerk.length > 0) {
-      activatedPet = orderByAttack(activatedPet, (pair) =>
-        pair.activated.pet.getAttack()
-      );
-      activatedPerk = orderByAttack(activatedPerk, (pair) =>
-        pair.activated.pet.getAttack()
-      );
+      activatedPet = orderByAttack(activatedPet, sortPair);
+      activatedPerk = orderByAttack(activatedPerk, sortPair);
 
       const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
       const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
@@ -171,15 +169,20 @@ export class EventHandler {
       }
     }
 
+    activatedPet = orderByAttack(activatedPet, sortPair);
     // TODO - I don't think this properly updates attack order
     for (const pet of activatedPet.reverse()) {
       this.firePetAbility(trigger, pet);
       this.attemptTigerRetrigger(trigger, pet);
+      activatedPet = orderByAttack(activatedPet, sortPair);
     }
 
+    activatedPerk = orderByAttack(activatedPerk, sortPair);
     // TODO - I don't think this properly updates attack order
-    for (const pet of activatedPerk.reverse())
+    for (const pet of activatedPerk.reverse()) {
       this.firePerkAbility(trigger, pet);
+      activatedPerk = orderByAttack(activatedPerk, sortPair);
+    }
   }
 
   private firePetAbility(
@@ -215,7 +218,7 @@ export class EventHandler {
         ? this.playerTeam
         : (this.enemyTeam as Board);
     if (activated.pet == null) return;
-    const petBehind = board.behind(activated.pet.getId());
+    const petBehind = board.behind(activated.index)[0];
     if (petBehind == null) return;
     if (petBehind.getType() !== "Tiger") return;
 

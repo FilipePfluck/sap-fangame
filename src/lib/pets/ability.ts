@@ -131,7 +131,7 @@ export class ProcessChange {
 
     this.response = {
       source: ctx.self,
-      targets: targets.map((p) => p?.clone() ?? null),
+      targets: targets.filter((p) => p == null).map((p) => p?.clone()),
       change,
     };
 
@@ -313,7 +313,7 @@ export class ProcessChange {
       const reduce = this.change.reduce;
       const msg = [reduce.stat.toLowerCase()];
       msg.push("reduced by");
-      if (reduce.type == "PERCENTAGE") msg.push(`${reduce.value * 100}%`)
+      if (reduce.type == "PERCENTAGE") msg.push(`${reduce.value * 100}%`);
       else msg.push(`${reduce.value}`);
       output.push(msg.join(" "));
     }
@@ -365,8 +365,7 @@ export class ProcessChange {
         const msg = [shop.stocked.replaced ? "replaced" : "stocked"];
         if (shop.stocked.quantity && shop.stocked.quantity > 1)
           msg.push(shop.stocked.quantity.toString());
-        else
-          msg.push("a(n)");
+        else msg.push("a(n)");
         if (shop.stocked.pet) msg.push(shop.stocked.pet.name);
         if (shop.stocked.food) msg.push(shop.stocked.food.name);
         if (shop.stocked.discount && shop.stocked.discount > 0)

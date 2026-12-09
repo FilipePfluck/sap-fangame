@@ -151,13 +151,19 @@ export class Board {
   get = (idx: number) => this.pets[idx];
   getIndexOf = (id: number) => this.pets.findIndex((p) => p?.getId() == id);
 
-  ahead = (idx: number) => this.allAhead(idx).at(-1) ?? null;
+  ahead(idx: number) {
+    const output = this.allAhead(idx).at(-1);
+    return output ? [output] : [];
+  }
   allAhead = (idx: number) =>
     this.pets
       .slice(0, idx)
       .filter((p) => p != null)
       .filter((p) => p.getLoggedEvents(Trigger.faint) == 0);
-  behind = (idx: number) => this.allBehind(idx)[0] ?? null;
+  behind(idx: number): PetInstance[] {
+    const output = this.allBehind(idx)[0];
+    return output ? [output] : [];
+  }
   allBehind = (idx: number) =>
     this.pets
       .slice(idx + 1)

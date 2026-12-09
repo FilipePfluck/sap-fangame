@@ -23,7 +23,7 @@ export const Whale: Readonly<StaticPet> = {
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const target = ctx.team.ahead(ctx.self.index);
-        if (!target) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+        if (target.length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
 
         const swallowed = target.clone();
         swallowed.setLevel(ctx.level);

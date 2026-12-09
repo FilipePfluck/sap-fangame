@@ -19,9 +19,9 @@ export const Elephant: Readonly<StaticPet> = {
       const responses: AbilityResponse[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.team.behind(ctx.self.index);
-        if (target)
+        if (target.length > 0)
           responses.push(
-            new ProcessChange(ctx, [target], { damage: { value: 1 } }).response
+            new ProcessChange(ctx, target, { damage: { value: 1 } }).response
           );
       }
 
