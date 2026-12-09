@@ -131,7 +131,7 @@ export class ProcessChange {
 
     this.response = {
       source: ctx.self,
-      targets: targets.filter((p) => p == null).map((p) => p?.clone()),
+      targets: targets.filter((p) => p != null).map((p) => p.clone()),
       change,
     };
 

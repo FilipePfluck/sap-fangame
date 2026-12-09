@@ -171,7 +171,7 @@ describe("Board", () => {
         pet({ type: "Badger" }),
       ]);
 
-      expect(board.ahead(0)).toBe([]);
+      expect(board.ahead(0)).toEqual([]);
     });
   });
 
@@ -214,7 +214,7 @@ describe("Board", () => {
         pet({ type: "Badger" }),
       ]);
 
-      expect(board.behind(2)).toBe([]);
+      expect(board.behind(2)).toEqual([]);
     });
   });
 

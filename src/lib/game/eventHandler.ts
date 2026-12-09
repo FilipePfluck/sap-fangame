@@ -175,19 +175,17 @@ export class EventHandler {
       }
     }
 
-    activatedPet = orderByAttack(activatedPet, sortPair);
-    // TODO - I don't think this properly updates attack order
-    for (const pet of activatedPet.reverse()) {
+    while (activatedPet.length > 0) {
+      activatedPet = orderByAttack(activatedPet, sortPair);
+      const pet = activatedPet.pop() as LocatedPair;
       this.firePetAbility(trigger, pet);
       this.attemptTigerRetrigger(trigger, pet);
-      activatedPet = orderByAttack(activatedPet, sortPair);
     }
 
-    activatedPerk = orderByAttack(activatedPerk, sortPair);
-    // TODO - I don't think this properly updates attack order
-    for (const pet of activatedPerk.reverse()) {
-      this.firePerkAbility(trigger, pet);
+    while (activatedPerk.length > 0) {
       activatedPerk = orderByAttack(activatedPerk, sortPair);
+      const perk = activatedPerk.pop() as LocatedPair;
+      this.firePerkAbility(trigger, perk);
     }
   }
 

@@ -29,5 +29,5 @@ function shuffle<T>(arr: T[]): T[] {
 // stable sort keeps that random order for equal-attack entries.
 export function orderByAttack<T>(entries: T[], getAttack: (entry: T) => number): T[] {
   if (entries.length < 2) return entries;
-  return shuffle(entries).sort((a, b) => getAttack(b) - getAttack(a));
+  return shuffle(entries).sort((a, b) => getAttack(a) - getAttack(b));
 }
