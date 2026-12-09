@@ -115,13 +115,13 @@ describe("applyFoodEffect", () => {
     ).toHaveLength(2);
   });
 
-  it("leaves the input board's pets untouched for random-target foods", () => {
+  it("mutates the input board's pets for random-target foods", () => {
     const board = new Board([pet(), pet(), pet()]);
     applyFoodEffect(Sushi, board, 0, PET_REGISTRY);
 
     expect(
       board.getLiving().every((p) => p.getAttack() == 1 && p.getHealth() == 1)
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 

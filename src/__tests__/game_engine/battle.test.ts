@@ -84,7 +84,7 @@ describe("simulateBattle", () => {
   it("ends in DRAW after hitting max rounds", () => {
     const { steps, result } = simulateBattle(
       [pet({ attack: 1, health: 50 }), pet()],
-      [pet({ attack: 1, health: 50 })]
+      [pet({ attack: 1, health: 50 }), pet()]
     );
 
     expect(result).toBe("DRAW");

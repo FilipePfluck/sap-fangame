@@ -7,7 +7,7 @@ import {
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { Ability } from "@/lib/pets/ability";
+import { Ability, AbilityResponse } from "@/lib/pets/ability";
 
 export type PetData = {
   type: string;
@@ -182,12 +182,6 @@ export type PetTooltip = Omit<StaticPet, "abilities" | "description"> & {
   description: string;
 };
 
-export type FoodApplyContext = {
-  board: Board;
-  index?: number;
-  petRegistry: Record<string, StaticPet>;
-};
-
 export type FoodType = {
   name: string;
   sprite: string;
@@ -210,7 +204,7 @@ export type FoodType = {
   // Overrides the standard "apply effect/perk to the targeted pet" behavior
   // for foods that don't fit it (e.g. Pill). Returns a new board and
   // must not mutate the one it's given.
-  applyEffect?: (ctx: FoodApplyContext) => Board;
+  applyEffect?: (ctx: Partial<AbilityContext>) => void; // TODO - Consider returning AbilityResponse and switching to use ProcessChange
   description: string;
 };
 

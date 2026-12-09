@@ -59,8 +59,12 @@ export function applyFoodEffect(
   if (bought.type.perk)
     for (const fed of targets) fed.pet.setPerk(bought.type.perk);
 
-  if (food.applyEffect) board = food.applyEffect({ board, index, petRegistry });
-
+  if (food.applyEffect)
+    board = food.applyEffect({
+      team: board,
+      targets: index != undefined ? [board.get(index)!] : [],
+    });
+  
   return board;
 }
 
