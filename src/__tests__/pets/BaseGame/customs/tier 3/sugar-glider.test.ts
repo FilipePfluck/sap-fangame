@@ -52,12 +52,4 @@ describe("Sugar Glider", () => {
 
     expect(shop.foods[0].multiplier).toBe(3);
   });
-
-  // TODO - Move to Cat - this confirms Cat stacks multipliers, doesn't have anything to do with Sugar Glider
-  it.todo("adds Cat's level to the food's multiplier", () => {
-    // Level 2 Cupcake (2x) + level 1 Cat (+1) = 3x.
-    const board: ApiBoard = [pet({ type: "Ant" }), pet({ type: "Cat" })];
-    const result = applyFoodEffect(Cupcake, board, 0, PET_REGISTRY, 2);
-    expect(result[0]).toMatchObject({ attack: 10, health: 10 });
-  });
 });
