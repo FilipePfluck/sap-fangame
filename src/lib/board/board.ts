@@ -10,7 +10,7 @@ import {
 } from "@/lib/types";
 import { PET_REGISTRY } from "@/lib/pets";
 import { PetInstance } from "@/lib/pets/pet";
-import { pickN, sortAscending } from "@/lib/utils/random";
+import { orderByAttack, pickN } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
@@ -229,9 +229,7 @@ export class Board {
   // Returns any unsuccessful summons
   private attemptSummonForAll(pool: SummonReference[]) {
     while (pool.length > 0) {
-      pool.sort((a, b) =>
-        sortAscending(a.source.getAttack(), b.source.getAttack())
-      );
+      pool = orderByAttack(pool, (ref) => ref.source.getAttack());
 
       const ref = pool.pop();
       if (!ref) break;

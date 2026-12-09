@@ -131,7 +131,7 @@ export class ProcessChange {
 
     this.response = {
       source: ctx.self,
-      targets: targets.map((p) => p.clone()),
+      targets: targets.map((p) => p?.clone() ?? null),
       change,
     };
 

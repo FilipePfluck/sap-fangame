@@ -1,4 +1,3 @@
-import { LocatedPair } from "@/lib/game/eventHandler";
 
 export function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -32,20 +31,3 @@ export function orderByAttack<T>(entries: T[], getAttack: (entry: T) => number):
   if (entries.length < 2) return entries;
   return shuffle(entries).sort((a, b) => getAttack(b) - getAttack(a));
 }
-
-// Re-sorts by attack before each pick, so the order reflects stat changes.
-export function* byCurrentAttack<T>(
-  entries: T[],
-  getAttack: (entry: T) => number
-): Generator<T> {
-  const remaining = [...entries];
-  while (remaining.length > 0) {
-    const next = orderByAttack(remaining, getAttack)[0];
-    remaining.splice(remaining.indexOf(next), 1);
-    yield next;
-  }
-}
-
-export const sortAscending = (a: number, b: number) => a - b;
-export const sortAscendingPair = (a: LocatedPair, b: LocatedPair) =>
-  sortAscending(a.activated.pet.getAttack(), b.activated.pet.getAttack());

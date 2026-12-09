@@ -1,7 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Battle, simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/board/board";
+import { Team } from "@/lib/types";
 
 // TODO - Tests are failing because Badger is receiving the incorrect team (ctx.team = enemyTeam and ctx.enemyTeam = team)
 describe("Badger", () => {
@@ -18,8 +19,11 @@ describe("Badger", () => {
         pet({ health: allyHealth }),
         pet({ health: 2 }),
       ]);
-      const enemy = new Board([pet({ type: "Dolphin", attack: 2 })]);
-      const { result } = new Battle(team.getData(), enemy.getData());
+      const enemy = new Board(
+        [pet({ type: "Dolphin", attack: 2 })],
+        Team.ENEMY
+      );
+      const { result } = new Battle(team, enemy);
 
       expect(result.result).toBe("DRAW");
     }
@@ -42,10 +46,9 @@ describe("Badger", () => {
       pet({ health: 3 }),
       pet(),
     ]);
-    const enemy = new Board([pet({ type: "Dolphin" })]);
-    const { result } = new Battle(team.getData(), enemy.getData());
+    const enemy = new Board([pet({ type: "Dolphin" })], Team.ENEMY);
+    const { result } = new Battle(team, enemy);
 
     expect(result.result).toBe("DRAW");
   });
 });
-

@@ -1,7 +1,7 @@
 import { AbilityContext, ShopState, Team, Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
-import { sortAscendingPair } from "@/lib/utils/random";
+import { orderByAttack } from "@/lib/utils/random";
 import { Ability } from "@/lib/pets/ability";
 import { isAbilityPerk } from "@/lib/perks/perk";
 import { triggerEffect } from "@/lib/perks";
@@ -150,8 +150,12 @@ export class EventHandler {
     const { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
 
     while (activatedPet.length > 0 && activatedPerk.length > 0) {
-      activatedPet.sort(sortAscendingPair);
-      activatedPerk.sort(sortAscendingPair);
+      activatedPet = orderByAttack(activatedPet, (pair) =>
+        pair.activated.pet.getAttack()
+      );
+      activatedPerk = orderByAttack(activatedPerk, (pair) =>
+        pair.activated.pet.getAttack()
+      );
 
       const petAttack = activatedPet.at(-1)!.activated.pet.getAttack();
       const perkAttack = activatedPerk.at(-1)!.activated.pet.getAttack();
