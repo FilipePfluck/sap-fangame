@@ -126,9 +126,7 @@ export class PetInstance {
     });
   };
 
-  getData = () => {
-    return { ...this.data } as PetData;
-  };
+  getData = () => structuredClone(this.data);
   getId = () => this.id;
   getType = () => this.type.name;
 
@@ -304,7 +302,7 @@ export class PetInstance {
       if (decayPerk) this.decayPerk();
 
       // May have already gotten a knock-out without the perk - check to avoid double logging
-      this.setEvent(Trigger.knock_out, 1)
+      this.setEvent(Trigger.knock_out, 1);
 
       // Other offensive perks always decay, regardless of if they had a tangible impact
     } else if (decayPerk) this.decayPerk();

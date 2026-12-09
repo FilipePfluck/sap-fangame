@@ -73,7 +73,7 @@ export class Board {
 
   getData = () =>
     this.pets.map((inst) => (inst ? inst.getData() : null)) as ApiBoard;
-  clone = () => new Board([...this.getData()]);
+  clone = () => Board.fromPetInstance(this.pets.map((pet) => pet.clone()));
   getTeam = () => this.team;
   getPetRegistry = () => this.petRegistry;
 
