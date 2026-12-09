@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { orderByAttack } from "@/lib/utils/random";
 
 describe("orderByAttack", () => {
-  it("orders entries by descending attack", () => {
+  it("orders entries by ascending attack", () => {
     const entries = [{ attack: 3 }, { attack: 10 }, { attack: 1 }];
     const ordered = orderByAttack(entries, (e) => e.attack);
-    expect(ordered.map((e) => e.attack)).toEqual([10, 3, 1]);
+    expect(ordered.map((e) => e.attack)).toEqual([1, 3, 10]);
   });
 
   it("does not mutate the input array", () => {

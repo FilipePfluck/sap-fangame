@@ -1,8 +1,8 @@
 import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { Apple } from "@/lib/foods/BaseGame/turtle/tier 1/apple";
-import { BetterApple } from "@/lib/foods/BaseGame/turtle/tier 1/better-apple";
-import { BestApple } from "@/lib/foods/BaseGame/turtle/tier 1/best-apple";
+import { BetterApple } from "@/lib/foods/BaseGame/turtle/token/better-apple";
+import { BestApple } from "@/lib/foods/BaseGame/turtle/token/best-apple";
 
 const APPLE_BY_LEVEL = [Apple, BetterApple, BestApple];
 

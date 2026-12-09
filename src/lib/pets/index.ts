@@ -1,3 +1,5 @@
+import { MAX_PET_LEVEL } from "@/lib/rules";
+
 export { Sloth } from "./BaseGame/turtle/token/sloth";
 export { Duck } from "./BaseGame/turtle/tier 1/duck";
 export { Beaver } from "./BaseGame/turtle/tier 1/beaver";
@@ -277,7 +279,6 @@ import { LoyalChinchilla } from "./BaseGame/customs/token/loyal-chinchilla";
 import { CuckooChick } from "./BaseGame/customs/token/cuckoo-chick";
 import { Quail } from "./BaseGame/customs/token/quail";
 import { SleepingGelada } from "./BaseGame/customs/token/sleeping-gelada";
-import { MAX_PET_LEVEL } from "@/lib/game/rules";
 import type { StaticPet } from "@/lib/types";
 
 export const TURTLE_PACK_PETS = [

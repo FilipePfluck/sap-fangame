@@ -1,7 +1,7 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
-import { BreadCrumbs } from "@/lib/foods/BaseGame/turtle/tier 1/bread-crumbs";
+import { BreadCrumbs } from "@/lib/foods/BaseGame/turtle/token/bread-crumbs";
 
 export const Pigeon: Readonly<StaticPet> = {
   name: "Pigeon",

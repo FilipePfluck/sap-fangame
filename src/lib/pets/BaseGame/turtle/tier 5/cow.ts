@@ -1,8 +1,8 @@
 import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
-import { Milk } from "@/lib/foods/BaseGame/turtle/tier 1/milk";
-import { BetterMilk } from "@/lib/foods/BaseGame/turtle/tier 1/better-milk";
-import { BestMilk } from "@/lib/foods/BaseGame/turtle/tier 1/best-milk";
+import { Milk } from "@/lib/foods/BaseGame/turtle/token/milk";
+import { BetterMilk } from "@/lib/foods/BaseGame/turtle/token/better-milk";
+import { BestMilk } from "@/lib/foods/BaseGame/turtle/token/best-milk";
 
 const MILK_BY_LEVEL = [Milk, BetterMilk, BestMilk];
 
