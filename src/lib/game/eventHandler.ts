@@ -100,7 +100,13 @@ export class EventHandler {
   activateAllFor(trigger: Trigger) {
     this.activateFor(trigger, [
       ...this.playerTeam.getAbilityFor(trigger),
-      ...(this.enemyTeam ? this.enemyTeam.getAbilityFor(trigger) : []),
+      ...this.playerTeam.getPerkAbilityFor(trigger),
+      ...(this.enemyTeam
+        ? [
+            ...this.enemyTeam.getAbilityFor(trigger),
+            ...this.enemyTeam.getPerkAbilityFor(trigger),
+          ]
+        : []),
     ]);
 
     // Special case for Start of Turn - when fired, it resets all pet's temporary stats

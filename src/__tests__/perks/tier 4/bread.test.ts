@@ -8,7 +8,7 @@ import { Trigger } from "@/lib/types";
 describe("Bread perk", () => {
   it("grants +7 temporary health at end-turn", () => {
     const board = new Board([pet({ perk: BreadPerk, health: 5 })]);
-    new EventHandler(board, {}).activateAllFor(Trigger.end_turn)
+    new EventHandler(board, {}).activateAllFor(Trigger.end_turn);
 
     expect(board.get(0)?.getHealth()).toEqual(12);
     expect(board.get(0)?.getTempStats()).toEqual([0, 7]);
