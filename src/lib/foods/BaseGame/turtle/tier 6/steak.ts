@@ -4,7 +4,7 @@ import { givePerkDescription } from "@/lib/perks/give-perk-description";
 
 export const Steak: FoodType = {
   name: "Steak",
-  sprite: "/sap/steak.webp",
+  sprite: "/sap/steak.png",
   tier: 6,
   perk: SteakPerk,
   isToken: false,

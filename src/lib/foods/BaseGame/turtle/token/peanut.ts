@@ -4,7 +4,7 @@ import { PeanutPerk } from "@/lib/perks/tier 7/peanut";
 
 export const Peanut: FoodType = {
   name: "Peanut",
-  sprite: "/sap/peanut.webp",
+  sprite: "/sap/peanut.png",
   tier: 7,
   perk: PeanutPerk,
   isToken: true,
