@@ -16,7 +16,7 @@ describe("Duck", () => {
 
       new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
 
-      for (const shopPet of shop.pets) expect(shopPet.tempHealthBonus).toBe(level);
+      for (const shopPet of shop.shopPets) expect(shopPet.tempHealthBonus).toBe(level);
     }
   );
 
@@ -27,9 +27,9 @@ describe("Duck", () => {
     const ctx: Partial<AbilityContext> = { level: self.pet.getLevel(), shop };
 
     new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
-    expect(shop.pets[0].tempHealthBonus).toBe(1);
+    expect(shop.shopPets[0].tempHealthBonus).toBe(1);
 
     new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
-    expect(shop.pets[0].tempHealthBonus).toBe(2);
+    expect(shop.shopPets[0].tempHealthBonus).toBe(2);
   });
 });

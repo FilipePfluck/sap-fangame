@@ -15,8 +15,8 @@ describe("Squirrel", () => {
 
       new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-      expect(shop.foods[0].discount).toEqual(level);
-      expect(shop.foods[1].discount).toEqual(level);
+      expect(shop.shopFoods[0].discount).toEqual(level);
+      expect(shop.shopFoods[1].discount).toEqual(level);
     }
   );
 
@@ -26,7 +26,7 @@ describe("Squirrel", () => {
 
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.pets[0].discount).toBeUndefined();
+    expect(shop.shopPets[0].discount).toBeUndefined();
   });
 
   it("stacks with a second Squirrel", () => {
@@ -38,8 +38,8 @@ describe("Squirrel", () => {
 
     new EventHandler(board, {  shop }).activateAllFor(Trigger.start_of_turn);
 
-    console.log(shop.foods);
-    expect(shop.foods[0].discount).toBe(2);
+    console.log(shop.shopFoods);
+    expect(shop.shopFoods[0].discount).toBe(2);
   });
 
   it("does not make food cheaper than 0", () => {
@@ -47,8 +47,8 @@ describe("Squirrel", () => {
     const shop = makeShop([], ["Apple", "Pill"]);
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(getFoodCost(shop.foods[0], FOOD_REGISTRY["Apple"])).toBe(1);
-    expect(getFoodCost(shop.foods[1], FOOD_REGISTRY["Pill"])).toBe(0);
+    expect(getFoodCost(shop.shopFoods[0], FOOD_REGISTRY["Apple"])).toBe(1);
+    expect(getFoodCost(shop.shopFoods[1], FOOD_REGISTRY["Pill"])).toBe(0);
   });
 
   it("mutates the shop it was given", () => {
@@ -56,7 +56,7 @@ describe("Squirrel", () => {
     const shop = makeShop([], ["Apple"]);
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods[0].discount).not.toBeUndefined();
+    expect(shop.shopFoods[0].discount).not.toBeUndefined();
   });
 
   it("has no effect when there is no Squirrel", () => {
@@ -64,6 +64,6 @@ describe("Squirrel", () => {
     const shop = makeShop([], ["Apple"]);
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods[0].discount).toBeUndefined();
+    expect(shop.shopFoods[0].discount).toBeUndefined();
   });
 });

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
-import { mergePets, mergeError } from "@/lib/board/merge";
+import { mergeError } from "@/lib/board/merge";
 import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
 import { createPet } from "@/lib/pets/pet";
@@ -20,8 +20,8 @@ import { Board } from "@/lib/board/board";
 
 function frozenFromShop(shop: ShopState) {
   return {
-    pets: new Set(shop.pets.flatMap((p, i) => (p.frozen ? [i] : []))),
-    foods: new Set(shop.foods.flatMap((f, i) => (f.frozen ? [i] : []))),
+    pets: new Set(shop.shopPets.flatMap((p, i) => (p.frozen ? [i] : []))),
+    foods: new Set(shop.shopFoods.flatMap((f, i) => (f.frozen ? [i] : []))),
   };
 }
 
@@ -90,10 +90,13 @@ export default function GameClient({
     kind: "pet" | "food";
     index: number;
   } | null>(null);
-  const [selectedBoardIndex, setSelectedBoardIndex] = useState<number | null>(null);
-  const [frozenPets, setFrozenPets] = useState<Set<number>>(
-    () => frozenFromShop(initialShop).pets
+  const [selectedBoardIndex, setSelectedBoardIndex] = useState<number | null>(
+    null
   );
+  const [frozenPets, setFrozenPets] = useState<Set<number>>(() => {
+    console.log(initialShop);
+    return frozenFromShop(initialShop).pets;
+  });
   const [frozenFoods, setFrozenFoods] = useState<Set<number>>(
     () => frozenFromShop(initialShop).foods
   );
@@ -110,7 +113,7 @@ export default function GameClient({
   const [packViewerOpen, setPackViewerOpen] = useState(false);
 
   const selectedFoodDef =
-    selectedItem?.kind === "food" ? FOOD_MAP[shop.foods[selectedItem.index]?.type] : undefined;
+    selectedItem?.kind === "food" ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type] : undefined;
   const selectedFoodNeedsTarget = !selectedFoodDef || isFoodTargeted(selectedFoodDef);
 
   function handleSelectShopPet(index: number) {
@@ -174,12 +177,13 @@ export default function GameClient({
   }
 
   async function handleBuyPet(shopPosition: number, boardPosition: number) {
-    const prevBoard = new Board(apiBoard);
+    const initialBoard = new Board(apiBoard);
+    const newBoard = initialBoard.clone();
     const prevShop = shop;
     const prevGold = gold;
     const prevFrozen = frozenPets;
 
-    const shopPet = shop.pets[shopPosition];
+    const shopPet = shop.shopPets[shopPosition];
     if (!shopPet) return;
     const petDef = PET_MAP[shopPet.type];
     if (!petDef) return;
@@ -188,38 +192,41 @@ export default function GameClient({
     if (gold < cost) { setError("Not enough gold"); return; }
 
     const freshPet = createPet(petDef, shopPet.tempHealthBonus);
-    
-    const occupant = apiBoard[boardPosition];
+    try {
+      newBoard.buy(freshPet, boardPosition);
+      // Buying one half of a chained level-up reward removes the other half.
+      const removedPetIdx = shop.shopPets.flatMap((p, i) =>
+        i === shopPosition || (shopPet.chainId && p.chainId === shopPet.chainId)
+          ? [i]
+          : []
+      );
 
-    const updatedBoard = prevBoard.clone();
-    
-    if (occupant === null) {
-      updatedBoard.pets[boardPosition] = freshPet;
-    
-    } else if (occupant.type === shopPet.type) {
-      const error = mergeError(occupant, freshPet);
-      if (error) { setError(error); return; }
-      updatedBoard.pets[boardPosition] = mergePets(occupant, freshPet);
-      
-    } else {
-      const shifted = updatedBoard.openSlot(boardPosition);
-      if (!shifted) { setError("Board is full"); return; }
-      updatedBoard.pets[boardPosition] = freshPet;
+      const newShopPets = shop.shopPets.filter(
+        (_, i) => !removedPetIdx.includes(i)
+      );
+      const optimisticShop: ShopState = {
+        shopPets: newShopPets,
+        shopFoods: shop.shopFoods,
+      };
+
+      setApiBoard(newBoard.getData());
+      setShop(optimisticShop);
+      setFrozenPets(removeFrozenIndices(frozenPets, removedPetIdx));
+      setGold(gold - cost);
+      setSelectedItem(null);
+      setLoading(true);
+
+    } catch (err: unknown) {
+      if (err instanceof Error) setError(err.message ?? "Something went wrong");
+      setApiBoard(initialBoard.getData());
+      setShop(prevShop);
+      setGold(prevGold);
+      setFrozenPets(prevFrozen);
+
+    } finally {
+      setLoading(false);
+
     }
-
-    // Buying one half of a chained level-up reward removes the other half.
-    const removedPetIdx = shop.pets.flatMap((p, i) =>
-      i === shopPosition || (shopPet.chainId && p.chainId === shopPet.chainId) ? [i] : []
-    );
-    const newShopPets = shop.pets.filter((_, i) => !removedPetIdx.includes(i));
-    const optimisticShop: ShopState = { pets: newShopPets, foods: shop.foods };
-
-    setApiBoard(updatedBoard.pets);
-    setShop(optimisticShop);
-    setFrozenPets(removeFrozenIndices(frozenPets, removedPetIdx));
-    setGold(gold - cost);
-    setSelectedItem(null);
-    setLoading(true);
 
     try {
       const res = await fetch(`/api/game/${gameId}/buy-pet`, {
@@ -233,7 +240,10 @@ export default function GameClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setApiBoard(prevBoard.pets); setShop(prevShop); setGold(prevGold); setFrozenPets(prevFrozen);
+        setApiBoard(initialBoard.getData());
+        setShop(prevShop);
+        setGold(prevGold);
+        setFrozenPets(prevFrozen);
         setError(data.error ?? "Something went wrong");
         return;
       }
@@ -245,7 +255,10 @@ export default function GameClient({
       setFrozenFoods(synced.foods);
 
     } catch {
-      setApiBoard(prevBoard.pets); setShop(prevShop); setGold(prevGold); setFrozenPets(prevFrozen);
+      setApiBoard(initialBoard.getData());
+      setShop(prevShop);
+      setGold(prevGold);
+      setFrozenPets(prevFrozen);
 
     } finally {
       setLoading(false);
@@ -253,7 +266,7 @@ export default function GameClient({
   }
 
   async function handleBuyFood(shopPosition: number, boardPosition?: number) {
-    const shopFood = shop.foods[shopPosition];
+    const shopFood = shop.shopFoods[shopPosition];
     if (!shopFood) return;
     const foodDef = FOOD_MAP[shopFood.type];
     if (!foodDef) return;
@@ -276,11 +289,11 @@ export default function GameClient({
       ? applyFoodEffect(foodDef, apiBoard, boardPosition, PET_MAP, shopFood.multiplier)
       : apiBoard;
 
-    const newShopFoods = [...shop.foods];
+    const newShopFoods = [...shop.shopFoods];
     newShopFoods.splice(shopPosition, 1);
     const optimisticShop: ShopState = {
-      pets: shop.pets,
-      foods: newShopFoods,
+      shopPets: shop.shopPets,
+      shopFoods: newShopFoods,
     };
 
     const prevBoard = apiBoard,
@@ -642,7 +655,7 @@ export default function GameClient({
               <div className="min-w-0">
                 <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">Pet Shop</p>
                 <div className="flex gap-3 pb-8 overflow-x-auto">
-                  {shop.pets.map((pet, i) => {
+                  {shop.shopPets.map((pet, i) => {
                     const def = PET_MAP[pet.type];
                     const atk = def?.baseAttack ?? "?";
                     const hp = (def?.baseHealth ?? 0) + (pet.tempHealthBonus ?? 0);
@@ -669,7 +682,7 @@ export default function GameClient({
               <div className="shrink-0">
                 <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">Food Shop</p>
                 <div className="flex gap-3 pb-8 overflow-x-auto">
-                  {shop.foods.map((food, i) => {
+                  {shop.shopFoods.map((food, i) => {
                     const def = FOOD_MAP[food.type];
                     let subtitle = "";
                     if (def?.perk) {

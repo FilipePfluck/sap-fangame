@@ -50,9 +50,11 @@ export type ShopFood = {
 
 export type ApiBoard = (PetData | null)[];
 
+// TODO - Would be nice to rename shopPets / shopFoods to just pets / foods
+// Believe this is blocked by Prisma DB definitions
 export type ShopState = {
-  pets: ShopPet[];
-  foods: ShopFood[];
+  shopPets: ShopPet[];
+  shopFoods: ShopFood[];
 };
 
 export type BattleStep = {

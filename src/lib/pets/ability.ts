@@ -234,8 +234,8 @@ export class ProcessChange {
         throw new Error("Expected shop to be defined");
 
       if (this.change.shop.stocked.replaced) {
-        if (this.change.shop.stocked.pet) this.ctx.shop.pets = [];
-        if (this.change.shop.stocked.food) this.ctx.shop.foods = [];
+        if (this.change.shop.stocked.pet) this.ctx.shop.shopPets = [];
+        if (this.change.shop.stocked.food) this.ctx.shop.shopFoods = [];
       }
 
       const quantity = this.change.shop.stocked.quantity ?? 1;
@@ -255,11 +255,11 @@ export class ProcessChange {
       const discount = this.change.shop.discount.value;
 
       if (this.change.shop.discount.pet)
-        for (const pet of this.ctx.shop.pets)
+        for (const pet of this.ctx.shop.shopPets)
           pet.discount = (pet.discount ?? 0) + discount;
 
       if (this.change.shop.discount.food)
-        for (const food of this.ctx.shop.foods)
+        for (const food of this.ctx.shop.shopFoods)
           food.discount = (food.discount ?? 0) + discount;
     }
 
@@ -276,11 +276,11 @@ export class ProcessChange {
     // TODO - Expand shop scaling to be handled reasonably
     if (this.change.shop.stats) {
       if (this.change.shop.stats.for == "Current") {
-        if (this.ctx.shop?.pets == undefined)
+        if (this.ctx.shop?.shopPets == undefined)
           throw new Error("Expected shop pets to be defined");
 
         const tempHealth = this.change.shop.stats.value[1];
-        for (const pet of this.ctx.shop.pets)
+        for (const pet of this.ctx.shop.shopPets)
           pet.tempHealthBonus = (pet.tempHealthBonus ?? 0) + tempHealth;
       }
     }

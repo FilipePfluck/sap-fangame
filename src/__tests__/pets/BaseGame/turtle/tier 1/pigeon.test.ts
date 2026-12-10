@@ -16,8 +16,8 @@ describe("Pigeon", () => {
 
       new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
 
-      expect(shop.foods).toHaveLength(level);
-      for (const food of shop.foods) {
+      expect(shop.shopFoods).toHaveLength(level);
+      for (const food of shop.shopFoods) {
         expect(food.type).toBe("Bread Crumbs");
         expect(food.frozen).toBe(false);
       }

@@ -18,17 +18,17 @@ describe("Sugar Glider", () => {
 
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods.length).toBe(1);
+    expect(shop.shopFoods.length).toBe(1);
 
     // TODO - Look into better fix for checking if it matches.  Multiplier existing as an undefined property was causing this to fail for some reason...
     if (multiplier) {
-      expect(shop.foods[0]).toMatchObject({
+      expect(shop.shopFoods[0]).toMatchObject({
         type: "Cupcake",
         frozen: false,
         multiplier,
       });
     } else {
-      expect(shop.foods[0]).toMatchObject({
+      expect(shop.shopFoods[0]).toMatchObject({
         type: "Cupcake",
         frozen: false,
       });
@@ -41,7 +41,7 @@ describe("Sugar Glider", () => {
 
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods[0].discount).toBe(3);
+    expect(shop.shopFoods[0].discount).toBe(3);
   });
 
   it("applies a multiplier to provided stats", () => {
@@ -50,6 +50,6 @@ describe("Sugar Glider", () => {
 
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods[0].multiplier).toBe(3);
+    expect(shop.shopFoods[0].multiplier).toBe(3);
   });
 });

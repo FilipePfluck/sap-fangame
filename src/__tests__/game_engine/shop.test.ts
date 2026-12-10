@@ -56,15 +56,15 @@ describe("Shop capacity", () => {
     // fits, the next two each delete the rightmost pet.
     const board = new Board([pet({ type: "Pigeon", level: 3 })]);
     const shop: ShopState = {
-      pets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
-      foods: [{ type: "Garlic", frozen: false }],
+      shopPets: petsNamed(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]),
+      shopFoods: [{ type: "Garlic", frozen: false }],
     };
 
     new EventHandler(board, { shop }).activateFor(Trigger.sell, [
       LocatedPet.fromIndex(board, 0),
     ]);
 
-    expect(shop.pets.map((p) => p.type)).toEqual([
+    expect(shop.shopPets.map((p) => p.type)).toEqual([
       "P1",
       "P2",
       "P3",
@@ -72,7 +72,7 @@ describe("Shop capacity", () => {
       "P5",
       "P6",
     ]);
-    expect(shop.foods.map((f) => f.type)).toEqual([
+    expect(shop.shopFoods.map((f) => f.type)).toEqual([
       "Garlic",
       "Bread Crumbs",
       "Bread Crumbs",
@@ -83,7 +83,7 @@ describe("Shop capacity", () => {
   it("deletes the rightmost pet to stock food into a completely full shop", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const shop: ShopState = {
-      pets: petsNamed([
+      shopPets: petsNamed([
         "P1",
         "P2",
         "P3",
@@ -95,61 +95,61 @@ describe("Shop capacity", () => {
         "P9",
         "P10",
       ]),
-      foods: [],
+      shopFoods: [],
     };
     new EventHandler(board, { shop }).activateFor(Trigger.sell, [
       LocatedPet.fromIndex(board, 0),
     ]);
 
-    expect(shop.pets.map((p) => p.type)).not.toContain("P10");
-    expect(shop.pets).toHaveLength(9);
-    expect(shop.foods).toHaveLength(1);
+    expect(shop.shopPets.map((p) => p.type)).not.toContain("P10");
+    expect(shop.shopPets).toHaveLength(9);
+    expect(shop.shopFoods).toHaveLength(1);
   });
 
   it("frozen pets are never deleted and win over new food", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const shop: ShopState = {
-      pets: Array(10)
+      shopPets: Array(10)
         .fill(null)
         .map(() => ({ type: "Sloth", frozen: true })),
-      foods: [],
+      shopFoods: [],
     };
     new EventHandler(board, { shop }).activateFor(Trigger.sell, [
       LocatedPet.fromIndex(board, 0),
     ]);
 
-    expect(shop.pets).toHaveLength(10);
-    expect(shop.foods).toHaveLength(0);
+    expect(shop.shopPets).toHaveLength(10);
+    expect(shop.shopFoods).toHaveLength(0);
   });
 
   it("skips frozen pets and deletes the rightmost unfrozen one", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const shop: ShopState = {
-      pets: [
+      shopPets: [
         { type: "Ant", frozen: false },
         { type: "Duck", frozen: false },
         ...Array(8)
           .fill(null)
           .map(() => ({ type: "Sloth", frozen: true })),
       ],
-      foods: [],
+      shopFoods: [],
     };
     new EventHandler(board, { shop }).activateFor(Trigger.sell, [
       LocatedPet.fromIndex(board, 0),
     ]);
 
-    expect(shop.pets.map((p) => p.type)).not.toContain("Duck");
-    expect(shop.pets.map((p) => p.type)).toContain("Ant");
-    expect(shop.foods).toHaveLength(1);
+    expect(shop.shopPets.map((p) => p.type)).not.toContain("Duck");
+    expect(shop.shopPets.map((p) => p.type)).toContain("Ant");
+    expect(shop.shopFoods).toHaveLength(1);
   });
 
   it("frozen pets block stocking even when unfrozen foods exist", () => {
     const board = new Board([pet({ type: "Pigeon" })]);
     const shop: ShopState = {
-      pets: Array(8)
+      shopPets: Array(8)
         .fill(null)
         .map(() => ({ type: "Sloth", frozen: true })),
-      foods: [
+      shopFoods: [
         { type: "Apple", frozen: false },
         { type: "Honey", frozen: false },
       ],
@@ -159,8 +159,8 @@ describe("Shop capacity", () => {
     ]);
 
     // falls back to the oldest food so the new one still fits
-    expect(shop.foods.map((f) => f.type)).toEqual(["Honey", "Bread Crumbs"]);
-    expect(shop.pets).toHaveLength(8);
+    expect(shop.shopFoods.map((f) => f.type)).toEqual(["Honey", "Bread Crumbs"]);
+    expect(shop.shopPets).toHaveLength(8);
   });
 });
 

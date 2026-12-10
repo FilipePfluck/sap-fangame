@@ -17,7 +17,7 @@ describe("Worm", () => {
 
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    const stockedFood = shop.foods[0];
+    const stockedFood = shop.shopFoods[0];
 
     expect(stockedFood).toMatchObject({ type: food, discount: 1 });
     expect(getFoodCost(stockedFood, FOOD_REGISTRY[food])).toBe(2);

@@ -23,11 +23,11 @@ describe("Cow", () => {
       ]);
 
 
-      for (const milk of shop.foods) {
+      for (const milk of shop.shopFoods) {
         expect(milk).toMatchObject({ type: food, frozen: false });
         expect(getFoodCost(milk, FOOD_REGISTRY[food])).toBe(0);
       }
-      expect(shop.foods).toHaveLength(2);
+      expect(shop.shopFoods).toHaveLength(2);
     }
   );
 });

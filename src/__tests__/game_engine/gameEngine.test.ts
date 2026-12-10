@@ -16,7 +16,7 @@ describe("Ability order", () => {
     const shop = makeShop();
     new EventHandler(board, { shop }).activateAllFor(Trigger.start_of_turn);
 
-    expect(shop.foods[0].discount).toBe(1);
+    expect(shop.shopFoods[0].discount).toBe(1);
   });
 
   it("fires in battle abilities from highest to lowest, not board position", () => {

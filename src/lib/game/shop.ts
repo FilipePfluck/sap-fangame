@@ -92,7 +92,7 @@ export function getRewardTier(turn: number): number {
 }
 
 function totalSlots(shop: ShopState): number {
-  return shop.pets.length + shop.foods.length;
+  return shop.shopPets.length + shop.shopFoods.length;
 }
 
 // The shop items at the given positions (out-of-range positions are ignored).
@@ -102,8 +102,8 @@ export function pickFrozenItems(
   foodPositions: number[]
 ): { frozenPets: ShopPet[]; frozenFoods: ShopFood[] } {
   return {
-    frozenPets: petPositions.filter((i) => i < shop.pets.length).map((i) => shop.pets[i]),
-    frozenFoods: foodPositions.filter((i) => i < shop.foods.length).map((i) => shop.foods[i]),
+    frozenPets: petPositions.filter((i) => i < shop.shopPets.length).map((i) => shop.shopPets[i]),
+    frozenFoods: foodPositions.filter((i) => i < shop.shopFoods.length).map((i) => shop.shopFoods[i]),
   };
 }
 
@@ -116,8 +116,8 @@ export function applyFrozenFlags(
   foodPositions: number[]
 ): ShopState {
   return {
-    pets: shop.pets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
-    foods: shop.foods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
+    shopPets: shop.shopPets.map((p, i) => ({ ...p, frozen: petPositions.includes(i) })),
+    shopFoods: shop.shopFoods.map((f, i) => ({ ...f, frozen: foodPositions.includes(i) })),
   };
 }
 
@@ -145,8 +145,8 @@ export function freeShopSlots(
   while (totalSlots(shop) + needed > MAX_SHOP_SLOTS) {
     const evicted =
       kind === "food"
-        ? evictOne(shop.pets, true) || evictOne(shop.foods, false)
-        : evictOne(shop.foods, false) || evictOne(shop.pets, true);
+        ? evictOne(shop.shopPets, true) || evictOne(shop.shopFoods, false)
+        : evictOne(shop.shopFoods, false) || evictOne(shop.shopPets, true);
     if (!evicted) break;
   }
 }
@@ -169,7 +169,7 @@ export function stockFood(
     ...(discount ? { discount } : {}),
     ...(multiplier !== 1 ? { multiplier } : {}),
   };
-  shop.foods.push(item);
+  shop.shopFoods.push(item);
   justStocked.add(item);
 }
 
@@ -206,7 +206,7 @@ export function addLevelUpReward(
 
     const chained = picks.length === 2;
     for (const p of picks) {
-      ctx.shop.pets.push({
+      ctx.shop.shopPets.push({
         type: p.name,
         frozen: false,
         ...(chained ? { chainId } : {}),

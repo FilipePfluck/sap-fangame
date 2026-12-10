@@ -32,7 +32,7 @@ export type LocatedPair = {
 
 const sortPair = (pair: LocatedPair) => pair.activated.pet.getAttack();
 
-export const EMPTY_SHOP: Readonly<ShopState> = { pets: [], foods: [] };
+export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 
 export class EventHandler {
   readonly playerTeam: Board;

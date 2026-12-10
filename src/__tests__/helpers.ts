@@ -57,7 +57,7 @@ export function makeShop(
   foodTypes: string[] = []
 ): ShopState {
   return {
-    pets: petType.map((t) => ({ type: t, frozen: false })),
-    foods: foodTypes.map((t) => ({ type: t, frozen: false })),
+    shopPets: petType.map((t) => ({ type: t, frozen: false })),
+    shopFoods: foodTypes.map((t) => ({ type: t, frozen: false })),
   };
 }
