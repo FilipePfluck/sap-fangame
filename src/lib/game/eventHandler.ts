@@ -168,7 +168,6 @@ export class EventHandler {
       if (usePetQueue) {
         const activated = activatedPet.pop() as LocatedPair;
         this.firePetAbility(trigger, activated);
-        this.attemptTigerRetrigger(trigger, activated);
       } else {
         const activated = activatedPerk.pop() as LocatedPair;
         this.firePerkAbility(trigger, activated);
@@ -179,7 +178,6 @@ export class EventHandler {
       activatedPet = orderByAttack(activatedPet, sortPair);
       const pet = activatedPet.pop() as LocatedPair;
       this.firePetAbility(trigger, pet);
-      this.attemptTigerRetrigger(trigger, pet);
     }
 
     while (activatedPerk.length > 0) {
@@ -202,31 +200,16 @@ export class EventHandler {
     if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType()))
       return;
 
-    const ctx = this.getContext(source, activated);
+    if (trigger != Trigger.ability_activated)
+      this.baseContext.lastTrigger = trigger;
+
+    const ctx = this.addContext(source, activated);
     if (override) ctx.level = override;
     const ability = activated.pet.getAbilities().get(trigger) as Ability;
     ability.fn(ctx);
-  }
 
-  private attemptTigerRetrigger(trigger: Trigger, locatedPair: LocatedPair) {
-    // Does not activate in shop
-    if (this.baseContext.inShop) return;
-
-    const { activated } = locatedPair;
-    if (this.enemyTeam == undefined && activated.team == Team.ENEMY)
-      throw new Error(
-        "Attempting to activate ability for enemy team without enemy"
-      );
-    const board =
-      activated.team == Team.PLAYER
-        ? this.playerTeam
-        : (this.enemyTeam as Board);
-    if (activated.pet == null) return;
-    const petBehind = board.behind(activated.index)[0];
-    if (petBehind == null) return;
-    if (petBehind.getType() !== "Tiger") return;
-
-    this.firePetAbility(trigger, locatedPair, petBehind.getLevel());
+    if (!this.baseContext.inShop && trigger != Trigger.ability_activated)
+      this.fireFor(Trigger.ability_activated, [locatedPair.activated]);
   }
 
   private firePerkAbility(trigger: Trigger, locatedPair: LocatedPair) {
@@ -237,14 +220,11 @@ export class EventHandler {
     if (!isAbilityPerk(perk)) return;
     if (perk.trigger !== trigger) return;
 
-    triggerEffect(perk, this.getContext(source, activated));
+    triggerEffect(perk, this.addContext(source, activated));
   }
 
-  /**
-   * DO NOT EXTEND OFF THIS.  This is a temporary piece of bridge code - the
-   * Battle class itself should directly hold context in the future.
-   **/
-  private getContext(
+  // Adds relational sources, including the source, activated, team, and enemy team, to the context
+  private addContext(
     source: LocatedPet,
     activated: LocatedPet
   ): AbilityContext {

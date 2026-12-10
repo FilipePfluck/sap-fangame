@@ -66,6 +66,9 @@ export type AbilityContext = {
   // Pet that emitted the event (ex: Hurt). NOTE: Not available for Start of Turn and End Turn events, as these are global events rather than triggered by a specific pet.
   source: LocatedPet;
 
+  // Most recent trigger that is NOT Trigger.ability_activated
+  lastTrigger?: Trigger;
+
   // Level ability called at is not necessarily determined by self
   level: number;
 
@@ -142,6 +145,7 @@ export enum Trigger {
   ate_food,
   transformed,
   earned_shop_reward,
+  ability_activated,
 }
 
 export enum AbilityRelation {
