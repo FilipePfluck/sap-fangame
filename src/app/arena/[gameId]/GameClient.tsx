@@ -12,6 +12,8 @@ import { STARTING_LIVES } from "@/lib/rules";
 import { TURTLE_PACK } from "@/lib/game/pack";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
+import QuitGameButton from "./QuitGameButton";
+import { quitGame } from "@/app/actions/quit-game";
 import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer, { usePreloadPackSprites } from "./PackViewer";
@@ -337,6 +339,12 @@ export default function GameClient({
             >
               ✕
             </button>
+          </div>
+        )}
+
+        {phase === "shop" && (
+          <div className="flex justify-end">
+            <QuitGameButton gameId={gameId} quitGame={quitGame} />
           </div>
         )}
 
