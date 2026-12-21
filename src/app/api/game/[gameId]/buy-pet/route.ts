@@ -76,50 +76,58 @@ export async function POST(
 
   const freshPet = createPet(petDef, shopPet.tempHealthBonus);
 
-  const board = new Board(state.board);
-  // TODO - This should be wrapped in a try / catch, as it can error on an invalid purchase (ex: Board full)
-  const pet = board.buy(freshPet, boardPosition);
+  try {
+    const board = new Board(state.board);
+    const pet = board.buy(freshPet, boardPosition);
 
-  // Buying one half of a chained level-up reward removes the other half.
-  const newShopPets = shopNow.shopPets.filter(
-    (p, i) =>
-      i !== shopPosition && !(shopPet.chainId && p.chainId === shopPet.chainId)
-  );
-  let shop: ShopState = {
-    shopPets: newShopPets,
-    shopFoods: shopNow.shopFoods,
-  };
+    // Buying one half of a chained level-up reward removes the other half.
+    const newShopPets = shopNow.shopPets.filter(
+      (p, i) =>
+        i !== shopPosition &&
+        !(shopPet.chainId && p.chainId === shopPet.chainId)
+    );
+    let shop: ShopState = {
+      shopPets: newShopPets,
+      shopFoods: shopNow.shopFoods,
+    };
 
-  const ctx: Partial<AbilityContext> = {
-    team: board,
-    shop: shop,
-    bought: { pet: pet.getStatic() },
-  };
+    const ctx: Partial<AbilityContext> = {
+      team: board,
+      shop: shop,
+      bought: { pet: pet.getStatic() },
+    };
 
-  if (pet.getLoggedEvents(Trigger.earned_shop_reward)) {
-    shop = addLevelUpReward({
-      pack: SHOP_PET_POOL,
-      board,
-      shop,
-      turn: state.turn.turnNumber,
+    if (pet.getLoggedEvents(Trigger.earned_shop_reward)) {
+      shop = addLevelUpReward({
+        pack: SHOP_PET_POOL,
+        board,
+        shop,
+        turn: state.turn.turnNumber,
+      });
+    }
+
+    new EventHandler(board, ctx).fireAllStoredTriggers();
+
+    const boardState = await prisma.boardState.create({
+      data: {
+        gameId,
+        turnId: state.turnId,
+        boardState: toPrismaJson(ctx.team!.getData()),
+        shopState: shop,
+        goldRemaining: state.goldRemaining - cost + (ctx.gold?.delta ?? 0),
+      },
     });
+
+    return Response.json({
+      board: boardState.boardState,
+      shop: boardState.shopState,
+      gold: boardState.goldRemaining,
+    });
+
+  } catch (error) {
+    if (error instanceof Error)
+      return Response.json({ error: error.message }, { status: 400 });
+    else
+      return Response.json({ error: "Something went wrong" }, { status: 400 });
   }
-
-  new EventHandler(board, ctx).fireAllStoredTriggers();
-
-  const boardState = await prisma.boardState.create({
-    data: {
-      gameId,
-      turnId: state.turnId,
-      boardState: toPrismaJson(ctx.team!.getData()),
-      shopState: shop,
-      goldRemaining: state.goldRemaining - cost + (ctx.gold?.delta ?? 0),
-    },
-  });
-
-  return Response.json({
-    board: boardState.boardState,
-    shop: boardState.shopState,
-    gold: boardState.goldRemaining,
-  });
 }

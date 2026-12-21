@@ -5,6 +5,7 @@ import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { z } from "zod";
 import { AbilityContext } from "@/lib/types";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 const SellPetSchema = z.object({
   boardPosition: z.number().int().min(0).max(4),
@@ -57,7 +58,7 @@ export async function POST(
     data: {
       gameId,
       turnId: state.turnId,
-      boardState: toPrismaJson(board),
+      boardState: toPrismaJson(ctx.team!.getData()),
       shopState: shop,
       goldRemaining: state.goldRemaining + baseGoldGain + goldDelta,
     },

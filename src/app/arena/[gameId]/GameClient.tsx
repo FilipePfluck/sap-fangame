@@ -177,92 +177,31 @@ export default function GameClient({
   }
 
   async function handleBuyPet(shopPosition: number, boardPosition: number) {
-    const initialBoard = new Board(apiBoard);
-    const newBoard = initialBoard.clone();
-    const prevShop = shop;
-    const prevGold = gold;
-    const prevFrozen = frozenPets;
+    setLoading(true);
 
-    const shopPet = shop.shopPets[shopPosition];
-    if (!shopPet) return;
-    const petDef = PET_MAP[shopPet.type];
-    if (!petDef) return;
+    const res = await fetch(`/api/game/${gameId}/buy-pet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shopPosition,
+        boardPosition,
+        ...frozenBody,
+      }),
+    });
+    const data = await res.json();
+    setLoading(false); // Async portion complete
 
-    const cost = getPetCost(shopPet);
-    if (gold < cost) { setError("Not enough gold"); return; }
-
-    const freshPet = createPet(petDef, shopPet.tempHealthBonus);
-    try {
-      newBoard.buy(freshPet, boardPosition);
-      // Buying one half of a chained level-up reward removes the other half.
-      const removedPetIdx = shop.shopPets.flatMap((p, i) =>
-        i === shopPosition || (shopPet.chainId && p.chainId === shopPet.chainId)
-          ? [i]
-          : []
-      );
-
-      const newShopPets = shop.shopPets.filter(
-        (_, i) => !removedPetIdx.includes(i)
-      );
-      const optimisticShop: ShopState = {
-        shopPets: newShopPets,
-        shopFoods: shop.shopFoods,
-      };
-
-      setApiBoard(newBoard.getData());
-      setShop(optimisticShop);
-      setFrozenPets(removeFrozenIndices(frozenPets, removedPetIdx));
-      setGold(gold - cost);
-      setSelectedItem(null);
-      setLoading(true);
-
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message ?? "Something went wrong");
-      setApiBoard(initialBoard.getData());
-      setShop(prevShop);
-      setGold(prevGold);
-      setFrozenPets(prevFrozen);
-
-    } finally {
-      setLoading(false);
-
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
 
-    try {
-      const res = await fetch(`/api/game/${gameId}/buy-pet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          shopPosition,
-          boardPosition,
-          ...frozenBody,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setApiBoard(initialBoard.getData());
-        setShop(prevShop);
-        setGold(prevGold);
-        setFrozenPets(prevFrozen);
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-      setApiBoard(data.board as ApiBoard);
-      setShop(data.shop as ShopState);
-      setGold(data.gold);
-      const synced = frozenFromShop(data.shop as ShopState);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-
-    } catch {
-      setApiBoard(initialBoard.getData());
-      setShop(prevShop);
-      setGold(prevGold);
-      setFrozenPets(prevFrozen);
-
-    } finally {
-      setLoading(false);
-    }
+    setApiBoard(data.board);
+    setShop(data.shop);
+    setGold(data.gold);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
   }
 
   async function handleBuyFood(shopPosition: number, boardPosition?: number) {
@@ -273,6 +212,8 @@ export default function GameClient({
       body: JSON.stringify({ shopPosition, boardPosition, ...frozenBody }),
     });
     const data = await res.json();
+    setLoading(false); // Async portion complete
+
     if (!res.ok) {
       setError(data.error ?? "Something went wrong");
       return;
@@ -281,208 +222,151 @@ export default function GameClient({
     setApiBoard(data.board);
     setShop(data.shop);
     setGold(data.gold);
-    const synced = frozenFromShop(data.shop);
-    setFrozenPets(synced.pets);
-    setFrozenFoods(synced.foods);
-    setLoading(false);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
   }
 
   async function handleMove(targetPosition: number) {
-    if (selectedBoardIndex === null) return;
-
-    const prevBoard = new Board(apiBoard);
-    const board = prevBoard.clone();
-    board.swap(selectedBoardIndex, targetPosition);
-
-    setApiBoard(board.getData());
-    setSelectedBoardIndex(null);
     setLoading(true);
+    const res = await fetch(`/api/game/${gameId}/reorder`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: selectedBoardIndex,
+        to: targetPosition,
+        ...frozenBody,
+      }),
+    });
+    const data = await res.json();
+    setLoading(false); // Async portion complete
 
-    try {
-      const res = await fetch(`/api/game/${gameId}/reorder`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: selectedBoardIndex,
-          to: targetPosition,
-          ...frozenBody,
-        }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setApiBoard(prevBoard.getData());
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-
-      setApiBoard(data.board);
-      setShop(data.shop as ShopState);
-      const synced = frozenFromShop(data.shop as ShopState);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-
-    } catch {
-      setApiBoard(prevBoard.getData());
-
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
+
+    setApiBoard(data.board);
+    setShop(data.shop);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleMerge(targetPosition: number) {
-    if (selectedBoardIndex === null) return;
-
-    const board = new Board(apiBoard);
-    const updatedBoard = board.clone();
-
-    updatedBoard.merge(selectedBoardIndex, targetPosition);
-
-    setApiBoard(updatedBoard.getData());
-    setSelectedBoardIndex(null);
     setLoading(true);
 
-    try {
-      const res = await fetch(`/api/game/${gameId}/merge`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from: selectedBoardIndex, to: targetPosition, ...frozenBody }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setApiBoard(board.getData());
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-      setApiBoard(data.board);
-      setShop(data.shop);
-      setGold(data.gold);
-      const synced = frozenFromShop(data.shop);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-    } catch {
-      setApiBoard(board.getData());
-    } finally {
-      setLoading(false);
+    const res = await fetch(`/api/game/${gameId}/merge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from: selectedBoardIndex, to: targetPosition, ...frozenBody }),
+    });
+    const data = await res.json();
+    setLoading(false);
+
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
+    setApiBoard(data.board);
+    setShop(data.shop);
+    setGold(data.gold);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleSellPet() {
-    if (selectedBoardIndex === null) return;
-
-    const board = new Board(apiBoard);
-    const updatedBoard = board.clone();
-    const initialGold = gold;
-    const sellValue = updatedBoard.sell(selectedBoardIndex);
-
-    setApiBoard(updatedBoard.getData());
-    setGold(gold + sellValue);
-    setSelectedBoardIndex(null);
     setLoading(true);
+    const res = await fetch(`/api/game/${gameId}/sell-pet`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        boardPosition: selectedBoardIndex,
+        ...frozenBody,
+      }),
+    });
+    const data = await res.json();
+    setLoading(false);
 
-    try {
-      const res = await fetch(`/api/game/${gameId}/sell-pet`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          boardPosition: selectedBoardIndex,
-          ...frozenBody,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setApiBoard(board.getData());
-        setGold(initialGold);
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-      setApiBoard(data.board);
-      setShop(data.shop as ShopState);
-      setGold(data.gold);
-      const synced = frozenFromShop(data.shop as ShopState);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-
-    } catch {
-      setApiBoard(board.getData());
-      setGold(initialGold);
-
-    } finally {
-      setLoading(false);
-
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
+
+    setApiBoard(data.board);
+    setShop(data.shop as ShopState);
+    setGold(data.gold);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
   }
 
   async function handleRoll() {
     setLoading(true);
-    try {
-      const res = await fetch(`/api/game/${gameId}/roll`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...frozenBody,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-      setShop(data.shop as ShopState);
-      setGold(data.gold);
-      const synced = frozenFromShop(data.shop as ShopState);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-    } finally {
-      setLoading(false);
+    const res = await fetch(`/api/game/${gameId}/roll`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...frozenBody,
+      }),
+    });
+    const data = await res.json();
+    setLoading(false);
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
+    setShop(data.shop as ShopState);
+    setGold(data.gold);
+    const { pets, foods } = frozenFromShop(data.shop);
+    setFrozenPets(pets);
+    setFrozenFoods(foods);
   }
 
   async function handleEndTurn() {
     setLoading(true);
+    const endRes = await fetch(`/api/game/${gameId}/end`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...frozenBody,
+      }),
+    });
 
-    try {
-      const endRes = await fetch(`/api/game/${gameId}/end`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...frozenBody,
-        }),
-      });
-
-      const endData = await endRes.json();
-      if (!endRes.ok) {
-        setError(endData.error ?? "Something went wrong");
-        return;
-      }
-
-      const watchRes = await fetch(
-        `/api/game/${gameId}/watch/${endData.battleId}`
-      );
-      const battle = await watchRes.json();
-      setBattleData(battle);
-      setNextState(endData.nextState ?? null);
-      setGameWon(endData.gameStatus === "WON");
-      setPhase("battle");
-
-    } finally {
+    const endData = await endRes.json();
+    if (!endRes.ok) {
+      setError(endData.error ?? "Something went wrong");
       setLoading(false);
-
+      return;
     }
+
+    const watchRes = await fetch(
+      `/api/game/${gameId}/watch/${endData.battleId}`
+    );
+    const battle = await watchRes.json();
+    setLoading(false);
+    setBattleData(battle);
+    setNextState(endData.nextState ?? null);
+    setGameWon(endData.gameStatus === "WON");
+    setPhase("battle");
+
   }
 
   function handleBackToShop() {
     if (nextState && nextState.lives > 0) {
       setApiBoard(nextState.board);
-      setShop(nextState.shop as ShopState);
+      setShop(nextState.shop);
       setGold(nextState.gold);
       setLives(nextState.lives);
       setTrophies(nextState.trophies);
       setTurn(nextState.turn);
-      const nextShop = nextState.shop as ShopState;
-      const nextFrozen = frozenFromShop(nextShop);
-      setFrozenPets(nextFrozen.pets);
-      setFrozenFoods(nextFrozen.foods);
+      const nextShop = nextState.shop;
+      const { pets, foods } = frozenFromShop(nextShop);
+      setFrozenPets(pets);
+      setFrozenFoods(foods);
       setBattleData(null);
       setNextState(null);
       setSelectedItem(null);

@@ -58,7 +58,7 @@ export async function POST(
     data: {
       gameId,
       turnId: state.turnId,
-      boardState: toPrismaJson(newBoard.pets),
+      boardState: toPrismaJson(newBoard.getData()),
       shopState: applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions),
       goldRemaining: state.goldRemaining,
     },
