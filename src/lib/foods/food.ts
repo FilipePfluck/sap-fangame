@@ -6,7 +6,6 @@ import {
 } from "@/lib/types";
 import { MAX_PET_LEVEL } from "@/lib/rules";
 import { Board } from "@/lib/board/board";
-import { PetInstance } from "@/lib/pets/pet";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
 
@@ -21,8 +20,7 @@ export function applyFoodEffect(
   // The shop item's own multiplier (ShopFood.multiplier).
   multiplier = 1
 ): Board {
-  if (index == undefined && food.targeting == undefined)
-    throw new Error("Expected at least index or targeting to be defined");
+  board.canFeed(food, index);
 
   const bought: BoughtFood = { type: food, multiplier };
   new EventHandler(board, { bought: { food: bought } }).activateAllFor(
@@ -68,24 +66,6 @@ export function applyFoodEffect(
   return board;
 }
 
-// TODO - Add to board as a method
-// Why `food` can't be fed right now, or null if it can. Shared by the buy
-// route and the client so the two can't disagree.
-export function feedError(
-  food: FoodType,
-  board: Board,
-  index?: number
-): string | null {
-  if (isFoodTargeted(food)) {
-    const target = index == undefined ? null : board.get(index);
-    if (!target) return "Select a pet to feed";
-    if (isMaxXP(target) && givesXP(food))
-      return "Pet has reached max experience";
-  }
-  return board.getLiving().length > 0 ? null : "No pets to feed";
-}
-
 export const isFoodTargeted = (food: FoodType) => !food.targeting;
-const isMaxXP = (pet: PetInstance) => pet.getLevel() >= MAX_PET_LEVEL;
-const givesXP = (food: FoodType) =>
+export const givesXP = (food: FoodType) =>
   food.effect?.experience && food.effect.experience > 0;

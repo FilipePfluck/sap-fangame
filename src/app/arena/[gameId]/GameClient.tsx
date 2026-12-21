@@ -6,9 +6,9 @@ import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { mergeError } from "@/lib/board/merge";
-import { applyFoodEffect, feedError, isFoodTargeted } from "@/lib/foods/food";
+import { applyFoodEffect, isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
-import { createPet } from "@/lib/pets/pet";
+import { createPet, PetInstance } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
@@ -266,76 +266,25 @@ export default function GameClient({
   }
 
   async function handleBuyFood(shopPosition: number, boardPosition?: number) {
-    const shopFood = shop.shopFoods[shopPosition];
-    if (!shopFood) return;
-    const foodDef = FOOD_MAP[shopFood.type];
-    if (!foodDef) return;
-
-    const cost = getFoodCost(shopFood, foodDef);
-    if (gold < cost) {
-      setError("Not enough gold");
-      return;
-    }
-
-    const feedProblem = feedError(foodDef, apiBoard, boardPosition);
-    if (feedProblem) {
-      setError(feedProblem);
-      return;
-    }
-
-    // Random-target foods leave the board alone until the server picks the
-    // pets, so the preview never shows the wrong ones.
-    const optimisticBoard = isFoodTargeted(foodDef)
-      ? applyFoodEffect(foodDef, apiBoard, boardPosition, PET_MAP, shopFood.multiplier)
-      : apiBoard;
-
-    const newShopFoods = [...shop.shopFoods];
-    newShopFoods.splice(shopPosition, 1);
-    const optimisticShop: ShopState = {
-      shopPets: shop.shopPets,
-      shopFoods: newShopFoods,
-    };
-
-    const prevBoard = apiBoard,
-      prevShop = shop,
-      prevGold = gold,
-      prevFrozen = frozenFoods;
-    setApiBoard(optimisticBoard);
-    setShop(optimisticShop);
-    setFrozenFoods(removeFrozenIndices(frozenFoods, [shopPosition]));
-    setGold(gold - cost);
-    setSelectedItem(null);
     setLoading(true);
-
-    try {
-      const res = await fetch(`/api/game/${gameId}/buy-food`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shopPosition, boardPosition, ...frozenBody }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setApiBoard(prevBoard);
-        setShop(prevShop);
-        setGold(prevGold);
-        setFrozenFoods(prevFrozen);
-        setError(data.error ?? "Something went wrong");
-        return;
-      }
-      setApiBoard(data.board as ApiBoard);
-      setShop(data.shop as ShopState);
-      setGold(data.gold);
-      const synced = frozenFromShop(data.shop as ShopState);
-      setFrozenPets(synced.pets);
-      setFrozenFoods(synced.foods);
-    } catch {
-      setApiBoard(prevBoard);
-      setShop(prevShop);
-      setGold(prevGold);
-      setFrozenFoods(prevFrozen);
-    } finally {
-      setLoading(false);
+    const res = await fetch(`/api/game/${gameId}/buy-food`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ shopPosition, boardPosition, ...frozenBody }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong");
+      return;
     }
+
+    setApiBoard(data.board);
+    setShop(data.shop);
+    setGold(data.gold);
+    const synced = frozenFromShop(data.shop);
+    setFrozenPets(synced.pets);
+    setFrozenFoods(synced.foods);
+    setLoading(false);
   }
 
   async function handleMove(targetPosition: number) {
@@ -345,7 +294,7 @@ export default function GameClient({
     const board = prevBoard.clone();
     board.swap(selectedBoardIndex, targetPosition);
 
-    setApiBoard(board.pets);
+    setApiBoard(board.getData());
     setSelectedBoardIndex(null);
     setLoading(true);
 
@@ -362,7 +311,7 @@ export default function GameClient({
       const data = await res.json();
 
       if (!res.ok) {
-        setApiBoard(prevBoard.pets);
+        setApiBoard(prevBoard.getData());
         setError(data.error ?? "Something went wrong");
         return;
       }
@@ -374,7 +323,7 @@ export default function GameClient({
       setFrozenFoods(synced.foods);
 
     } catch {
-      setApiBoard(prevBoard.pets);
+      setApiBoard(prevBoard.getData());
 
     } finally {
       setLoading(false);
@@ -389,7 +338,7 @@ export default function GameClient({
 
     updatedBoard.merge(selectedBoardIndex, targetPosition);
 
-    setApiBoard(updatedBoard.pets);
+    setApiBoard(updatedBoard.getData());
     setSelectedBoardIndex(null);
     setLoading(true);
 
@@ -401,18 +350,18 @@ export default function GameClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setApiBoard(board.pets);
+        setApiBoard(board.getData());
         setError(data.error ?? "Something went wrong");
         return;
       }
       setApiBoard(data.board);
-      setShop(data.shop as ShopState);
+      setShop(data.shop);
       setGold(data.gold);
-      const synced = frozenFromShop(data.shop as ShopState);
+      const synced = frozenFromShop(data.shop);
       setFrozenPets(synced.pets);
       setFrozenFoods(synced.foods);
     } catch {
-      setApiBoard(board.pets);
+      setApiBoard(board.getData());
     } finally {
       setLoading(false);
     }
@@ -426,7 +375,7 @@ export default function GameClient({
     const initialGold = gold;
     const sellValue = updatedBoard.sell(selectedBoardIndex);
 
-    setApiBoard(updatedBoard.pets);
+    setApiBoard(updatedBoard.getData());
     setGold(gold + sellValue);
     setSelectedBoardIndex(null);
     setLoading(true);
@@ -442,7 +391,7 @@ export default function GameClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setApiBoard(board.pets);
+        setApiBoard(board.getData());
         setGold(initialGold);
         setError(data.error ?? "Something went wrong");
         return;
@@ -455,7 +404,7 @@ export default function GameClient({
       setFrozenFoods(synced.foods);
 
     } catch {
-      setApiBoard(board.pets);
+      setApiBoard(board.getData());
       setGold(initialGold);
 
     } finally {
@@ -594,7 +543,10 @@ export default function GameClient({
                   const canMerge =
                     isOtherSlot &&
                     pet !== null &&
-                    mergeError(pet, apiBoard[selectedBoardIndex!]!) === null;
+                    mergeError(
+                      new PetInstance(pet),
+                      new PetInstance(apiBoard[selectedBoardIndex!]!)
+                    ) === null;
                   return (
                     <div key={i} className="flex flex-col items-center gap-1">
                       <BoardSlot
@@ -689,8 +641,8 @@ export default function GameClient({
                       subtitle = "Perk";
                     } else if (def) {
                       const multiplier = food.multiplier ?? 1;
-                      const attackBonus = (def.effect.attack ?? 0) * multiplier;
-                      const healthBonus = (def.effect.health ?? 0) * multiplier;
+                      const attackBonus = (def.effect?.attack ?? 0) * multiplier;
+                      const healthBonus = (def.effect?.health ?? 0) * multiplier;
                       if (attackBonus && healthBonus) subtitle = `+${attackBonus}/+${healthBonus}`;
                       else if (attackBonus) subtitle = `+${attackBonus} atk`;
                       else if (healthBonus) subtitle = `+${healthBonus} hp`;

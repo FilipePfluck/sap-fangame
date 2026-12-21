@@ -147,6 +147,7 @@ export class PetInstance {
   getMaxStats = () => [this.data.maxAttack, this.data.maxHealth];
   getXp = () => this.data.xp;
   setXp = (value: number) => (this.data.xp = value);
+  isMaxXp = () => this.data.xp >= MAX_PET_EXPERIENCE;
   getLevel = () => {
     if (this.data.xp >= 5) return 3;
     if (this.data.xp >= 2) return 2;

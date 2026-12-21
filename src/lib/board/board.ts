@@ -2,6 +2,7 @@ import { MAX_PET_EXPERIENCE, MAX_PET_LEVEL, MAX_TEAM_SIZE } from "@/lib/rules";
 import {
   AbilityContext,
   ApiBoard,
+  FoodType,
   PetData,
   ShopState,
   StaticPet,
@@ -14,6 +15,7 @@ import { orderByAttack, pickN } from "@/lib/utils/random";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
+import { givesXP, isFoodTargeted } from "@/lib/foods/food";
 
 export type ResolvedBoardState = {
   id: string;
@@ -356,6 +358,18 @@ export class Board {
 
     this.pets[from] = null;
     this.pets[to] = PetInstance.fromMerge(a, b);
+
+    return true;
+  }
+  
+  canFeed(food: FoodType, index?: number): boolean {
+    if (isFoodTargeted(food)) {
+      const target = index == undefined ? null : this.get(index);
+      if (!target) throw new Error("Select a pet to feed");
+      if (target.isMaxXp() && givesXP(food))
+        throw new Error("Pet has reached max experience");
+    }
+    if (this.getLiving().length == 0) throw new Error("No pets to feed");
 
     return true;
   }

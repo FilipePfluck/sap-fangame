@@ -7,7 +7,7 @@ import {
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { Ability, AbilityResponse } from "@/lib/pets/ability";
+import { Ability } from "@/lib/pets/ability";
 
 export type PetData = {
   type: string;

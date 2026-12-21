@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFoodEffect, feedError } from "@/lib/foods/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { getFoodCost } from "@/lib/game/costs";
@@ -60,50 +60,53 @@ export async function POST(
 
   const board = new Board(state.board);
 
-  const feedProblem = feedError(foodDef, board, boardPosition);
-  if (feedProblem) {
-    return Response.json({ error: feedProblem }, { status: 400 });
-  }
-
   const cost = getFoodCost(shopFood, foodDef);
   if (state.goldRemaining < cost) {
     return Response.json({ error: "Not enough gold" }, { status: 400 });
   }
 
-  applyFoodEffect(
-    foodDef,
-    board,
-    boardPosition,
-    PET_REGISTRY,
-    shopFood.multiplier
-  );
+  try {
+    applyFoodEffect(
+      foodDef,
+      board,
+      boardPosition,
+      PET_REGISTRY,
+      shopFood.multiplier
+    );
 
-  const newShopFoods = [...shop.shopFoods];
-  newShopFoods.splice(shopPosition, 1);
+    const newShopFoods = [...shop.shopFoods];
+    newShopFoods.splice(shopPosition, 1);
 
-  addLevelUpReward({
-    pack: SHOP_PET_POOL,
-    board,
-    shop,
-    turn: state.turn.turnNumber,
-  });
+    addLevelUpReward({
+      pack: SHOP_PET_POOL,
+      board,
+      shop,
+      turn: state.turn.turnNumber,
+    });
 
-  const ctx = { gold: { delta: 0 }, shop };
-  new EventHandler(board, ctx).fireAllStoredTriggers();
+    const ctx = { gold: { delta: 0 }, shop };
+    new EventHandler(board, ctx).fireAllStoredTriggers();
 
-  const boardState = await prisma.boardState.create({
-    data: {
-      gameId,
-      turnId: state.turnId,
-      boardState: toPrismaJson(board.getData()),
-      shopState: shop,
-      goldRemaining: state.goldRemaining - cost + ctx.gold.delta,
-    },
-  });
+    const boardState = await prisma.boardState.create({
+      data: {
+        gameId,
+        turnId: state.turnId,
+        boardState: toPrismaJson(board.getData()),
+        shopState: shop,
+        goldRemaining: state.goldRemaining - cost + ctx.gold.delta,
+      },
+    });
 
-  return Response.json({
-    board: boardState.boardState,
-    shop: boardState.shopState,
-    gold: boardState.goldRemaining,
-  });
+    return Response.json({
+      board: boardState.boardState,
+      shop: boardState.shopState,
+      gold: boardState.goldRemaining,
+    });
+
+  } catch (error) {
+    if (error instanceof Error)
+      return Response.json({ error: error.message }, { status: 400 });
+    else
+      return Response.json({ error: "Something went wrong" }, { status: 400 });
+  }
 }
