@@ -64,7 +64,7 @@ export async function POST(
   }
 
   const { lives, trophies, turnNumber } = state.turn;
-  const emptyShop = { pets: [], foods: [] };
+  const emptyShop = { shopPets: [], shopFoods: [] };
 
   // End-turn fires before this turn's battle (reacting to the *previous*
   // battle's result), so its buffs help the upcoming fight.

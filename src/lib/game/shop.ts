@@ -49,18 +49,13 @@ export type GenerateShopArgs = {
   frozenFoods?: ShopFood[];
 };
 
-export type GeneratedShop = {
-  pets: ShopPet[];
-  foods: ShopFood[];
-};
-
 export function generateShop({
   turn,
   pack,
   foodTypes,
   frozenPets = [],
   frozenFoods = [],
-}: GenerateShopArgs): GeneratedShop {
+}: GenerateShopArgs): ShopState {
   const unlockedTiers = getUnlockedTiers(turn);
   const petPool = pack.filter((p) => unlockedTiers.includes(p.tier));
   const foodPool = foodTypes.filter((f) => unlockedTiers.includes(f.tier));
@@ -83,7 +78,7 @@ export function generateShop({
     shopFoods.push({ type: pickRandom(foodPool).name, frozen: false });
   }
 
-  return { pets: shopPets, foods: shopFoods };
+  return { shopPets: shopPets, shopFoods: shopFoods };
 }
 
 // The level-up reward draws from the tier just above what's currently unlocked.
