@@ -18,7 +18,6 @@ import PackViewer from "./PackViewer";
 import Tooltip from "./Tooltip";
 
 // TODO - Buying foods / pets does not unselect current selection
-// TODO - Temporary stats do not render
 // TODO - End turn is broken (saves something random), bricking the shop
 
 function frozenFromShop(shop: ShopState) {
