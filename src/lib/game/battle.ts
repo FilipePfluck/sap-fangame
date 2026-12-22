@@ -76,6 +76,9 @@ export class Battle {
       this.totalRounds++;
       logFor(LOG_LEVEL.STANDARD, this.logBoard(`> Round ${this.totalRounds}`));
 
+      this.playerTeam.march();
+      this.opponentTeam.march();
+
       const playerFront = LocatedPet.fromIndex(this.playerTeam, 0);
       const enemyFront = LocatedPet.fromIndex(this.opponentTeam, 0);
 

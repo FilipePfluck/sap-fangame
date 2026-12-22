@@ -93,7 +93,7 @@ export async function POST(
 
     const ctx: Partial<AbilityContext> = {
       team: board,
-      shop: shop,
+      shop,
       bought: { pet: pet.getStatic() },
     };
 

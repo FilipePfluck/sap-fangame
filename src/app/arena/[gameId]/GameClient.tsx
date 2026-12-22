@@ -6,9 +6,9 @@ import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { mergeError } from "@/lib/board/merge";
-import { applyFoodEffect, isFoodTargeted } from "@/lib/foods/food";
+import { isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
-import { createPet, PetInstance } from "@/lib/pets/pet";
+import { PetInstance } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
@@ -16,22 +16,16 @@ import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer from "./PackViewer";
 import Tooltip from "./Tooltip";
-import { Board } from "@/lib/board/board";
+
+// TODO - Buying foods / pets does not unselect current selection
+// TODO - Temporary stats do not render
+// TODO - End turn is broken (saves something random), bricking the shop
 
 function frozenFromShop(shop: ShopState) {
   return {
     pets: new Set(shop.shopPets.flatMap((p, i) => (p.frozen ? [i] : []))),
     foods: new Set(shop.shopFoods.flatMap((f, i) => (f.frozen ? [i] : []))),
   };
-}
-
-function removeFrozenIndices(frozen: Set<number>, removed: number[]): Set<number> {
-  const next = new Set<number>();
-  for (const i of frozen) {
-    if (removed.includes(i)) continue;
-    next.add(i - removed.filter((r) => r < i).length);
-  }
-  return next;
 }
 
 const PET_MAP = PET_REGISTRY;
@@ -352,7 +346,6 @@ export default function GameClient({
     setNextState(endData.nextState ?? null);
     setGameWon(endData.gameStatus === "WON");
     setPhase("battle");
-
   }
 
   function handleBackToShop() {

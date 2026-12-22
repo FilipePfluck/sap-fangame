@@ -10,6 +10,7 @@ import { z } from "zod";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
 import { Board } from "@/lib/board/board";
 import { EventHandler } from "@/lib/game/eventHandler";
+import { ShopState, Trigger } from "@/lib/types";
 
 const BuyFoodSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -46,9 +47,13 @@ export async function POST(
   if (!state) {
     return Response.json({ error: "Game state not found" }, { status: 404 });
   }
-  const shop = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
+  const shopNow = applyFrozenFlags(
+    state.shop,
+    frozenPetPositions,
+    frozenFoodPositions
+  );
 
-  const shopFood = shop.shopFoods[shopPosition];
+  const shopFood = shopNow.shopFoods[shopPosition];
   if (!shopFood) {
     return Response.json({ error: "Invalid shop position" }, { status: 400 });
   }
@@ -74,15 +79,23 @@ export async function POST(
       shopFood.multiplier
     );
 
-    const newShopFoods = [...shop.shopFoods];
+    const newShopFoods = [...shopNow.shopFoods];
     newShopFoods.splice(shopPosition, 1);
 
-    addLevelUpReward({
-      pack: SHOP_PET_POOL,
-      board,
-      shop,
-      turn: state.turn.turnNumber,
-    });
+    let shop: ShopState = {
+      shopPets: shopNow.shopPets,
+      shopFoods: newShopFoods,
+    };
+
+    const shopRewards = board.getEventsFor(Trigger.earned_shop_reward).length;
+    for (let i = 0; i < shopRewards; i++) {
+      shop = addLevelUpReward({
+        pack: SHOP_PET_POOL,
+        board,
+        shop,
+        turn: state.turn.turnNumber,
+      });
+    }
 
     const ctx = { gold: { delta: 0 }, shop };
     new EventHandler(board, ctx).fireAllStoredTriggers();
