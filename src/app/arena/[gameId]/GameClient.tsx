@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
@@ -16,9 +16,6 @@ import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer from "./PackViewer";
 import Tooltip from "./Tooltip";
-
-// TODO - Buying foods / pets does not unselect current selection
-// TODO - End turn is broken (saves something random), bricking the shop
 
 function frozenFromShop(shop: ShopState) {
   return {
@@ -175,11 +172,7 @@ export default function GameClient({
     const res = await fetch(`/api/game/${gameId}/buy-pet`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        shopPosition,
-        boardPosition,
-        ...frozenBody,
-      }),
+      body: JSON.stringify({ shopPosition, boardPosition, ...frozenBody }),
     });
     const data = await res.json();
     setLoading(false); // Async portion complete
@@ -195,6 +188,7 @@ export default function GameClient({
     const { pets, foods } = frozenFromShop(data.shop);
     setFrozenPets(pets);
     setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleBuyFood(shopPosition: number, boardPosition?: number) {
@@ -218,6 +212,7 @@ export default function GameClient({
     const { pets, foods } = frozenFromShop(data.shop);
     setFrozenPets(pets);
     setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleMove(targetPosition: number) {
@@ -295,6 +290,7 @@ export default function GameClient({
     const { pets, foods } = frozenFromShop(data.shop);
     setFrozenPets(pets);
     setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleRoll() {
@@ -317,6 +313,7 @@ export default function GameClient({
     const { pets, foods } = frozenFromShop(data.shop);
     setFrozenPets(pets);
     setFrozenFoods(foods);
+    setSelectedBoardIndex(null);
   }
 
   async function handleEndTurn() {

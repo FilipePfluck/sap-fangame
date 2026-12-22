@@ -268,6 +268,7 @@ export class ProcessChange {
       // Did some digging and realistically, despite how janky JavaScript / TypeScript is for type safety and
       // immutability, we should be avoiding mutation.  Which is annoying because it involves SO much duplication
       // of data.
+      // TODO - This bricks with Swan
       if (this.ctx.gold == undefined)
         throw new Error("Shop gold must be defined");
       this.ctx.gold.delta += this.change.shop.gaveGold;

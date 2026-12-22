@@ -44,7 +44,10 @@ export async function POST(
   const body = await request.json().catch(() => null);
   const parsed = EndTurnSchema.safeParse(body ?? {});
   if (!parsed.success) {
-    return Response.json({ error: "Invalid request", details: parsed.error.flatten() }, { status: 400 });
+    return Response.json(
+      { error: "Invalid request", details: parsed.error.flatten() },
+      { status: 400 }
+    );
   }
   const { frozenPetPositions, frozenFoodPositions } = parsed.data;
 
@@ -106,11 +109,16 @@ export async function POST(
   const opponentBoard = new Board(opponentTeam, Team.ENEMY);
   const opponentName = matchedSubmission?.playerName ?? null;
 
-  const { result, steps } = new Battle(board, opponentBoard, PET_REGISTRY).result;
+  const { result, steps } = new Battle(board, opponentBoard, PET_REGISTRY)
+    .result;
   const newLives = result === "LOSS" ? lives - 1 : lives;
   const newTrophies = result === "WIN" ? trophies + 1 : trophies;
 
-  const { frozenPets, frozenFoods } = pickFrozenItems(state.shop, frozenPetPositions, frozenFoodPositions);
+  const { frozenPets, frozenFoods } = pickFrozenItems(
+    state.shop,
+    frozenPetPositions,
+    frozenFoodPositions
+  );
 
   const generatedShop = generateShop({
     turn: turnNumber + 1,
@@ -134,7 +142,8 @@ export async function POST(
   const turnGoldDelta =
     preBattleHandler.getGold() + postBattleHandler.getGold();
 
-  const gameStatus = newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
+  const gameStatus =
+    newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
 
   const { battle } = await prisma.$transaction(async (tx) => {
     const battle = await tx.battle.create({
@@ -165,14 +174,17 @@ export async function POST(
       data: {
         gameId,
         turnId: newTurn.id,
-        boardState: toPrismaJson(nextBoard),
+        boardState: toPrismaJson(nextBoard.getData()),
         shopState: nextShop,
         goldRemaining: TURN_GOLD + turnGoldDelta,
       },
     });
 
     if (gameStatus !== "ACTIVE") {
-      await tx.game.update({ where: { id: gameId }, data: { status: gameStatus } });
+      await tx.game.update({
+        where: { id: gameId },
+        data: { status: gameStatus },
+      });
     }
 
     return { battle };
@@ -183,7 +195,7 @@ export async function POST(
     gameStatus,
     battleId: battle.id,
     nextState: {
-      board: nextBoard,
+      board: nextBoard.getData(),
       shop: nextShop,
       gold: TURN_GOLD + turnGoldDelta,
       lives: newLives,

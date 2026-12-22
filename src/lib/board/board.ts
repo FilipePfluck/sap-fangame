@@ -331,13 +331,13 @@ export class Board {
     for (let i = to; i > from; i--) this.swap(i, i - 1);
   }
 
-  sell(i: number, ctx?: Partial<AbilityContext>): number {
+  sell(i: number, ctx: Partial<AbilityContext>): number {
     const pet = this.pets[i];
 
     if (pet === null) return 0;
     const sellValue = pet.getSellValue();
 
-    new EventHandler(this, ctx ?? {}).activateFor(Trigger.sell, [
+    new EventHandler(this, ctx).activateFor(Trigger.sell, [
       LocatedPet.fromIndex(this, i),
     ]);
 
