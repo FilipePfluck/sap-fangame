@@ -16,6 +16,7 @@ import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { givesXP, isFoodTargeted } from "@/lib/foods/food";
+import { ProcessChange } from "../pets/ability";
 
 export type ResolvedBoardState = {
   id: string;
@@ -47,6 +48,12 @@ export type SummonReference = {
   skipsFriendSummoned?: boolean;
   waitsForSpace?: boolean;
 };
+
+
+type SellReturn = {
+  changes: ProcessChange[];
+  sellValue: number;
+}
 
 export class Board {
   private pets: (PetInstance | null)[];
@@ -331,18 +338,19 @@ export class Board {
     for (let i = to; i > from; i--) this.swap(i, i - 1);
   }
 
-  sell(i: number, ctx: Partial<AbilityContext>): number {
+  sell(i: number, ctx: Partial<AbilityContext>): SellReturn {
     const pet = this.pets[i];
 
-    if (pet === null) return 0;
+    if (pet === null) return { changes: [], sellValue: 0 };
     const sellValue = pet.getSellValue();
 
-    new EventHandler(this, ctx).activateFor(Trigger.sell, [
+    const eventHandler = new EventHandler(this, ctx);
+    eventHandler.activateFor(Trigger.sell, [
       LocatedPet.fromIndex(this, i),
     ]);
 
     this.pets[i] = null;
-    return sellValue;
+    return { changes: eventHandler.changes, sellValue };
   }
 
   // Mutates the board and returns if the operation succeeded
@@ -361,7 +369,7 @@ export class Board {
 
     return true;
   }
-  
+
   canFeed(food: FoodType, index?: number): boolean {
     if (isFoodTargeted(food)) {
       const target = index == undefined ? null : this.get(index);

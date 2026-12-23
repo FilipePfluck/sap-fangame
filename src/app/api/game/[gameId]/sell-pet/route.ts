@@ -45,13 +45,11 @@ export async function POST(
     return Response.json({ error: "No pet at board position" }, { status: 400 });
   }
 
-  const baseGoldGain = pet.sellValue;
   const board = new Board(state.board);
   const shop = state.shop;
   const ctx: Partial<AbilityContext> = { team: board, shop };
-  board.sell(boardPosition, ctx);
-
-  const goldDelta = ctx.gold?.delta ?? 0;
+  const { changes, sellValue } = board.sell(boardPosition, ctx);
+  const goldDelta = changes.at(-1)?.ctx.gold?.delta ?? 0;
 
   const boardState = await prisma.boardState.create({
     data: {
@@ -59,7 +57,7 @@ export async function POST(
       turnId: state.turnId,
       boardState: toPrismaJson(ctx.team!.getData()),
       shopState: shop,
-      goldRemaining: state.goldRemaining + baseGoldGain + goldDelta,
+      goldRemaining: state.goldRemaining + sellValue + goldDelta,
     },
   });
 

@@ -1,6 +1,6 @@
 import { AbilityContext, AbilityRelation, Trigger } from "@/lib/types";
 import { BasePerkType, DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
-import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { ProcessChange } from "@/lib/pets/ability";
 
 export const CakePerk: BasePerkType | AbilityPerk = {
   name: "Cake",

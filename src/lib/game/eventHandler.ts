@@ -70,7 +70,7 @@ export class EventHandler {
       );
   }
 
-  getCtx = () => this.changes.at(-1)?.ctx;
+  getCtx = () => this.changes.at(-1)?.ctx ?? this.latestCtx;
   getGold = () => this.getCtx()?.gold?.delta ?? 0;
   getShop = () => this.getCtx()?.shop ?? EMPTY_SHOP;
 
@@ -228,6 +228,7 @@ export class EventHandler {
     if (!isAbilityPerk(perk)) return;
     if (perk.trigger !== trigger) return;
 
+    // TODO - This currently does not properly handle ability perks (ex: Cake, Bread) on the API
     const change = triggerEffect(perk, this.addContext(source, activated));
     this.changes.push(change);
   }
