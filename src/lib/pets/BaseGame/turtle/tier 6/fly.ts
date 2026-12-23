@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/board/board";
 import { ZombieFly } from "@/lib/pets/BaseGame/turtle/token/zombie-fly";
@@ -27,7 +23,7 @@ export const Fly: Readonly<StaticPet> = {
         Trigger.faint,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!hasUses) return [];
 
       return new ProcessChange(ctx, [], {
         queuedSummon: {
@@ -44,7 +40,7 @@ export const Fly: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      }).response;
+      });
     },
   }),
   doesNotActivate: [ZombieFly.name],

@@ -17,7 +17,7 @@ export const Shark: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

@@ -22,7 +22,7 @@ export const Turtle: Readonly<StaticPet> = {
 
       return new ProcessChange(ctx, targets, {
         perk: { type: MelonPerk },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

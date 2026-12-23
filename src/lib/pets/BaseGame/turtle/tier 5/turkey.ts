@@ -16,7 +16,7 @@ export const Turkey: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.source.pet], {
         stats: { value: [3 * ctx.level, ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

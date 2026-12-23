@@ -19,7 +19,7 @@ export const Otter: Readonly<StaticPet> = {
       const friends = ctx.team?.getOther(ctx.source.pet);
       return new ProcessChange(ctx, pickN(friends, ctx.level), {
         stats: { value: [0, 1] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

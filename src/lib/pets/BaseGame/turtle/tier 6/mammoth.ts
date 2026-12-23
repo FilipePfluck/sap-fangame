@@ -16,7 +16,7 @@ export const Mammoth: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

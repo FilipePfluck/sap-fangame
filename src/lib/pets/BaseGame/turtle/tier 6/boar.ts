@@ -16,7 +16,7 @@ export const Boar: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [4 * ctx.level, 2 * ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

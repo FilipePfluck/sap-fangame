@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 4;
 
@@ -23,17 +19,17 @@ export const Dragon: Readonly<StaticPet> = {
       if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
 
       const tier = ctx.bought.pet.tier;
-      if (tier != 1) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (tier != 1) return [];
 
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.pet_buy,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!hasUses) return [];
 
       return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
         stats: { value: [ctx.level, ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

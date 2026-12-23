@@ -1,13 +1,5 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Tag,
-  Trigger,
-} from "@/lib/types";
-import {
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Hedgehog: Readonly<StaticPet> = {
   name: "Hedgehog",
@@ -28,7 +20,7 @@ export const Hedgehog: Readonly<StaticPet> = {
 
       return new ProcessChange(ctx, targets, {
         damage: { value: ctx.level * 2 },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

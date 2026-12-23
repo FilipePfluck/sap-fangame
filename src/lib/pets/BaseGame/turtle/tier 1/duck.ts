@@ -16,7 +16,7 @@ export const Duck: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { stats: { value: [0, ctx.level], for: "Current" } },
-      }).response;
+      });
     },
   }),
   description: (level: number) => `Sell: Give shop pets +${level} health.`,

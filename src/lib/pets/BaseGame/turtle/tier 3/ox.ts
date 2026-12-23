@@ -1,10 +1,6 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 
 export const Ox: Readonly<StaticPet> = {
@@ -24,12 +20,12 @@ export const Ox: Readonly<StaticPet> = {
         Trigger.faint,
         ctx.level
       );
-      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!hasUses) return [];
 
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [1, 0] },
         perk: { type: MelonPerk },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

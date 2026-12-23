@@ -28,7 +28,7 @@ export const Cow: Readonly<StaticPet> = {
             replaced: true,
           },
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

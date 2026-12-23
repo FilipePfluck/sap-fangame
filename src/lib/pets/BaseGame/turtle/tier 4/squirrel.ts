@@ -16,7 +16,7 @@ export const Squirrel: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { discount: { value: ctx.level, food: true } },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

@@ -1,5 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap, GET_EMPTY_ABILITY_RESPONSE, ProcessChange } from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
@@ -15,17 +15,16 @@ export const Seagull: Readonly<StaticPet> = {
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
       const perk = ctx.self.pet.getPerk();
-      if (!perk) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
-      if (ctx.source.pet.getPerk()?.name == perk.name) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!perk) return [];
+      if (ctx.source.pet.getPerk()?.name == perk.name) return [];
 
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.summoned,
         ctx.level
       );
-      if (!hasUses) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.source.pet], { perk: { type: perk } })
-        .response;
+      return new ProcessChange(ctx, [ctx.source.pet], { perk: { type: perk } });
     },
   }),
   description: (level: number) =>

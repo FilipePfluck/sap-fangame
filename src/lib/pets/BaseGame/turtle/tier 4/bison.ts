@@ -1,14 +1,5 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Trigger,
-  Tag
-} from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Bison: Readonly<StaticPet> = {
   name: "Bison",
@@ -26,17 +17,16 @@ export const Bison: Readonly<StaticPet> = {
       const firstBison = ctx.team
         ?.getLiving()
         .filter((p) => p.getType() === "Bison")[0];
-      if (firstBison.getId() !== ctx.self.pet.getId())
-        return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (firstBison.getId() !== ctx.self.pet.getId()) return [];
 
       const hasLevel3Friend = ctx.team
         ?.getOther(ctx.self.pet)
         .some((p) => p.getLevel() === 3);
-      if (!hasLevel3Friend) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (!hasLevel3Friend) return [];
 
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

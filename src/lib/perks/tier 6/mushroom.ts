@@ -1,7 +1,7 @@
 import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
-import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { ProcessChange } from "@/lib/pets/ability";
 import { SummonPriority } from "@/lib/board/board";
 
 export const MushroomPerk: AbilityPerk = {
@@ -13,7 +13,7 @@ export const MushroomPerk: AbilityPerk = {
   relation: AbilityRelation.SELF,
 };
 
-export function mushroomEffect(ctx: AbilityContext): AbilityResponse {
+export function mushroomEffect(ctx: AbilityContext): ProcessChange {
   return new ProcessChange(ctx, [], {
     queuedSummon: {
       reference: {
@@ -29,5 +29,5 @@ export function mushroomEffect(ctx: AbilityContext): AbilityResponse {
       },
       team: Team.PLAYER,
     },
-  }).response;
+  });
 }

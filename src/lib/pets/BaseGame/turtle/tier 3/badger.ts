@@ -1,8 +1,4 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Badger: Readonly<StaticPet> = {
@@ -34,7 +30,7 @@ export const Badger: Readonly<StaticPet> = {
         damage: {
           value: Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level),
         },
-      }).response;
+      });
     },
   }),
   description: (level) =>

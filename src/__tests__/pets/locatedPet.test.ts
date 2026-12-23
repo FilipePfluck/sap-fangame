@@ -4,18 +4,15 @@ import { Board } from "@/lib/board/board";
 import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { pet, staticPet } from "@/__tests__/helpers";
 import { PetInstance } from "@/lib/pets/pet";
-import {
-  AbilityResponse,
-  GET_EMPTY_ABILITY_RESPONSE,
-} from "@/lib/pets/ability";
+import { ProcessChange } from "@/lib/pets/ability";
 
 function createContext(relation: AbilityRelation) {
   const relativePet = new PetInstance(
     {},
     {
       type: staticPet("test", {
-        fn(_ctx: AbilityContext): AbilityResponse {
-          return GET_EMPTY_ABILITY_RESPONSE(_ctx.self);
+        fn(ctx: AbilityContext) {
+          return ProcessChange.noChange(ctx);
         },
         relation,
         trigger: Trigger.pet_buy,

@@ -18,7 +18,7 @@ export const Scorpion: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.self.pet], {
         perk: { type: PeanutPerk },
-      }).response;
+      });
     },
   }),
   description: "Summoned: Gain Peanut perk.",

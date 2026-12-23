@@ -5,9 +5,7 @@ import {
   Trigger,
 } from "@/lib/types";
 import { Tag } from "@/lib/types";
-import {
-  createAbilityMap,
-} from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 
 export const Tiger: Readonly<StaticPet> = {
   name: "Tiger",

@@ -21,7 +21,7 @@ export const Penguin: Readonly<StaticPet> = {
 
       return new ProcessChange(ctx, pickN(targets, 2), {
         stats: { value: [ctx.level, ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

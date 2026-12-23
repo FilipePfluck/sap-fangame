@@ -1,10 +1,6 @@
 import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { numberToText } from "@/lib/utils/flavor-text";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 
 export const Rooster: Readonly<StaticPet> = {
@@ -21,7 +17,7 @@ export const Rooster: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const attack = Math.floor(ctx.self.pet.getAttack() * 0.5);
-      if (attack == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (attack == 0) return [];
 
       return new ProcessChange(ctx, [], {
         queuedSummon: {
@@ -37,7 +33,7 @@ export const Rooster: Readonly<StaticPet> = {
           team: Team.PLAYER,
           quantity: ctx.level,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

@@ -18,7 +18,7 @@ export const Seal: Readonly<StaticPet> = {
       const friends = ctx.team.getOther(ctx.self.pet);
       return new ProcessChange(ctx, pickN(friends, 3), {
         stats: { value: [ctx.level, 0] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

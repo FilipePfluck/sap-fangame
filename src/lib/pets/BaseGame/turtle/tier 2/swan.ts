@@ -16,7 +16,7 @@ export const Swan: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { gaveGold: ctx.level },
-      }).response;
+      });
     },
   }),
   description: (level: number) => `Start of turn: Gain +${level} gold.`,

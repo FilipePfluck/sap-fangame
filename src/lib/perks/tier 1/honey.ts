@@ -1,7 +1,7 @@
 import { AbilityContext, AbilityRelation, Team, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
 import { PetInstance } from "@/lib/pets/pet";
-import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { ProcessChange } from "@/lib/pets/ability";
 import { SummonPriority } from "@/lib/board/board";
 
 export const HoneyPerk: AbilityPerk = {
@@ -13,7 +13,7 @@ export const HoneyPerk: AbilityPerk = {
   relation: AbilityRelation.SELF,
 };
 
-export function honeyEffect(ctx: AbilityContext): AbilityResponse {
+export function honeyEffect(ctx: AbilityContext): ProcessChange {
   return new ProcessChange(ctx, [], {
     queuedSummon: {
       reference: {
@@ -28,5 +28,5 @@ export function honeyEffect(ctx: AbilityContext): AbilityResponse {
       },
       team: Team.PLAYER,
     },
-  }).response;
+  });
 }

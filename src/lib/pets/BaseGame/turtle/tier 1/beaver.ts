@@ -22,7 +22,7 @@ export const Beaver: Readonly<StaticPet> = {
       const friends = ctx.team.getOther(ctx.source.pet);
       return new ProcessChange(ctx, pickN(friends, 2), {
         stats: { value: [ctx.level, 0] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

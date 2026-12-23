@@ -1,8 +1,4 @@
-import {
-  AbilityRelation,
-  StaticPet,
- Tag, Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
 import { pickN } from "@/lib/utils/random";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
@@ -23,7 +19,7 @@ export const Fish: Readonly<StaticPet> = {
 
       return new ProcessChange(ctx, pickN(friends, 2), {
         stats: { value: [ctx.level, ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

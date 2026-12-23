@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import {
-  AbilityResponse,
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Dolphin: Readonly<StaticPet> = {
   name: "Dolphin",
@@ -20,19 +16,19 @@ export const Dolphin: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
 
-      const responses: AbilityResponse[] = [];
+      const changes: ProcessChange[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const alive = ctx.enemyTeam.getLiving();
         if (alive.length === 0) break;
         const target = alive.reduce((lowest, p) =>
           p.getHealth() < lowest.getHealth() ? p : lowest
         );
-        responses.push(
-          new ProcessChange(ctx, [target], { damage: { value: 4 } }).response
+        changes.push(
+          new ProcessChange(ctx, [target], { damage: { value: 4 } })
         );
       }
 
-      return { ...responses[0], targets: responses.map((v) => v.targets[0]) };
+      return changes;
     },
   }),
   description: (level: number) =>

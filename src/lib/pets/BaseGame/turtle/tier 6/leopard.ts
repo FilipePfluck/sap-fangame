@@ -21,7 +21,7 @@ export const Leopard: Readonly<StaticPet> = {
         ctx,
         pickN(ctx.enemyTeam.getLiving(), ctx.level),
         { damage: { value: Math.floor(ctx.self.pet.getAttack() * 0.5) } }
-      ).response;
+      );
     },
   }),
   description: (level: number) =>

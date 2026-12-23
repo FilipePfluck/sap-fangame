@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import {
-  AbilityResponse,
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Elephant: Readonly<StaticPet> = {
   name: "Elephant",
@@ -18,19 +14,16 @@ export const Elephant: Readonly<StaticPet> = {
     trigger: Trigger.after_attack,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const responses: AbilityResponse[] = [];
+      const changes: ProcessChange[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.team.behind(ctx.self.index);
         if (target.length > 0)
-          responses.push(
-            new ProcessChange(ctx, target, { damage: { value: 1 } }).response
+          changes.push(
+            new ProcessChange(ctx, target, { damage: { value: 1 } })
           );
       }
 
-      return {
-        ...responses[0],
-        targets: responses.map((v) => v.targets[0]),
-      };
+      return changes;
     },
   }),
   description: (level: number) =>

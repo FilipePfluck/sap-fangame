@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Crab: Readonly<StaticPet> = {
   name: "Crab",
@@ -19,7 +15,7 @@ export const Crab: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friendly = ctx.team.getOther(ctx.source.pet);
-      if (friendly.length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (friendly.length == 0) return [];
       const healthiest = friendly.reduce((p, healthiest) =>
         p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
@@ -27,7 +23,7 @@ export const Crab: Readonly<StaticPet> = {
 
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [0, healthGain] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

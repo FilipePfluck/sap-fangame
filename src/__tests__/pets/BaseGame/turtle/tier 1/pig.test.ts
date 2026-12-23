@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
-import { AbilityContext, Trigger } from "@/lib/types";
+import { Trigger } from "@/lib/types";
 import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { EventHandler } from "@/lib/game/eventHandler";
@@ -10,10 +10,10 @@ describe("Pig", () => {
     "level $level gives +$level gold",
     ({ level }) => {
       const board = new Board([pet({ type: "Pig", level })]);
-      const ctx: Partial<AbilityContext> = { gold: { delta: 0 } };
-      new EventHandler(board, ctx).activateFor(Trigger.sell, [LocatedPet.fromIndex(board, 0)]);
+      const eventHandler = new EventHandler(board, {});
+      eventHandler.activateFor(Trigger.sell, [LocatedPet.fromIndex(board, 0)]);
 
-      expect(ctx.gold?.delta).toBe(level);
+      expect(eventHandler.getGold()).toBe(level);
     }
   );
 });

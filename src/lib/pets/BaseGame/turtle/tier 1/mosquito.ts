@@ -21,7 +21,7 @@ export const Mosquito: Readonly<StaticPet> = {
         ctx,
         pickN(ctx.enemyTeam.getLiving(), ctx.level),
         { damage: { value: 1 } }
-      ).response;
+      );
     },
   }),
   description: (level: number) =>

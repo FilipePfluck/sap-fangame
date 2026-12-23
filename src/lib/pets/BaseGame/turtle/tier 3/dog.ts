@@ -19,7 +19,7 @@ export const Dog: Readonly<StaticPet> = {
           value: [2 * ctx.level, ctx.level],
           temporary: true,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

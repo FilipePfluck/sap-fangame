@@ -22,7 +22,7 @@ export const Giraffe: Readonly<StaticPet> = {
         ctx,
         ctx.team.allAhead(ctx.self.index).slice(-ctx.level),
         { stats: { value: [1, 1] } }
-      ).response;
+      );
     },
   }),
   description: (level: number) =>

@@ -16,7 +16,7 @@ export const Peacock: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.self.pet], {
         stats: { value: [3 * ctx.level, 0] },
-      }).response;
+      });
     },
   }),
   description: (level: number) => `Hurt: Gain +${3 * level} attack.`,

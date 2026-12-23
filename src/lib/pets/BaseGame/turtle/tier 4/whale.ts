@@ -1,15 +1,5 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Tag,
-  Team,
-  Trigger,
-} from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Tag, Team, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Whale: Readonly<StaticPet> = {
   name: "Whale",
@@ -26,7 +16,7 @@ export const Whale: Readonly<StaticPet> = {
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const target = ctx.team.ahead(ctx.self.index);
-        if (target.length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+        if (target.length == 0) return [];
 
         const swallowed = target[0].clone();
         swallowed.setLevel(ctx.level);
@@ -35,7 +25,7 @@ export const Whale: Readonly<StaticPet> = {
         target[0].setEvent(Trigger.faint, 1);
 
         // TODO - Ability feels a bit specific - should likely still include in ProcessChange
-        return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+        return [];
       },
     },
     {
@@ -43,7 +33,7 @@ export const Whale: Readonly<StaticPet> = {
       relation: AbilityRelation.SELF,
       fn: (ctx) => {
         const released = ctx.self.pet.getStoredPets().pop();
-        if (!released) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+        if (!released) return [];
 
         return new ProcessChange(ctx, [], {
           queuedSummon: {
@@ -54,7 +44,7 @@ export const Whale: Readonly<StaticPet> = {
             },
             team: Team.PLAYER,
           },
-        }).response;
+        });
       },
     }
   ),

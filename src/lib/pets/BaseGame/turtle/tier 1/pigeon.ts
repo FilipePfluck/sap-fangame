@@ -18,7 +18,7 @@ export const Pigeon: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { stocked: { food: BreadCrumbs, quantity: ctx.level } },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

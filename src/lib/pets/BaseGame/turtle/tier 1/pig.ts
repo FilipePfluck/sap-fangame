@@ -16,7 +16,7 @@ export const Pig: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { gaveGold: ctx.level },
-      }).response;
+      });
     },
   }),
   description: (level: number) => `Sell: Gain +${level} gold.`,

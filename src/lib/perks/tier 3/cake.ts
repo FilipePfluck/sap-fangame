@@ -11,6 +11,6 @@ export const CakePerk: BasePerkType | AbilityPerk = {
   relation: AbilityRelation.SELF,
 };
 
-export function cakeEffect(ctx: AbilityContext): AbilityResponse {
-  return new ProcessChange(ctx, [], { sellValue: 1 }).response;
+export function cakeEffect(ctx: AbilityContext): ProcessChange {
+  return new ProcessChange(ctx, [], { sellValue: 1 });
 }

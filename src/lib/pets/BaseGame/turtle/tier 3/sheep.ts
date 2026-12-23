@@ -31,7 +31,7 @@ export const Sheep: Readonly<StaticPet> = {
           team: Team.PLAYER,
           quantity: 2,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

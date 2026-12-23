@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import {
-  AbilityResponse,
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",
@@ -20,16 +16,16 @@ export const Crocodile: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
 
-      const responses: AbilityResponse[] = [];
+      const changes: ProcessChange[] = [];
       for (let i = 0; i < ctx.level; i++) {
         const target = ctx.enemyTeam.back()[0];
         if (!target) break;
-        responses.push(
-          new ProcessChange(ctx, [target], { damage: { value: 8 } }).response
+        changes.push(
+          new ProcessChange(ctx, [target], { damage: { value: 8 } })
         );
       }
 
-      return { ...responses[0], targets: responses.map((v) => v.targets[0]) };
+      return changes;
     },
   }),
   description: (level: number) =>

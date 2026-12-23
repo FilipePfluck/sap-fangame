@@ -1,9 +1,5 @@
 import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Skunk: Readonly<StaticPet> = {
   name: "Skunk",
@@ -20,14 +16,14 @@ export const Skunk: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       const potentialTargets = ctx.enemyTeam.getLiving();
-      if (potentialTargets.length == 0) return GET_EMPTY_ABILITY_RESPONSE(ctx.self);
+      if (potentialTargets.length == 0) return [];
       const target = potentialTargets.reduce((p, healthiest) =>
         p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
 
       return new ProcessChange(ctx, [target], {
         reduce: { value: 0.33 * ctx.level, type: "PERCENTAGE", stat: "HEALTH" },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

@@ -1,13 +1,5 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Tag,
-  Trigger,
-} from "@/lib/types";
-import {
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Horse: Readonly<StaticPet> = {
   name: "Horse",
@@ -24,7 +16,7 @@ export const Horse: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.source.pet], {
         stats: { value: [ctx.level, 0], temporary: true },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

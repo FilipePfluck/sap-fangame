@@ -31,7 +31,7 @@ export const Rat: Readonly<StaticPet> = {
           team: Team.ENEMY,
           quantity: ctx.level,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

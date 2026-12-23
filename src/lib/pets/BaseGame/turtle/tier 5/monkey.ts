@@ -16,7 +16,7 @@ export const Monkey: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [ctx.team.front()[0]], {
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

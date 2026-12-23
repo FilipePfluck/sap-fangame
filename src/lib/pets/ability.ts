@@ -26,7 +26,7 @@ export type Ability = {
   // Ex: Turkey (team: player, relation: friend) - Activates on another pet summoning
   // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
   relation: AbilityRelation;
-  fn: (ctx: AbilityContext) => AbilityResponse;
+  fn: (ctx: AbilityContext) => ProcessChange | ProcessChange[];
 };
 export type AbilityResponse = {
   source: LocatedPet;
@@ -66,6 +66,7 @@ export type ChangeRequest = {
       replaced?: boolean;
       quantity?: number;
       discount?: number;
+      multiplier?: number;
     };
     multiplier?: number;
     discount?: {
@@ -101,29 +102,25 @@ export type TransformPreserve = {
   experience?: boolean;
 };
 
-export const NO_CHANGE_ABILITY = {} as ChangeRequest;
-
-export function GET_EMPTY_ABILITY_RESPONSE(
-  source: LocatedPet
-): AbilityResponse {
-  return {
-    source,
-    targets: [],
-    change: NO_CHANGE_ABILITY,
-  };
-}
 
 // Used to process abilities in a consistent manner using data
 export class ProcessChange {
   response: AbilityResponse;
-  private readonly ctx: AbilityContext;
+  readonly ctx: AbilityContext;
   private readonly targets: PetInstance[];
   private change: ChangeRequest;
+
+  static NO_CHANGE_ABILITY = {} as ChangeRequest;
+
+  static noChange(ctx: AbilityContext) {
+    return new ProcessChange(ctx, [], this.NO_CHANGE_ABILITY, false);
+  }
 
   constructor(
     ctx: AbilityContext,
     targets: PetInstance[],
-    change: ChangeRequest
+    change: ChangeRequest,
+    process?: boolean,
   ) {
     this.ctx = ctx;
     this.targets = targets;
@@ -136,7 +133,7 @@ export class ProcessChange {
     };
 
     logFor(LOG_LEVEL.STANDARD, this.toString());
-    this.process();
+    if (process == undefined || process) this.process();
   }
 
   private process() {
@@ -228,6 +225,7 @@ export class ProcessChange {
 
     const shopAction = new ShopActions(this.ctx);
     const discount = this.change.shop.stocked?.discount ?? 0;
+    const multiplier = this.change.shop.stocked?.multiplier ?? 1;
 
     if (this.change.shop.stocked) {
       if (this.ctx.shop == undefined)
@@ -242,7 +240,8 @@ export class ProcessChange {
       const stockedFood = this.change.shop.stocked.food;
       const stockedPet = this.change.shop.stocked.pet;
       for (let i = 0; i < quantity; i++) {
-        if (stockedFood) shopAction.stockShopFood(stockedFood, { discount });
+        if (stockedFood)
+          shopAction.stockShopFood(stockedFood, { discount, multiplier });
         // TODO - Add support for stocking pets when needed
         if (stockedPet) {
         }
@@ -264,13 +263,7 @@ export class ProcessChange {
     }
 
     if (this.change.shop.gaveGold) {
-      // TODO - Switch to this returning state, rather than mutating state to avoid this from being required
-      // Did some digging and realistically, despite how janky JavaScript / TypeScript is for type safety and
-      // immutability, we should be avoiding mutation.  Which is annoying because it involves SO much duplication
-      // of data.
-      // TODO - This bricks with Swan
-      if (this.ctx.gold == undefined)
-        throw new Error("Shop gold must be defined");
+      if (this.ctx.gold == undefined) this.ctx.gold = { delta: 0 };
       this.ctx.gold.delta += this.change.shop.gaveGold;
     }
 

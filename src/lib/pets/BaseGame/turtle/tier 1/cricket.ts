@@ -1,8 +1,5 @@
 import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
-import {
-  createAbilityMap,
-  ProcessChange,
-} from "@/lib/pets/ability";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 
 export const Cricket: Readonly<StaticPet> = {
@@ -31,7 +28,7 @@ export const Cricket: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

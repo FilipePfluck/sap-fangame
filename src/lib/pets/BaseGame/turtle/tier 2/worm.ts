@@ -21,7 +21,7 @@ export const Worm: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, [], {
         shop: { stocked: { food: APPLE_BY_LEVEL[ctx.level - 1], discount: 1 } },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

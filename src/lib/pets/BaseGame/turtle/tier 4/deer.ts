@@ -31,7 +31,7 @@ export const Deer: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

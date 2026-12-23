@@ -1,6 +1,6 @@
 import { AbilityContext, AbilityRelation, Trigger } from "@/lib/types";
 import { DOES_NOT_DECAY, AbilityPerk } from "@/lib/perks/perk";
-import { AbilityResponse, ProcessChange } from "@/lib/pets/ability";
+import { ProcessChange } from "@/lib/pets/ability";
 
 export const BreadPerk: AbilityPerk = {
   name: "Bread",
@@ -11,8 +11,8 @@ export const BreadPerk: AbilityPerk = {
   relation: AbilityRelation.SELF,
 };
 
-export function breadEffect(ctx: AbilityContext): AbilityResponse {
+export function breadEffect(ctx: AbilityContext): ProcessChange {
   return new ProcessChange(ctx, [ctx.self.pet], {
     stats: { value: [0, 7], temporary: true },
-  }).response;
+  });
 }

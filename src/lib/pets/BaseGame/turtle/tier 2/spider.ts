@@ -1,10 +1,4 @@
-import {
-  AbilityRelation,
-  StaticPet,
-  Tag,
-  Team,
-  Trigger,
-} from "@/lib/types";
+import { AbilityRelation, StaticPet, Tag, Team, Trigger } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
@@ -42,7 +36,7 @@ export const Spider: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

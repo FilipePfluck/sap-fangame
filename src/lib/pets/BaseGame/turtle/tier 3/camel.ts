@@ -16,7 +16,7 @@ export const Camel: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, ctx.team.behind(ctx.self.index), {
         stats: { value: [ctx.level, ctx.level * 2] },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

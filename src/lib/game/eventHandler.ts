@@ -2,7 +2,7 @@ import { AbilityContext, ShopState, Team, Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 import { LOG_LEVEL, logFor } from "@/lib/utils/log";
 import { orderByAttack } from "@/lib/utils/random";
-import { Ability } from "@/lib/pets/ability";
+import { Ability, ProcessChange } from "@/lib/pets/ability";
 import { isAbilityPerk } from "@/lib/perks/perk";
 import { triggerEffect } from "@/lib/perks";
 import { Board } from "@/lib/board/board";
@@ -35,9 +35,10 @@ const sortPair = (pair: LocatedPair) => pair.activated.pet.getAttack();
 export const EMPTY_SHOP: Readonly<ShopState> = { shopPets: [], shopFoods: [] };
 
 export class EventHandler {
+  changes: ProcessChange[];
+  private latestCtx: Partial<AbilityContext>;
   readonly playerTeam: Board;
   private readonly enemyTeam?: Board;
-  private readonly baseContext: Partial<AbilityContext>;
 
   static forBattle(
     playerTeam: Board,
@@ -53,7 +54,8 @@ export class EventHandler {
       this.enemyTeam = ctx.enemyTeam;
       ctx.inShop = false;
     } else ctx.inShop = true;
-    this.baseContext = ctx;
+    this.changes = [];
+    this.latestCtx = ctx;
 
     if (this.playerTeam.getTeam() == Team.ENEMY)
       logFor(
@@ -68,8 +70,9 @@ export class EventHandler {
       );
   }
 
-  getGold = () => this.baseContext.gold?.delta ?? 0;
-  getShop = () => this.baseContext.shop ?? EMPTY_SHOP;
+  getCtx = () => this.changes.at(-1)?.ctx;
+  getGold = () => this.getCtx()?.gold?.delta ?? 0;
+  getShop = () => this.getCtx()?.shop ?? EMPTY_SHOP;
 
   private resolveFaint() {
     let acted = false;
@@ -84,15 +87,14 @@ export class EventHandler {
     if (this.enemyTeam) this.enemyTeam.clearFaintQueue();
 
     // TODO - Player and Opponent team should resolve summons based on attack order, rather than always player first
-    if (this.playerTeam.hasSummons()) {
-    }
-    acted = this.playerTeam.resolveSummonQueue() || acted;
+    if (this.playerTeam.hasSummons())
+      acted = this.playerTeam.resolveSummonQueue() || acted;
     if (this.enemyTeam && this.enemyTeam.hasSummons())
       acted = this.enemyTeam.resolveSummonQueue() || acted;
 
     if (acted) this.fireAllStoredTriggers();
 
-    if (willMarch.player && !this.baseContext.inShop) this.playerTeam.march();
+    if (willMarch.player && !this.latestCtx.inShop) this.playerTeam.march();
     if (this.enemyTeam && willMarch.enemy) this.enemyTeam.march();
   }
 
@@ -201,14 +203,20 @@ export class EventHandler {
       return;
 
     if (trigger != Trigger.ability_activated)
-      this.baseContext.lastTrigger = trigger;
+      this.latestCtx.lastTrigger = trigger;
 
     const ctx = this.addContext(source, activated);
     if (override) ctx.level = override;
     const ability = activated.pet.getAbilities().get(trigger) as Ability;
-    ability.fn(ctx);
 
-    if (!this.baseContext.inShop && trigger != Trigger.ability_activated)
+    const changes = ability.fn(ctx);
+    if (changes instanceof Array) {
+      for (const change of changes) this.changes.push(change);
+    } else {
+      this.changes.push(changes);
+    }
+
+    if (!this.latestCtx.inShop && trigger != Trigger.ability_activated)
       this.fireFor(Trigger.ability_activated, [locatedPair.activated]);
   }
 
@@ -220,7 +228,8 @@ export class EventHandler {
     if (!isAbilityPerk(perk)) return;
     if (perk.trigger !== trigger) return;
 
-    triggerEffect(perk, this.addContext(source, activated));
+    const change = triggerEffect(perk, this.addContext(source, activated));
+    this.changes.push(change);
   }
 
   // Adds relational sources, including the source, activated, team, and enemy team, to the context
@@ -228,9 +237,11 @@ export class EventHandler {
     source: LocatedPet,
     activated: LocatedPet
   ): AbilityContext {
+    if (this.changes.length > 0) this.latestCtx = this.changes.at(-1)!.ctx;
+
     if (this.enemyTeam == undefined)
       return {
-        ...this.baseContext,
+        ...this.latestCtx,
         source: source,
         self: activated,
         team: this.playerTeam,
@@ -243,7 +254,7 @@ export class EventHandler {
       source.team == Team.PLAYER ? this.enemyTeam : this.playerTeam;
 
     return {
-      ...this.baseContext,
+      ...this.latestCtx,
       source: source,
       self: activated,
       team,

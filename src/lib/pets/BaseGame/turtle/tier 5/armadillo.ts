@@ -19,7 +19,7 @@ export const Armadillo: Readonly<StaticPet> = {
         ctx,
         [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()],
         { stats: { value: [0, 8 * ctx.level] } }
-      ).response;
+      );
     },
   }),
   description: (level: number) =>
