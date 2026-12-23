@@ -7,6 +7,7 @@ import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { getPerkTooltipText } from "@/lib/foods";
 import Tooltip from "./Tooltip";
 import { computeLevel } from "@/lib/board/board";
+import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
 type BoardSlotProps = {
   pet: PetData | null;
@@ -72,21 +73,5 @@ export default function BoardSlot({
         <span className="text-zinc-300 dark:text-zinc-600 text-lg">+</span>
       )}
     </button>
-  );
-}
-
-function StatDisplay({ pet }: { pet: PetData }) {
-  const trueAttack = pet.attack + pet.tempAttack;
-  const trueHealth = pet.health + pet.tempHealth;
-  const underline = [
-    pet.tempAttack > 0 ? "underline" : "",
-    pet.tempHealth > 0 ? "underline" : "",
-  ];
-  return (
-    <span className="text-xs text-zinc-500 dark:text-zinc-400">
-      <span className={underline[0]}>{trueAttack}</span>
-      <span>/</span>
-      <span className={underline[1]}>{trueHealth}</span>
-    </span>
   );
 }

@@ -9,6 +9,8 @@ import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
 import Tooltip from "./Tooltip";
+import { computeLevel } from "@/lib/board/board";
+import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
 type BattleData = {
   opponentTeam: PetData[];
@@ -189,7 +191,7 @@ function PetCard({
     >
       {sprite ? (
         <Tooltip
-          text={getPetTooltipText(PET_REGISTRY[pet.type], pet.level)}
+          text={getPetTooltipText(PET_REGISTRY[pet.type], computeLevel(pet.xp))}
         >
           <div
             className="relative w-10 h-10"
@@ -201,9 +203,7 @@ function PetCard({
       ) : (
         <span className="text-xs font-semibold">{pet.type}</span>
       )}
-      <span className="text-xs text-zinc-500 dark:text-zinc-400">
-        {pet.attack}/{pet.health}
-      </span>
+      <StatDisplay pet={pet}></StatDisplay>
       {pet.perk && FOOD_SPRITES[pet.perk.name] && (
         <Tooltip
           text={getPerkTooltipText(pet.perk.name)}

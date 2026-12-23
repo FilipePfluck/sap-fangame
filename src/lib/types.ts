@@ -17,7 +17,6 @@ export type PetData = {
   maxHealth: number;
   perk: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   xp: number;
-  // TODO - Retrofit tests to remove "optional" tag
   sellValue: number;
   // Portions of attack/health already included above that are removed at the
   // start of the next turn (e.g. Horse's shop buff).
