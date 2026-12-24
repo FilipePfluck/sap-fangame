@@ -15,7 +15,6 @@ const MergeSchema = z.object({
   ...FrozenPositionsShape,
 });
 
-// TODO - Overhaul this -- too much internal logic, rather than referencing external methods
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ gameId: string }> }

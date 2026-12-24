@@ -302,6 +302,23 @@ export class PetInstance {
     return this.removeHealth(Math.ceil(this.getHealth() * fraction));
   }
 
+  // Returns value removed
+  removeAttack(value: number) {
+    const toRemove = Math.min(value, this.getAttack() - 1);
+    if (toRemove < 0) return 0;
+    this.data.tempAttack -= toRemove;
+    if (this.data.tempAttack < 0) {
+      this.data.attack += this.data.tempAttack;
+      this.data.tempHealth = 0;
+    }
+    return toRemove;
+  }
+
+  // Returns value removed
+  removePercentageAttack(fraction: number) {
+    return this.removeAttack(Math.ceil(this.getAttack() * fraction));
+  }
+
   // Deal damage to the targetPet while logging relevant events (Hurt, Knockout, Faint)
   attack(targetPet: PetInstance) {
     const { damage, instantKill, decayPerk } = this.getDamage();

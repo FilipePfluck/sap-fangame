@@ -168,7 +168,6 @@ export function stockFood(
   justStocked.add(item);
 }
 
-// TODO - Consider better option for organizing this
 export type LevelUpContext = {
   board: Board;
   shop: ShopState;

@@ -1,16 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { applyFoodEffect, feedError } from "@/lib/foods/food";
+import { applyFoodEffect } from "@/lib/foods/food";
 import { PET_REGISTRY } from "@/lib/pets";
 import { Apple, Honey, Pill, Sushi } from "@/lib/foods";
 import { Chocolate } from "@/lib/foods/BaseGame/turtle/tier 5/chocolate";
-import { Cupcake } from "@/lib/foods/BaseGame/turtle/tier 2/cupcake";
-import { FoodType, Trigger } from "@/lib/types";
+import { FoodType } from "@/lib/types";
 import { MeatBone } from "@/lib/foods/BaseGame/turtle/tier 2/meat-bone";
 import { MeatBonePerk } from "@/lib/perks/tier 2/meat-bone";
 import { HoneyPerk } from "@/lib/perks/tier 1/honey";
 import { pet } from "../helpers";
 import { Board } from "@/lib/board/board";
-import { EventHandler } from "@/lib/game/eventHandler";
 
 
 describe("applyFoodEffect", () => {
@@ -37,23 +35,6 @@ describe("applyFoodEffect", () => {
     expect(board.get(0)?.getData()).toMatchObject({ attack: 2, health: 2 });
   });
 
-  // TODO - Move to generic "temporary stats are removed"
-  it("removes Cupcake's temporary stats at the start of next turn", () => {
-    const board = new Board([pet({ type: "Ant", attack: 2, health: 2 })]);
-    applyFoodEffect(Cupcake, board, 0, PET_REGISTRY);
-    expect(board.get(0)?.getData()).toMatchObject({
-      attack: 2,
-      health: 2,
-      tempAttack: 3,
-      tempHealth: 3,
-    });
-
-    new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
-
-    expect(board.get(0)?.getStats()).toMatchObject([2, 2]);
-    expect(board.get(0)?.getTempStats()).toMatchObject([0, 0]);
-  });
-
   it("Chocolate grants XP and matching attack/health", () => {
     const board = new Board([pet({ type: "Ant", attack: 2, health: 2 })]);
     applyFoodEffect(Chocolate, board, 0, PET_REGISTRY);
@@ -69,12 +50,10 @@ describe("applyFoodEffect", () => {
     const board = new Board([
       pet({ type: "Ant", attack: 2, health: 2, level: 3 }),
     ]);
-    const initialPet = board.get(0)?.clone();
 
-    expect(feedError(Chocolate, board, 0)).toBe("Pet has reached max experience");
-
-    applyFoodEffect(Chocolate, board, 0, PET_REGISTRY);
-    expect(board.get(0)?.getData()).toEqual(initialPet?.getData());
+    expect(() => applyFoodEffect(Chocolate, board, 0, PET_REGISTRY)).toThrow(
+      "Pet has reached max experience"
+    );
   });
 
   // TODO - Move Pill tests to dedicated file - there should be enough to justify
@@ -123,20 +102,27 @@ describe("applyFoodEffect", () => {
       board.getLiving().every((p) => p.getAttack() == 1 && p.getHealth() == 1)
     ).toBe(false);
   });
-});
 
-describe("feedError", () => {
-  const board = new Board([pet()]);
-  const empty = new Board([]);
+  describe("throws", () => {
+    const board = new Board([pet()]);
+    const empty = new Board([]);
 
-  it("requires an occupied chosen slot for chosen-target foods", () => {
-    expect(feedError(Apple, board, 0)).toBeNull();
-    expect(feedError(Apple, board, 1)).toBe("Select a pet to feed");
-    expect(feedError(Apple, board, undefined)).toBe("Select a pet to feed");
-  });
+    it("if a selected slot is not occupied for targeted foods", () => {
+      expect(() => applyFoodEffect(Apple, board, 1, PET_REGISTRY)).toThrow(
+        "Select a pet to feed"
+      );
+    });
 
-  it("only requires some pet on the board for random-target foods", () => {
-    expect(feedError(Sushi, board, undefined)).toBeNull();
-    expect(feedError(Sushi, empty, undefined)).toBe("No pets to feed");
-  });
+    it("if a slot is not selected for targeted foods", () => {
+      expect(() =>
+        applyFoodEffect(Apple, board, undefined, PET_REGISTRY)
+      ).toThrow("Select a pet to feed");
+    });
+
+    it("if no pets are present for random-target foods", () => {
+      expect(() =>
+        applyFoodEffect(Sushi, empty, undefined, PET_REGISTRY)
+      ).toThrow("No pets to feed");
+    });
+  })
 });

@@ -132,6 +132,7 @@ export async function POST(
   // the new turn's shop (so it can e.g. discount or stock it) — battle itself
   // stays fully ephemeral and never mutates persisted state.
   const postBattleHandler = new EventHandler(preBattleBoard, {
+    ...preBattleHandler.getCtx(),
     team: preBattleBoard,
     shop: generatedShop,
   });

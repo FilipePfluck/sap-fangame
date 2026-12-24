@@ -3,7 +3,6 @@ import { pet } from "@/__tests__/helpers";
 import { simulateBattle } from "@/lib/game/battle";
 import { PET_REGISTRY } from "@/lib/pets";
 
-// TODO - Fix Coconut to fix test, currently attacks bypass it
 describe("Gorilla", () => {
   it.each([
     { level: 1, expectedOn: [1] },

@@ -4,7 +4,6 @@ import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/board/board";
 import { Team } from "@/lib/types";
 
-// TODO - Tests are failing because Badger is receiving the incorrect team (ctx.team = enemyTeam and ctx.enemyTeam = team)
 describe("Badger", () => {
   it.each([
     { level: 1, ability: "50%", allyHealth: 3 },

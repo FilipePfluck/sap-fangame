@@ -162,8 +162,10 @@ export class ProcessChange {
     if (this.change.reduce == undefined) return;
     const value = this.change.reduce.value;
 
-    // TODO - Implement
     if (this.change.reduce.stat == "ATTACK") {
+      if (this.change.reduce.type == "FLAT") target.removeAttack(value);
+      if (this.change.reduce.type == "PERCENTAGE")
+        target.removePercentageAttack(value);
     }
 
     if (this.change.reduce.stat == "HEALTH") {
