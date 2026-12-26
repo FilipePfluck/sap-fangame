@@ -194,25 +194,25 @@ describe("generateShop", () => {
 
   it("returns 3 pet slots and 1 food slot at turn 1", () => {
     const shop = generateShop({ turn: 1, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
-    expect(shop.pets).toHaveLength(3);
-    expect(shop.foods).toHaveLength(1);
+    expect(shop.shopPets).toHaveLength(3);
+    expect(shop.shopFoods).toHaveLength(1);
   });
 
   it("returns 4 pet slots and 2 food slots at turn 5", () => {
     const shop = generateShop({ turn: 5, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
-    expect(shop.pets).toHaveLength(4);
-    expect(shop.foods).toHaveLength(2);
+    expect(shop.shopPets).toHaveLength(4);
+    expect(shop.shopFoods).toHaveLength(2);
   });
 
   it("returns 5 pet slots at turn 9", () => {
     const shop = generateShop({ turn: 9, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
-    expect(shop.pets).toHaveLength(5);
+    expect(shop.shopPets).toHaveLength(5);
   });
 
   it("all turn-1 pets are tier-1 pets", () => {
     const shop = generateShop({ turn: 1, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
     const tier1Names = new Set(SHOP_PET_POOL.filter((p) => p.tier === 1).map((p) => p.name));
-    for (const pet of shop.pets) {
+    for (const pet of shop.shopPets) {
       expect(tier1Names.has(pet.type)).toBe(true);
       expect(pet.frozen).toBe(false);
     }
@@ -221,8 +221,8 @@ describe("generateShop", () => {
   it("all turn-1 foods are tier-1 foods", () => {
     const shop = generateShop({ turn: 1, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
     const tier1FoodNames = new Set(SHOP_FOOD_POOL.filter((f) => f.tier === 1).map((f) => f.name));
-    expect(tier1FoodNames.has(shop.foods[0].type)).toBe(true);
-    expect(shop.foods[0].frozen).toBe(false);
+    expect(tier1FoodNames.has(shop.shopFoods[0].type)).toBe(true);
+    expect(shop.shopFoods[0].frozen).toBe(false);
   });
 
   it("preserves frozen pets at the front", () => {
@@ -233,9 +233,9 @@ describe("generateShop", () => {
       foodTypes: SHOP_FOOD_POOL,
       frozenPets,
     });
-    expect(shop.pets).toHaveLength(3);
-    expect(shop.pets[0].frozen).toBe(true);
-    expect(shop.pets[0].type).toBe("Sloth");
+    expect(shop.shopPets).toHaveLength(3);
+    expect(shop.shopPets[0].frozen).toBe(true);
+    expect(shop.shopPets[0].type).toBe("Sloth");
   });
 
   it("preserves frozen foods at the front", () => {
@@ -246,9 +246,9 @@ describe("generateShop", () => {
       foodTypes: SHOP_FOOD_POOL,
       frozenFoods,
     });
-    expect(shop.foods).toHaveLength(1);
-    expect(shop.foods[0].frozen).toBe(true);
-    expect(shop.foods[0].type).toBe("Apple");
+    expect(shop.shopFoods).toHaveLength(1);
+    expect(shop.shopFoods[0].frozen).toBe(true);
+    expect(shop.shopFoods[0].type).toBe("Apple");
   });
 
   it("preserves multiple frozen pets and fills remaining slots", () => {
@@ -262,10 +262,10 @@ describe("generateShop", () => {
       foodTypes: SHOP_FOOD_POOL,
       frozenPets,
     });
-    expect(shop.pets).toHaveLength(3);
-    expect(shop.pets[0].frozen).toBe(true);
-    expect(shop.pets[1].frozen).toBe(true);
-    expect(shop.pets[2].frozen).toBe(false);
+    expect(shop.shopPets).toHaveLength(3);
+    expect(shop.shopPets[0].frozen).toBe(true);
+    expect(shop.shopPets[1].frozen).toBe(true);
+    expect(shop.shopPets[2].frozen).toBe(false);
   });
 
   it("does not exceed slot count when frozen items fill all slots", () => {
@@ -280,35 +280,35 @@ describe("generateShop", () => {
       foodTypes: SHOP_FOOD_POOL,
       frozenPets,
     });
-    expect(shop.pets).toHaveLength(3);
-    expect(shop.pets.every((p) => p.frozen)).toBe(true);
+    expect(shop.shopPets).toHaveLength(3);
+    expect(shop.shopPets.every((p) => p.frozen)).toBe(true);
   });
 
   it("returns no pets when pack is empty", () => {
     const shop = generateShop({ turn: 1, pack: [], foodTypes: SHOP_FOOD_POOL });
-    expect(shop.pets).toHaveLength(0);
+    expect(shop.shopPets).toHaveLength(0);
   });
 
   it("returns no foods when food pool is empty", () => {
     const shop = generateShop({ turn: 1, pack: SHOP_PET_POOL, foodTypes: [] });
-    expect(shop.foods).toHaveLength(0);
+    expect(shop.shopFoods).toHaveLength(0);
   });
 
   it("unlocks tier-2 pets at turn 3", () => {
     const shop = generateShop({ turn: 3, pack: MULTI_TIER_PETS, foodTypes: MULTI_TIER_FOODS });
-    const types = shop.pets.map((p) => p.type);
+    const types = shop.shopPets.map((p) => p.type);
     // Both tiers are in the pool so Tiger can appear
     expect(types.every((t) => t === "Sloth" || t === "Tiger")).toBe(true);
   });
 
   it("only shows tier-1 pets at turn 1 when pool has multiple tiers", () => {
     const shop = generateShop({ turn: 1, pack: MULTI_TIER_PETS, foodTypes: MULTI_TIER_FOODS });
-    expect(shop.pets.every((p) => p.type === "Sloth")).toBe(true);
+    expect(shop.shopPets.every((p) => p.type === "Sloth")).toBe(true);
   });
 
   it("only shows tier-1 foods at turn 1 when pool has multiple tiers", () => {
     const shop = generateShop({ turn: 1, pack: MULTI_TIER_PETS, foodTypes: MULTI_TIER_FOODS });
-    expect(shop.foods.every((f) => f.type === "Apple")).toBe(true);
+    expect(shop.shopFoods.every((f) => f.type === "Apple")).toBe(true);
   });
 
   it("surfaces real tier-2 pets at turn 3 using the actual pack", () => {
@@ -317,7 +317,7 @@ describe("generateShop", () => {
     let sawTier2 = false;
     for (let i = 0; i < 50; i++) {
       const shop = generateShop({ turn: 3, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
-      for (const p of shop.pets) {
+      for (const p of shop.shopPets) {
         expect(unlockedNames.has(p.type)).toBe(true);
         if (tier2Names.has(p.type)) sawTier2 = true;
       }
@@ -330,7 +330,7 @@ describe("generateShop", () => {
     let sawTier6 = false;
     for (let i = 0; i < 50; i++) {
       const shop = generateShop({ turn: 11, pack: SHOP_PET_POOL, foodTypes: SHOP_FOOD_POOL });
-      if (shop.pets.some((p) => tier6Names.has(p.type))) sawTier6 = true;
+      if (shop.shopPets.some((p) => tier6Names.has(p.type))) sawTier6 = true;
     }
     expect(sawTier6).toBe(true);
   });
@@ -374,9 +374,9 @@ describe("generateShop", () => {
       foodTypes: [TIER1_FOOD],
       frozenFoods: [frozen],
     });
-    expect(shop.foods[0].discount).toBe(1);
-    expect(shop.foods.length).toBeGreaterThan(1);
-    expect(shop.foods.slice(1).every((f) => f.discount === undefined)).toBe(true);
+    expect(shop.shopFoods[0].discount).toBe(1);
+    expect(shop.shopFoods.length).toBeGreaterThan(1);
+    expect(shop.shopFoods.slice(1).every((f) => f.discount === undefined)).toBe(true);
   });
 });
 

@@ -61,7 +61,7 @@ describe("addLevelUpReward", () => {
   it("appends after existing shop pets without changing them", () => {
     const board = new Board([pet()]);
     board.get(0)?.logEvent(Trigger.earned_shop_reward);
-    const shop = { pets: [{ type: "Sloth", frozen: true }], foods: [] };
+    const shop = { shopPets: [{ type: "Sloth", frozen: true }], shopFoods: [] };
     const updated = addLevelUpReward({ board, pack: SHOP_PET_POOL, shop, turn: 1 });
 
     expect(updated.shopPets).toHaveLength(3);
@@ -110,7 +110,7 @@ describe("addLevelUpReward", () => {
     const board = new Board([pet()]);
     board.get(0)?.logEvent(Trigger.earned_shop_reward);
     const initialShop = {
-      pets: [
+      shopPets: [
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
@@ -121,7 +121,7 @@ describe("addLevelUpReward", () => {
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
       ],
-      foods: [],
+      shopFoods: [],
     };
     const shop = addLevelUpReward({
       board,
@@ -138,7 +138,7 @@ describe("addLevelUpReward", () => {
     const board = new Board([pet()]);
     board.get(0)?.logEvent(Trigger.earned_shop_reward);
     const initialShop = {
-      pets: [
+      shopPets: [
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
@@ -150,7 +150,7 @@ describe("addLevelUpReward", () => {
         { type: "Sloth", frozen: true },
         { type: "Sloth", frozen: true },
       ],
-      foods: [],
+      shopFoods: [],
     };
     const shop = addLevelUpReward({
       board,
@@ -167,7 +167,7 @@ describe("addLevelUpReward", () => {
     const board = new Board([pet()]);
     board.get(0)?.logEvent(Trigger.earned_shop_reward);
     const initialShop = {
-      pets: [
+      shopPets: [
         { type: "Old0", frozen: false },
         { type: "Old1", frozen: false },
         { type: "Old2", frozen: false },
@@ -176,7 +176,7 @@ describe("addLevelUpReward", () => {
         { type: "Old5", frozen: false },
         { type: "Old6", frozen: false },
       ],
-      foods: [
+      shopFoods: [
         { type: "Apple", frozen: false },
         { type: "Honey", frozen: false },
         { type: "Garlic", frozen: false },
