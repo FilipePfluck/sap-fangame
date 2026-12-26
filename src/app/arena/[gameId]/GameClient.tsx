@@ -189,6 +189,7 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
 
   async function handleBuyFood(shopPosition: number, boardPosition?: number) {
@@ -213,6 +214,7 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
 
   async function handleMove(targetPosition: number) {
@@ -240,6 +242,7 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
 
   async function handleMerge(targetPosition: number) {
@@ -248,7 +251,11 @@ export default function GameClient({
     const res = await fetch(`/api/game/${gameId}/merge`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ from: selectedBoardIndex, to: targetPosition, ...frozenBody }),
+      body: JSON.stringify({
+        from: selectedBoardIndex,
+        to: targetPosition,
+        ...frozenBody,
+      }),
     });
     const data = await res.json();
     setLoading(false);
@@ -264,7 +271,9 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
+
 
   async function handleSellPet() {
     setLoading(true);
@@ -291,6 +300,7 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
 
   async function handleRoll() {
@@ -314,6 +324,7 @@ export default function GameClient({
     setFrozenPets(pets);
     setFrozenFoods(foods);
     setSelectedBoardIndex(null);
+    setSelectedItem(null);
   }
 
   async function handleEndTurn() {
