@@ -53,8 +53,8 @@ export class PetInstance {
   }
 
   static fromMerge(a: PetInstance, b: PetInstance): PetInstance {
-    if (a.getType() !== b.getType())
-      throw new Error("Pets must be the same type to merge");
+    const error = PetInstance.getMergeError(a, b);
+    if (error !== "") throw new Error(error);
 
     if (a.getLevel() == MAX_PET_LEVEL || b.getLevel() == MAX_PET_LEVEL)
       throw new Error("Pet has reached max experience");
@@ -92,8 +92,18 @@ export class PetInstance {
     return newPet;
   }
 
+  static getMergeError(a: PetInstance, b: PetInstance): string {
+    if (a.getType() !== b.getType())
+      return "Pets must be the same type to merge";
+
+    if (a.getLevel() == MAX_PET_LEVEL || b.getLevel() == MAX_PET_LEVEL)
+      return "Pet has reached max experience";
+
+    return "";
+  }
+
   private static isStackingLevel2s(a: PetInstance, b: PetInstance) {
-    return (a.getLevel() == 2 && b.getLevel() == 2);
+    return a.getLevel() == 2 && b.getLevel() == 2;
   }
 
   constructor(data: Partial<PetData>, args?: OptionalConstructor) {
