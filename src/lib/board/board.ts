@@ -184,7 +184,7 @@ export class Board {
     const marchedArray: (PetInstance | null)[] = this.pets.filter(
       (p) => p != null
     );
-    while (marchedArray.length > MAX_TEAM_SIZE) marchedArray.push(null);
+    while (marchedArray.length < MAX_TEAM_SIZE) marchedArray.push(null);
 
     if (marchedArray != this.pets)
       logFor(
