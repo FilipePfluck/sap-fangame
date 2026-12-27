@@ -250,7 +250,7 @@ export class EventHandler {
       };
 
     const team =
-      source.team == Team.PLAYER ? this.playerTeam : this.enemyTeam;
+      activated.team == Team.PLAYER ? this.playerTeam : this.enemyTeam;
     const enemyTeam =
       source.team == Team.PLAYER ? this.enemyTeam : this.playerTeam;
 
