@@ -216,7 +216,7 @@ export class EventHandler {
       this.changes.push(changes);
     }
 
-    if (!this.latestCtx.inShop && trigger != Trigger.ability_activated)
+    if (!this.latestCtx?.inShop && trigger != Trigger.ability_activated)
       this.fireFor(Trigger.ability_activated, [locatedPair.activated]);
   }
 
