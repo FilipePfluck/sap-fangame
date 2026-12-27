@@ -2,19 +2,20 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShopState, PetData, ApiBoard } from "@/lib/types";
-import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
+import { ApiBoard, PetData, ShopState } from "@/lib/types";
+import { getPetTooltipText, PET_REGISTRY } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { isFoodTargeted } from "@/lib/foods/food";
-import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
+import { getFoodCost, getPetCost } from "@/lib/game/costs";
 import { PetInstance } from "@/lib/pets/pet";
-import { STARTING_LIVES } from "@/lib/rules";
-import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
+import { FOOD_SPRITES, PET_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
 import BoardSlot from "./BoardSlot";
-import BattleView from "./BattleView";
-import PackViewer from "./PackViewer";
-import Tooltip from "./Tooltip";
+import BattleView from "./Battle/BattleView";
+import { HUD } from "@/app/arena/[gameId]/Shop/HUD/HUD";
+import { ErrorBanner } from "@/app/arena/[gameId]/Shop/HUD/ErrorBanner";
+import PackViewer from "@/app/arena/[gameId]/Shop/PackViewer";
+import { ActionsBar } from "@/app/arena/[gameId]/Shop/ActionsBar/ActionsBar";
 
 function frozenFromShop(shop: ShopState) {
   return {
@@ -26,7 +27,7 @@ function frozenFromShop(shop: ShopState) {
 const PET_MAP = PET_REGISTRY;
 const FOOD_MAP = FOOD_REGISTRY;
 
-type BattleData = {
+export type BattleData = {
   opponentTeam: PetData[];
   opponentName: string | null;
   result: "WIN" | "DRAW" | "LOSS";
@@ -37,7 +38,7 @@ type BattleData = {
   }>;
 };
 
-type NextState = {
+export type NextState = {
   board: ApiBoard;
   shop: ShopState;
   gold: number;
@@ -45,6 +46,13 @@ type NextState = {
   trophies: number;
   turn: number;
 };
+
+export type FrozenBody = {
+  frozenPetPositions: number[];
+  frozenFoodPositions: number[];
+};
+
+export type Phase = "shop" | "battle";
 
 type GameClientProps = {
   gameId: string;
@@ -67,7 +75,7 @@ export default function GameClient({
 }: GameClientProps) {
   const router = useRouter();
 
-  const [phase, setPhase] = useState<"shop" | "battle">("shop");
+  const [phase, setPhase] = useState<Phase>("shop");
   const [apiBoard, setApiBoard] = useState<ApiBoard>(initialBoard);
   const [shop, setShop] = useState<ShopState>(initialShop);
   const [gold, setGold] = useState(initialGold);
@@ -83,13 +91,12 @@ export default function GameClient({
     null
   );
   const [frozenPets, setFrozenPets] = useState<Set<number>>(() => {
-    console.log(initialShop);
     return frozenFromShop(initialShop).pets;
   });
   const [frozenFoods, setFrozenFoods] = useState<Set<number>>(
     () => frozenFromShop(initialShop).foods
   );
-  const frozenBody = {
+  const frozenBody: FrozenBody = {
     frozenPetPositions: [...frozenPets],
     frozenFoodPositions: [...frozenFoods],
   };
@@ -102,20 +109,27 @@ export default function GameClient({
   const [packViewerOpen, setPackViewerOpen] = useState(false);
 
   const selectedFoodDef =
-    selectedItem?.kind === "food" ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type] : undefined;
-  const selectedFoodNeedsTarget = !selectedFoodDef || isFoodTargeted(selectedFoodDef);
+    selectedItem?.kind === "food"
+      ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type]
+      : undefined;
+  const selectedFoodNeedsTarget =
+    !selectedFoodDef || isFoodTargeted(selectedFoodDef);
 
   function handleSelectShopPet(index: number) {
     setSelectedBoardIndex(null);
     setSelectedItem((prev) =>
-      prev?.kind === "pet" && prev.index === index ? null : { kind: "pet", index }
+      prev?.kind === "pet" && prev.index === index
+        ? null
+        : { kind: "pet", index }
     );
   }
 
   function handleSelectShopFood(index: number) {
     setSelectedBoardIndex(null);
     setSelectedItem((prev) =>
-      prev?.kind === "food" && prev.index === index ? null : { kind: "food", index }
+      prev?.kind === "food" && prev.index === index
+        ? null
+        : { kind: "food", index }
     );
   }
 
@@ -161,7 +175,9 @@ export default function GameClient({
     } else {
       const pet = apiBoard[boardPosition];
       if (!pet) return;
-      setSelectedBoardIndex((prev) => (prev === boardPosition ? null : boardPosition));
+      setSelectedBoardIndex((prev) =>
+        prev === boardPosition ? null : boardPosition
+      );
     }
   }
 
@@ -174,6 +190,9 @@ export default function GameClient({
       return;
     }
 
+    console.log("Updating state!");
+    console.log("New API board:");
+    console.log(data.board);
     setApiBoard(data.board);
     setShop(data.shop);
     setGold(data.gold);
@@ -232,7 +251,6 @@ export default function GameClient({
     await updateState(res);
   }
 
-
   async function handleSellPet() {
     setLoading(true);
     const res = await fetch(`/api/game/${gameId}/sell-pet`, {
@@ -244,46 +262,6 @@ export default function GameClient({
       }),
     });
     await updateState(res);
-  }
-
-  async function handleRoll() {
-    setLoading(true);
-    const res = await fetch(`/api/game/${gameId}/roll`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...frozenBody,
-      }),
-    });
-    await updateState(res);
-  }
-
-  async function handleEndTurn() {
-    setLoading(true);
-    const endRes = await fetch(`/api/game/${gameId}/end`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...frozenBody,
-      }),
-    });
-
-    const endData = await endRes.json();
-    if (!endRes.ok) {
-      setError(endData.error ?? "Something went wrong");
-      setLoading(false);
-      return;
-    }
-
-    const watchRes = await fetch(
-      `/api/game/${gameId}/watch/${endData.battleId}`
-    );
-    const battle = await watchRes.json();
-    setLoading(false);
-    setBattleData(battle);
-    setNextState(endData.nextState ?? null);
-    setGameWon(endData.gameStatus === "WON");
-    setPhase("battle");
   }
 
   function handleBackToShop() {
@@ -309,52 +287,28 @@ export default function GameClient({
   }
 
   const hasShopSelection = selectedItem !== null;
-  const hasBoardSelection = selectedBoardIndex !== null && selectedItem === null;
+  const hasBoardSelection =
+    selectedBoardIndex !== null && selectedItem === null;
 
   return (
     <div className="flex flex-col flex-1 items-center bg-zinc-50 dark:bg-black font-sans py-8 px-4">
       <div className="w-full max-w-2xl flex flex-col gap-6">
-        {/* Error banner */}
-        {error && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 rounded-md bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-600 dark:text-red-400"
-          >
-            <span>{error}</span>
-            <button
-              onClick={() => setError(null)}
-              className="ml-auto font-bold leading-none"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        {/* HUD */}
-        <div className="flex items-center justify-between text-sm font-medium text-zinc-600 dark:text-zinc-400">
-          <span>
-            Lives: {Array.from({ length: lives }, (_, i) => (
-              <span key={i} className="text-red-500">♥</span>
-            ))}
-            {Array.from({ length: STARTING_LIVES - lives }, (_, i) => (
-              <span key={i} className="text-zinc-300 dark:text-zinc-600">♥</span>
-            ))}
-          </span>
-          <span>Turn {turn}</span>
-          <span>Trophies: {trophies}</span>
-          <span className="font-bold text-yellow-600 dark:text-yellow-400">{gold}g</span>
-        </div>
+        <ErrorBanner error={error} setError={setError}></ErrorBanner>
+        <HUD lives={lives} trophies={trophies} turn={turn} gold={gold}></HUD>
 
         {phase === "shop" ? (
           <>
             {/* Board */}
             <div>
-              <p className="text-xs text-zinc-400 mb-2 uppercase tracking-wide">Your Team</p>
+              <p className="text-xs text-zinc-400 mb-2 uppercase tracking-wide">
+                Your Team
+              </p>
               <div className="flex gap-2 justify-center">
                 {Array.from({ length: 5 }, (_, displayIdx) => {
                   const i = 4 - displayIdx;
                   const pet = apiBoard[i];
-                  const isOtherSlot = hasBoardSelection && i !== selectedBoardIndex;
+                  const isOtherSlot =
+                    hasBoardSelection && i !== selectedBoardIndex;
                   const canMerge =
                     isOtherSlot &&
                     pet !== null &&
@@ -377,7 +331,9 @@ export default function GameClient({
                         onClick={() => handleBoardSlotClick(i)}
                       />
                       {pet && (
-                        <span className="text-xs text-zinc-400">sells {pet.sellValue}g</span>
+                        <span className="text-xs text-zinc-400">
+                          sells {pet.sellValue}g
+                        </span>
                       )}
                       {isOtherSlot && (
                         <div className="flex gap-1">
@@ -420,34 +376,44 @@ export default function GameClient({
             <div className="flex gap-4 min-w-0">
               {/* Pet shop */}
               <div className="min-w-0">
-                <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">Pet Shop</p>
+                <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">
+                  Pet Shop
+                </p>
                 <div className="flex gap-3 pb-8 overflow-x-auto">
                   {shop.shopPets.map((pet, i) => {
                     const def = PET_MAP[pet.type];
                     const atk = def?.baseAttack ?? "?";
-                    const hp = (def?.baseHealth ?? 0) + (pet.tempHealthBonus ?? 0);
-                    return <ShopItem
-                      key={i}
-                      name={pet.type}
-                      sprite={PET_SPRITES[pet.type] ?? null}
-                      subtitle={`${atk}/${hp}`}
-                      price={getPetCost(pet)}
-                      discounted={!!pet.discount}
-                      description={getPetTooltipText(def, 1)}
-                      chained={!!pet.chainId}
-                      isSelected={selectedItem?.kind === "pet" && selectedItem.index === i}
-                      isFrozen={frozenPets.has(i)}
-                      onSelect={() => handleSelectShopPet(i)}
-                      onFreeze={() => handleFreezeToggle("pet", i)}
-                      onContextMenu={(e) => handleContextMenu(e, "pet", i)}
-                    />;
+                    const hp =
+                      (def?.baseHealth ?? 0) + (pet.tempHealthBonus ?? 0);
+                    return (
+                      <ShopItem
+                        key={i}
+                        name={pet.type}
+                        sprite={PET_SPRITES[pet.type] ?? null}
+                        subtitle={`${atk}/${hp}`}
+                        price={getPetCost(pet)}
+                        discounted={!!pet.discount}
+                        description={getPetTooltipText(def, 1)}
+                        chained={!!pet.chainId}
+                        isSelected={
+                          selectedItem?.kind === "pet" &&
+                          selectedItem.index === i
+                        }
+                        isFrozen={frozenPets.has(i)}
+                        onSelect={() => handleSelectShopPet(i)}
+                        onFreeze={() => handleFreezeToggle("pet", i)}
+                        onContextMenu={(e) => handleContextMenu(e, "pet", i)}
+                      />
+                    );
                   })}
                 </div>
               </div>
 
               {/* Food shop */}
               <div className="shrink-0">
-                <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">Food Shop</p>
+                <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">
+                  Food Shop
+                </p>
                 <div className="flex gap-3 pb-8 overflow-x-auto">
                   {shop.shopFoods.map((food, i) => {
                     const def = FOOD_MAP[food.type];
@@ -456,64 +422,67 @@ export default function GameClient({
                       subtitle = "Perk";
                     } else if (def) {
                       const multiplier = food.multiplier ?? 1;
-                      const attackBonus = (def.effect?.attack ?? 0) * multiplier;
-                      const healthBonus = (def.effect?.health ?? 0) * multiplier;
-                      if (attackBonus && healthBonus) subtitle = `+${attackBonus}/+${healthBonus}`;
+                      const attackBonus =
+                        (def.effect?.attack ?? 0) * multiplier;
+                      const healthBonus =
+                        (def.effect?.health ?? 0) * multiplier;
+                      if (attackBonus && healthBonus)
+                        subtitle = `+${attackBonus}/+${healthBonus}`;
                       else if (attackBonus) subtitle = `+${attackBonus} atk`;
                       else if (healthBonus) subtitle = `+${healthBonus} hp`;
                     }
-                    return <ShopItem
-                      key={i}
-                      name={food.type}
-                      sprite={FOOD_SPRITES[food.type] ?? null}
-                      subtitle={subtitle}
-                      price={def ? getFoodCost(food, def) : 0}
-                      discounted={!!food.discount}
-                      description={getFoodTooltipText(def)}
-                      isSelected={selectedItem?.kind === "food" && selectedItem.index === i}
-                      isFrozen={frozenFoods.has(i)}
-                      onSelect={() => handleSelectShopFood(i)}
-                      onFreeze={() => handleFreezeToggle("food", i)}
-                      onBuy={def && !isFoodTargeted(def) ? () => handleBuyFood(i) : undefined}
-                      onContextMenu={(e) => handleContextMenu(e, "food", i)}
-                    />;
+                    return (
+                      <ShopItem
+                        key={i}
+                        name={food.type}
+                        sprite={FOOD_SPRITES[food.type] ?? null}
+                        subtitle={subtitle}
+                        price={def ? getFoodCost(food, def) : 0}
+                        discounted={!!food.discount}
+                        description={getFoodTooltipText(def)}
+                        isSelected={
+                          selectedItem?.kind === "food" &&
+                          selectedItem.index === i
+                        }
+                        isFrozen={frozenFoods.has(i)}
+                        onSelect={() => handleSelectShopFood(i)}
+                        onFreeze={() => handleFreezeToggle("food", i)}
+                        onBuy={
+                          def && !isFoodTargeted(def)
+                            ? () => handleBuyFood(i)
+                            : undefined
+                        }
+                        onContextMenu={(e) => handleContextMenu(e, "food", i)}
+                      />
+                    );
                   })}
                 </div>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex justify-between">
-              <button
-                onClick={handleRoll}
-                disabled={loading || gold < ROLL_COST}
-                className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-40 transition-colors"
-              >
-                Roll ({ROLL_COST}g)
-              </button>
-              <Tooltip text="View pack">
-                <button
-                  onClick={() => setPackViewerOpen(true)}
-                  aria-label="View pack"
-                  className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
-                >
-                  🐾
-                </button>
-              </Tooltip>
-              <button
-                onClick={handleEndTurn}
-                disabled={loading}
-                className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm hover:bg-zinc-700 dark:hover:bg-zinc-200 disabled:opacity-40 transition-colors"
-              >
-                {loading ? "…" : "End Turn"}
-              </button>
-            </div>
-
-            {packViewerOpen && <PackViewer onClose={() => setPackViewerOpen(false)} />}
+            <ActionsBar
+              gold={gold}
+              gameId={gameId}
+              loading={loading}
+              frozenBody={frozenBody}
+              setLoading={setLoading}
+              updateState={updateState}
+              setError={setError}
+              setBattleData={setBattleData}
+              setNextState={setNextState}
+              setGameWon={setGameWon}
+              setPhase={setPhase}
+              setPackViewerOpen={setPackViewerOpen}
+            />
+            <PackViewer open={packViewerOpen} setOpen={setPackViewerOpen} />
           </>
         ) : (
           battleData && (
-            <BattleView battleData={battleData} gameWon={gameWon} onBackToShop={handleBackToShop} />
+            <BattleView
+              battleData={battleData}
+              gameWon={gameWon}
+              onBackToShop={handleBackToShop}
+            />
           )
         )}
       </div>

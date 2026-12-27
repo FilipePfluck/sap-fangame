@@ -35,6 +35,7 @@ export default function ShopItem({
   onBuy,
   onContextMenu,
 }: ShopItemProps) {
+  // TODO - Theming (i.e. light / dark mode) should be handled by a central file that, rather than hardcoded to each element; similar to the rules.ts
   return (
     <div className="relative flex flex-col items-center gap-1">
       <Tooltip text={description}>

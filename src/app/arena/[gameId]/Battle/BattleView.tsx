@@ -8,7 +8,7 @@ import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
-import Tooltip from "./Tooltip";
+import Tooltip from "../Tooltip";
 import { computeLevel } from "@/lib/board/board";
 import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 

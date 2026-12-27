@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ALL_TAGS, SUPER_TAG_DISPLAY, TAG_DISPLAY, type TagDisplay } from "@/lib/tags";
-import PackViewer from "@/app/arena/[gameId]/PackViewer";
+import PackViewer from "@/app/arena/[gameId]/Shop/PackViewer";
 import Tooltip from "@/app/arena/[gameId]/Tooltip";
 import { BUTTON_CLASS, toggleButtonClass } from "../styles";
 

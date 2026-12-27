@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { PACK_TIER_ROWS, getTooltipPages, type TooltipEntry } from "@/lib/game/pack";
-import Tooltip from "./Tooltip";
+import Tooltip from "../Tooltip";
+import { Dispatch } from "react";
 
 type PackSpriteProps = {
   entry: TooltipEntry;
@@ -19,10 +20,13 @@ function PackSprite({ entry }: PackSpriteProps) {
 }
 
 type PackViewerProps = {
-  onClose: () => void;
+  open: boolean;
+  setOpen: Dispatch<React.SetStateAction<boolean>>;
 };
 
-export default function PackViewer({ onClose }: PackViewerProps) {
+export default function PackViewer({ open, setOpen }: PackViewerProps) {
+  if (!open) return (<span></span>)
+
   return (
     <div
       role="dialog"
@@ -33,7 +37,7 @@ export default function PackViewer({ onClose }: PackViewerProps) {
       <div className="w-full max-w-5xl max-h-full overflow-y-auto rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-4">
         <div className="flex justify-end">
           <button
-            onClick={onClose}
+            onClick={() => setOpen(false)}
             aria-label="Close"
             className="font-bold leading-none text-zinc-600 dark:text-zinc-400"
           >
