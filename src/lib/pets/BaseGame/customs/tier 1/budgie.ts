@@ -1,4 +1,6 @@
-import { Tag, type StaticPet } from "@/lib/types";
+import { Tag, type StaticPet, Trigger, AbilityRelation } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { PopcornPerk } from "@/lib/perks/tier 6/popcorn";
 
 export const Budgie: Readonly<StaticPet> = {
   name: "Budgie",
@@ -9,6 +11,16 @@ export const Budgie: Readonly<StaticPet> = {
   isToken: false,
   tags: [Tag.Summon, Tag.Perk],
   superTags: 0,
-  abilities: new Map(),
-  description: "TODO",
+  abilities: createAbilityMap({
+    trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
+    fn: (ctx) => {
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        perk: { type: PopcornPerk },
+        stats: { value: [0, ctx.level] },
+      });
+    },
+  }),
+  description: (level: number) =>
+    `Start of Battle: Gain +${level} health and Popcorn`,
 };
