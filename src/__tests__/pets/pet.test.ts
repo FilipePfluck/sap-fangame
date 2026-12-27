@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  createAbilityMap,
-  GET_EMPTY_ABILITY_RESPONSE,
-} from "@/lib/pets/ability";
+import { createAbilityMap } from "@/lib/pets/ability";
 import { getTooltip } from "@/lib/pets/pet";
 import { staticPet } from "@/__tests__/helpers";
 import { AbilityRelation, type StaticPet, Trigger } from "@/lib/types";
@@ -12,9 +9,11 @@ describe("pet ability data", () => {
     staticPet("Test Pet", {
       trigger: Trigger.pet_buy,
       relation: AbilityRelation.SELF,
-      fn: (ctx) => GET_EMPTY_ABILITY_RESPONSE(ctx.self),
+      fn: (_ctx) => [],
     });
     const pet: StaticPet = {
+      superTags: 0,
+      tags: [],
       name: "Test Pet",
       sprite: "/test.webp",
       tier: 1,
@@ -24,7 +23,7 @@ describe("pet ability data", () => {
       abilities: createAbilityMap({
         trigger: Trigger.pet_buy,
         relation: AbilityRelation.SELF,
-        fn: (ctx) => GET_EMPTY_ABILITY_RESPONSE(ctx.self),
+        fn: (_ctx) => [],
       }),
       description: (level) => `Ability at level ${level}.`,
     };
