@@ -18,7 +18,6 @@ import {
   DefensivePerk,
   OffensivePerk,
 } from "@/lib/perks/perk";
-import { MAX_PET_LEVEL } from "@/lib/rules";
 
 export type Ability = {
   trigger: Trigger;

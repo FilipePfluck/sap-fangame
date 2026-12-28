@@ -11,7 +11,7 @@ function createContext(relation: AbilityRelation) {
     {},
     {
       type: staticPet("test", {
-        fn(ctx: AbilityContext) {
+        fn(_ctx: AbilityContext) {
           return ProcessChange.noChange();
         },
         relation,

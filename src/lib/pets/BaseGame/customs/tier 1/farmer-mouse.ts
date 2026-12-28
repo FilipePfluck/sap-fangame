@@ -15,11 +15,9 @@ export const FarmerMouse: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx: AbilityContext) => {
-      if (ctx.source == undefined)
-        throw new Error("Expected source to be defined");
       return new ProcessChange(
         Corncob.effect!,
-        ctx.team.allBehind(ctx.source.index).slice(0, ctx.level),
+        ctx.team.allBehind(ctx.self.index).slice(0, ctx.level),
         ctx
       );
     },

@@ -5,7 +5,7 @@ import { EventHandler } from "@/lib/game/eventHandler";
 import { Trigger } from "@/lib/types";
 import { LocatedPet } from "@/lib/pets/locatedPet";
 
-describe("Chinchilla", () => {
+describe("Farmer Mouse", () => {
   it.each([
     { level: 1, expected: [2, 1, 1, 1] },
     { level: 2, expected: [2, 2, 1, 1] },

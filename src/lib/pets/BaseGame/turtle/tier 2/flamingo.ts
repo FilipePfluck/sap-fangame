@@ -16,7 +16,7 @@ export const Flamingo: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(
         { stats: { value: [ctx.level, ctx.level] } },
-        ctx.team.allBehind(ctx.source.index).slice(0, 2),
+        ctx.team.allBehind(ctx.self.index).slice(0, 2),
         ctx
       );
     },

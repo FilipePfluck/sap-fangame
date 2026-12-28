@@ -182,7 +182,8 @@ export class PetInstance {
     return desc;
   };
   getAbilities = () => this.getStatic().abilities;
-  hasAbility = (trigger: Trigger) => this.getStatic().abilities?.has(trigger);
+  getAbilityRelation = (trigger: Trigger) => this.getAbilities().get(trigger)?.relation;
+  hasAbility = (trigger: Trigger) => this.getAbilities().has(trigger);
   perkHasAbility = (trigger: Trigger) => {
     const perk = this.getPerk();
     if (perk && isAbilityPerk(perk)) return perk.trigger == trigger;
