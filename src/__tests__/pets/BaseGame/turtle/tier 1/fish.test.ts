@@ -7,10 +7,10 @@ import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Fish", () => {
   it.each([
-    { level: 1, expected: [2, 2] },
-    { level: 2, expected: [3, 3] },
+    { level: 2, expected: [2, 2] },
+    { level: 3, expected: [3, 3] },
   ])(
-    "gives two random friends +$level/+$level on level-up from level $level",
+    "gives two random friends +$level/+$level on level-up to $level",
     ({ level, expected }) => {
       const board = new Board([pet({ type: "Fish", level }), pet(), pet()]);
       const self = LocatedPet.fromIndex(board, 0);

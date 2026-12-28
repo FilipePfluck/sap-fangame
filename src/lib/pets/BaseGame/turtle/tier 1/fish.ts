@@ -15,10 +15,11 @@ export const Fish: Readonly<StaticPet> = {
     trigger: Trigger.level_up,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const friends = ctx.team.getOther(ctx.source.pet);
+      const friends = ctx.team.getOther(ctx.self.pet);
 
+      // TODO - Confirm implementation is OK w/ Tiger
       return new ProcessChange(ctx, pickN(friends, 2), {
-        stats: { value: [ctx.level, ctx.level] },
+        stats: { value: [ctx.level - 1, ctx.level - 1] },
       });
     },
   }),
