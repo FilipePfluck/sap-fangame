@@ -16,13 +16,14 @@ export const Rabbit: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,
     fn: (ctx) => {
+      if (ctx.source == undefined)
+        throw new Error("Expected source to be defined");
+
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
-      if (ctx.source == undefined)
-        throw new Error("Expected source to be defined");
 
       return new ProcessChange(
         {
