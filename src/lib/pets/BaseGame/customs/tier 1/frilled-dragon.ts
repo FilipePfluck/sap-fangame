@@ -33,7 +33,8 @@ export const FrilledDragon: Readonly<StaticPet> = {
         [ctx.self.pet],
         ctx
       );
-    }
+    },
   }),
-  description: "TODO",
+  description: (level: number) =>
+    `Start of Battle: Gain +${level}/+${level} per friendly Faint pet`,
 };

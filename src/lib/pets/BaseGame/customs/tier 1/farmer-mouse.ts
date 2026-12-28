@@ -22,5 +22,6 @@ export const FarmerMouse: Readonly<StaticPet> = {
       );
     },
   }),
-  description: "TODO",
+  description: (level: number) =>
+    `Faint: Feed a Corncob to the nearest ${level} ${level == 1 ? "pet" : "pets"} behind`,
 };
