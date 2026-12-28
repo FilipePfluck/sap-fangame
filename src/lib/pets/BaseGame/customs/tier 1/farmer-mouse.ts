@@ -1,5 +1,6 @@
 import { AbilityContext, AbilityRelation, type StaticPet, Tag, Trigger } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { Corncob } from "@/lib/foods";
 
 export const FarmerMouse: Readonly<StaticPet> = {
   name: "Farmer Mouse",
@@ -11,10 +12,16 @@ export const FarmerMouse: Readonly<StaticPet> = {
   tags: [Tag.Food],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.end_turn,
+    trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx: AbilityContext) => {
-      ProcessChange
+      if (ctx.source == undefined)
+        throw new Error("Expected source to be defined");
+      return new ProcessChange(
+        Corncob.effect!,
+        ctx.team.allBehind(ctx.source.index).slice(0, ctx.level),
+        ctx
+      );
     },
   }),
   description: "TODO",

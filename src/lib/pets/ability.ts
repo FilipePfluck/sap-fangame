@@ -235,7 +235,7 @@ export class ProcessChange {
     value: number,
     temporary: boolean
   ) {
-    if (target.getAttack() > target.getHealth())
+    if (target.getAttack() >= target.getHealth())
       this.addStats(target, [value, 0], temporary);
     else this.addStats(target, [0, value], temporary);
   }
@@ -245,7 +245,7 @@ export class ProcessChange {
     value: number,
     temporary: boolean
   ) {
-    if (target.getAttack() > target.getHealth())
+    if (target.getAttack() >= target.getHealth())
       this.addStats(target, [0, value], temporary);
     else this.addStats(target, [value, 0], temporary);
   }
