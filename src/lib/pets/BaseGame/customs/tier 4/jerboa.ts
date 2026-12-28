@@ -16,7 +16,7 @@ export const Jerboa: Readonly<StaticPet> = {
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return [];
+      if (!(ctx.bought?.food?.foodGroup == "apple")) return [];
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         TRIGGER_LIMIT

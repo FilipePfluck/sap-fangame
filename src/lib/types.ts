@@ -93,7 +93,8 @@ export type AbilityContext = {
   bought?: {
     // TODO - Consider removing as this is already tracked using source
     pet?: StaticPet;
-    food?: BoughtFood;
+    food?: FoodType;
+    multiplier?: number;
   };
   lastBattleResult?: "WIN" | "DRAW" | "LOSS";
 
@@ -200,11 +201,11 @@ export type FoodType = {
   perk?: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   isToken: boolean;
   cost?: number;
+  // Actions food initiates, see ProcessChange for more information
   effect?: ChangeRequest;
   // Foods that pick their own random targets instead of the player choosing
   // one (e.g. Sushi). Unset means the player picks a pet to feed.
   targeting?: { random: number };
-  skipsFriendAteFood?: boolean;
   // Overrides the standard "apply effect/perk to the targeted pet" behavior
   // for foods that don't fit it (e.g. Pill). Returns a new board and
   // must not mutate the one it's given.

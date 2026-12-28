@@ -1,4 +1,4 @@
-import type { FoodType } from "@/lib/types";
+import { FoodType, Trigger } from "@/lib/types";
 import { BreadPerk } from "@/lib/perks/tier 4/bread";
 import { givePerkDescription } from "@/lib/perks/give-perk-description";
 
@@ -7,7 +7,10 @@ export const Bread: FoodType = {
   sprite: "/sap/bread.png",
   tier: 4,
   perk: BreadPerk,
-  effect: { perk: { type: BreadPerk, replace: true } },
+  effect: {
+    perk: { type: BreadPerk, replace: true },
+    logEvent: { event: Trigger.ate_food },
+  },
   isToken: false,
   description: givePerkDescription(BreadPerk),
 };

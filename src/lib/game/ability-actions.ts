@@ -2,7 +2,7 @@ import { AbilityContext, type FoodType } from "@/lib/types";
 import { stockFood, type StockFoodOptions } from "@/lib/game/shop";
 
 export class ShopActions {
-  constructor(private readonly ctx: AbilityContext) {}
+  constructor(private readonly ctx: Partial<AbilityContext>) {}
 
   // Adds a food to the shop without removing any (beyond making room).
   // `discount` is the gold knocked off the food's price; `multiplier` scales

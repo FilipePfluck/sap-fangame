@@ -59,6 +59,7 @@ export type ChangeRequest = {
   stats?: {
     value: number[];
     target?: StatTarget;
+    multiplier?: number;
     temporary?: boolean;
   };
   logEvent?: {
@@ -118,7 +119,7 @@ export type TransformPreserve = {
 // Used to process abilities in a consistent manner using data
 export class ProcessChange {
   response: AbilityResponse;
-  readonly ctx?: AbilityContext;
+  readonly ctx?: Partial<AbilityContext>;
   private readonly targets: PetInstance[];
   private change: ChangeRequest;
 
@@ -131,7 +132,7 @@ export class ProcessChange {
   constructor(
     change: ChangeRequest,
     targets: PetInstance[] = [],
-    ctx?: AbilityContext,
+    ctx?: Partial<AbilityContext>,
     process: boolean = true
   ) {
     this.ctx = ctx;
@@ -167,6 +168,8 @@ export class ProcessChange {
     if (this.change.damage == undefined) return;
     if (this.ctx == undefined)
       throw new Error("Context required for processDamage");
+    if (this.ctx.self == undefined)
+      throw new Error("Context.self required for processDamage");
 
     const value = this.change.damage.value;
     const type = this.change.damage.type ?? DamageType.ABILITY;
@@ -195,18 +198,34 @@ export class ProcessChange {
     if (this.change.stats == undefined) return;
     const targetStat = this.change.stats.target ?? StatTarget.DEFAULT;
     const isTemporary = this.change.stats.temporary ?? false;
+    const multiplier = this.change.stats.multiplier ?? 1;
 
     switch (targetStat) {
       case StatTarget.DEFAULT:
-        this.addStats(target, this.change.stats.value, isTemporary);
+        this.addStats(
+          target,
+          [
+            this.change.stats.value[0] * multiplier,
+            this.change.stats.value[1] * multiplier,
+          ],
+          isTemporary
+        );
         break;
 
       case StatTarget.HIGHEST:
-        this.addToHighestStat(target, this.change.stats.value[0], isTemporary);
+        this.addToHighestStat(
+          target,
+          this.change.stats.value[0] * multiplier,
+          isTemporary
+        );
         break;
 
       case StatTarget.LOWEST:
-        this.addToLowestStat(target, this.change.stats.value[0], isTemporary);
+        this.addToLowestStat(
+          target,
+          this.change.stats.value[0] * multiplier,
+          isTemporary
+        );
         break;
     }
   }
@@ -347,8 +366,8 @@ export class ProcessChange {
     }
 
     if (this.change.shop.multiplier) {
-      if (this.ctx.bought && this.ctx.bought.food) {
-        this.ctx.bought.food.multiplier += this.change.shop.multiplier;
+      if (this.ctx.bought && this.ctx.bought.multiplier) {
+        this.ctx.bought.multiplier += this.change.shop.multiplier;
       } else {
         logFor(
           LOG_LEVEL.WARNING,
@@ -359,12 +378,13 @@ export class ProcessChange {
   }
 
   toString() {
-    const output = ["\n\t>> Ability activated <<"];
-    if (this.ctx) output.push(`of:\t${this.ctx.self.pet.toString()}`);
-    if (this.ctx?.source) output.push(`by:\t${this.ctx.source.pet.toString()}`);
-
+    const output = [];
+    const firstEntry = ["\t>> Change: "];
     if (this.targets.length > 0)
-      output.push(`to:\t${this.targets.map((p) => p.toString()).join(", ")}`);
+      firstEntry.push(`to ${this.targets.map((p) => p.toString()).join(", ")}`);
+    if (this.ctx?.self) firstEntry.push(`by ${this.ctx.self.pet.toString()}`);
+    if (this.ctx?.source) firstEntry.push(`from event on ${this.ctx.source.pet.toString()}`);
+    output.push(firstEntry.join(" "));
 
     if (this.change.damage)
       output.push(`took ${this.change.damage.value} damage`);

@@ -13,11 +13,11 @@ describe("Rabbit", () => {
   it.each([{ level: 1 }, { level: 2 }, { level: 3 }])(
     "gives +$level health at level $level when a friend eats",
     ({ level }) => {
-      const board = new Board([
+      let board = new Board([
         pet({ type: "Rabbit", level }),
         pet({ type: "Ant" }),
       ]);
-      applyFoodEffect(Apple, board, 1, PET_REGISTRY);
+      board = applyFoodEffect(Apple, board, 1, PET_REGISTRY);
 
       expect(board.get(1)?.getHealth()).toBe(2 + level);
     }
@@ -53,19 +53,6 @@ describe("Rabbit", () => {
     new EventHandler(board, {}).activateAllFor(Trigger.start_of_turn);
 
     expect(board.get(1)?.getStats()).toMatchObject([1, 2]);
-  });
-
-  it("does not trigger when skipsFriendAteFood = true", () => {
-    const board = new Board([pet({ type: "Rabbit" }), pet()]);
-    const result = applyFoodEffect(
-      { ...Apple, skipsFriendAteFood: true },
-      board,
-      1,
-      PET_REGISTRY
-    );
-
-    expect(result.get(0)?.getAbilityActivation(Trigger.ate_food)).toBe(0);
-    expect(result.get(1)?.getHealth()).toBe(2);
   });
 
   describe("in battle", () => {

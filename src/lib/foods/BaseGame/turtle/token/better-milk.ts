@@ -1,4 +1,4 @@
-import type { FoodType } from "@/lib/types";
+import  { FoodType, Trigger } from "@/lib/types";
 
 export const BetterMilk: FoodType = {
   name: "Better Milk",
@@ -6,6 +6,6 @@ export const BetterMilk: FoodType = {
   tier: 1,
   isToken: true,
   cost: 0,
-  effect: { stats: { value: [2, 4] } },
+  effect: { stats: { value: [2, 4] }, logEvent: { event: Trigger.ate_food } },
   description: "Give one pet +2 attack and +4 health.",
 };
