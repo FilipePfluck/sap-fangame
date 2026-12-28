@@ -21,6 +21,8 @@ export const Rabbit: Readonly<StaticPet> = {
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
+      if (ctx.source == undefined)
+        throw new Error("Expected source to be defined");
 
       return new ProcessChange(
         {

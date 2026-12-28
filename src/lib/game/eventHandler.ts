@@ -312,20 +312,24 @@ export class EventHandler {
       perk: [
         ...this.playerTeam.getPerkAbilityFor(trigger),
         ...this.playerTeam.getFaintQueue(),
+        ...this.playerTeam.getSellQueue(),
         ...(this.enemyTeam
           ? [
               ...this.enemyTeam.getPerkAbilityFor(trigger),
               ...this.enemyTeam.getFaintQueue(),
+              ...this.playerTeam.getSellQueue(),
             ]
           : []),
       ].filter((loc) => loc.pet.perkHasAbility(trigger)),
       pet: [
         ...this.playerTeam.getAbilityFor(trigger),
         ...this.playerTeam.getFaintQueue(),
+        ...this.playerTeam.getSellQueue(),
         ...(this.enemyTeam
           ? [
               ...this.enemyTeam.getAbilityFor(trigger),
               ...this.enemyTeam.getFaintQueue(),
+              ...this.playerTeam.getSellQueue(),
             ]
           : []),
       ],

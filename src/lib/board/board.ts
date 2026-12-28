@@ -58,6 +58,7 @@ type SellReturn = {
 export class Board {
   private pets: (PetInstance | null)[];
   private readonly petRegistry = PET_REGISTRY;
+  private sellQueue: LocatedPet[] = [];
   private faintQueue: LocatedPet[] = [];
   private summonQueue: SummonReference[] = [];
   private readonly team: Team;
@@ -116,6 +117,13 @@ export class Board {
       });
 
     this.faintQueue.forEach((ref) => {
+      while (ref.pet.getLoggedEvents(trigger) > 0) {
+        ref.pet.resolveLoggedEventTrigger(trigger);
+        output.push(ref);
+      }
+    });
+
+    this.sellQueue.forEach((ref) => {
       while (ref.pet.getLoggedEvents(trigger) > 0) {
         ref.pet.resolveLoggedEventTrigger(trigger);
         output.push(ref);
@@ -200,6 +208,7 @@ export class Board {
     if (source && target) source.attack(target);
   };
 
+  getSellQueue = () => this.sellQueue;
   getFaintQueue = () => this.faintQueue;
   clearFaintQueue = () => (this.faintQueue = []);
   pushSummonQueue = (ref: SummonReference) => this.summonQueue.push(ref);
@@ -339,18 +348,20 @@ export class Board {
   }
 
   sell(i: number, ctx: Partial<AbilityContext>): SellReturn {
-    const pet = this.pets[i];
+    try {
+      const locatedPet = LocatedPet.fromIndex(this, i);
+      const sellValue = locatedPet.pet.getSellValue();
+      this.sellQueue.push(locatedPet);
+      this.pets[i] = null;
 
-    if (pet === null) return { changes: [], sellValue: 0 };
-    const sellValue = pet.getSellValue();
+      const eventHandler = new EventHandler(this, ctx);
+      eventHandler.activateFor(Trigger.sell, [locatedPet]);
 
-    const eventHandler = new EventHandler(this, ctx);
-    eventHandler.activateFor(Trigger.sell, [
-      LocatedPet.fromIndex(this, i),
-    ]);
-
-    this.pets[i] = null;
-    return { changes: eventHandler.changes, sellValue };
+      this.sellQueue = [];
+      return { changes: eventHandler.changes, sellValue };
+    } catch {
+      return { changes: [], sellValue: 0 };
+    }
   }
 
   // Mutates the board and returns if the operation succeeded
