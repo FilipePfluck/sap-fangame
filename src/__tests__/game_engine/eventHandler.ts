@@ -33,6 +33,8 @@ describe("EventHandler", () => {
       );
     });
 
+    it.todo("creates an observable Fling event", () => {});
+
     it("flings the second Ram when Sheep faints in a full shop board", () => {
       const board = new Board([
         pet({ type: "Sheep" }),
