@@ -35,7 +35,7 @@ export const Whale: Readonly<StaticPet> = {
         const released = ctx.self.pet.getStoredPets().pop();
         if (!released) return [];
 
-        return new ProcessChange(ctx, [], {
+        return new ProcessChange({
           queuedSummon: {
             reference: {
               index: ctx.self.index,
@@ -44,7 +44,7 @@ export const Whale: Readonly<StaticPet> = {
             },
             team: Team.PLAYER,
           },
-        });
+        }, [], ctx);
       },
     }
   ),

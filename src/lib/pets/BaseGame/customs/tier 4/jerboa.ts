@@ -23,9 +23,9 @@ export const Jerboa: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, ctx.team.getOther(ctx.self.pet), ctx);
     },
   }),
   description: (level: number) =>

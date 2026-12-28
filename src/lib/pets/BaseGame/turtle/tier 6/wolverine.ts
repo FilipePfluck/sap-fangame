@@ -31,9 +31,9 @@ export const Wolverine: Readonly<StaticPet> = {
       // If hurt in shop, the triggers increment but the enemy does not exist
       if (ctx.enemyTeam == undefined) return [];
 
-      return new ProcessChange(ctx, ctx.enemyTeam.getLiving(), {
+      return new ProcessChange({
         reduce: { value: 3 * ctx.level, stat: "HEALTH", type: "FLAT" },
-      });
+      }, ctx.enemyTeam.getLiving(), ctx);
     },
   }),
   description: (level: number) =>

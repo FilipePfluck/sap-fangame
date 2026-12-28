@@ -5,12 +5,7 @@ export const Pizza: FoodType = {
   sprite: "/sap/pizza.png",
   tier: 6,
   isToken: false,
-  effect: {
-    attack: 2,
-    health: 2,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [2, 2] } },
   targeting: { random: 2 },
   description: "Give two random pets +2 attack and +2 health.",
 };

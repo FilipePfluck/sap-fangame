@@ -7,6 +7,7 @@ export const MeatBone: FoodType = {
   sprite: "/sap/meat-bone.png",
   tier: 2,
   perk: MeatBonePerk,
+  effect: { perk: { type: MeatBonePerk, replace: true } },
   isToken: false,
   description: givePerkDescription(MeatBonePerk),
 };

@@ -24,7 +24,7 @@ export const Seagull: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.source.pet], { perk: { type: perk } });
+      return new ProcessChange({ perk: { type: perk } }, [ctx.source.pet], ctx);
     },
   }),
   description: (level: number) =>

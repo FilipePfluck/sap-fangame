@@ -14,9 +14,9 @@ export const AdultFlounder: Readonly<StaticPet> = {
     trigger: Trigger.transformed,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet).slice(-2), {
+      return new ProcessChange({
         xp: ctx.level,
-      }).response;
+      }, ctx.team.getOther(ctx.self.pet).slice(-2), ctx).response;
     },
   }),
   description: (level: number) =>

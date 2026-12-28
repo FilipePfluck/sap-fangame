@@ -7,6 +7,7 @@ export const Honey: FoodType = {
   sprite: "/sap/honey.png",
   tier: 1,
   perk: HoneyPerk,
+  effect: { perk: { type: HoneyPerk, replace: true } },
   isToken: false,
   description: givePerkDescription(HoneyPerk),
 };

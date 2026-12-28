@@ -5,11 +5,6 @@ export const Chocolate: FoodType = {
   sprite: "/sap/chocolate.png",
   tier: 5,
   isToken: false,
-  effect: {
-    experience: 1,
-    attack: 0,
-    health: 0,
-    temporary: false,
-  },
+  effect: { xp: 1 },
   description: "Give one pet +1 experience.",
 };

@@ -26,11 +26,15 @@ export const Badger: Readonly<StaticPet> = {
       if (allyAhead) targets.push(allyAhead);
       else if (frontEnemy) targets.push(frontEnemy);
 
-      return new ProcessChange(ctx, targets, {
-        damage: {
-          value: Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level),
+      return new ProcessChange(
+        {
+          damage: {
+            value: Math.floor(ctx.self.pet.getAttack() * 0.5 * ctx.level),
+          },
         },
-      });
+        targets,
+        ctx
+      );
     },
   }),
   description: (level) =>

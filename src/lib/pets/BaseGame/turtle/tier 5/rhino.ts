@@ -20,9 +20,9 @@ export const Rhino: Readonly<StaticPet> = {
       const isTier1 = ctx.enemyTeam.getPetRegistry()[target.getType()]?.tier === 1;
       const damage = (isTier1 ? 8 : 4) * ctx.level;
 
-      return new ProcessChange(ctx, [target], {
+      return new ProcessChange({
         damage: { value: damage },
-      });
+      }, [target], ctx);
     },
   }),
   description: (level: number) =>

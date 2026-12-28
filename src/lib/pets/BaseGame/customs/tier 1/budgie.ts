@@ -15,10 +15,10 @@ export const Budgie: Readonly<StaticPet> = {
     trigger: Trigger.start_of_battle,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         perk: { type: PopcornPerk },
         stats: { value: [0, ctx.level] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

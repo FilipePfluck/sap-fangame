@@ -19,9 +19,9 @@ export const Worm: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { stocked: { food: APPLE_BY_LEVEL[ctx.level - 1], discount: 1 } },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

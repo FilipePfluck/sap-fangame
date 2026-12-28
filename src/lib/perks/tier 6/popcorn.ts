@@ -20,7 +20,7 @@ export function popcornEffect(ctx: AbilityContext): ProcessChange {
   const pool = pack.filter((p) => p.tier == targetTier && !p.isToken);
   const summon = pickRandom(pool);
 
-  return new ProcessChange(ctx, [], {
+  return new ProcessChange({
     queuedSummon: {
       reference: {
         summoned: PetInstance.fromType(summon),
@@ -30,5 +30,5 @@ export function popcornEffect(ctx: AbilityContext): ProcessChange {
       },
       team: Team.PLAYER,
     },
-  });
+  }, [], ctx);
 }

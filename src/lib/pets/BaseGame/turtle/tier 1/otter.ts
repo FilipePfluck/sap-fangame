@@ -17,9 +17,9 @@ export const Otter: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team?.getOther(ctx.source.pet);
-      return new ProcessChange(ctx, pickN(friends, ctx.level), {
+      return new ProcessChange({
         stats: { value: [0, 1] },
-      });
+      }, pickN(friends, ctx.level), ctx);
     },
   }),
   description: (level: number) =>

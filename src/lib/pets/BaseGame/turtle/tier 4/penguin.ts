@@ -19,9 +19,9 @@ export const Penguin: Readonly<StaticPet> = {
         .getOther(ctx.self.pet)
         .filter((p) => p.getLevel() > 1);
 
-      return new ProcessChange(ctx, pickN(targets, 2), {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, pickN(targets, 2), ctx);
     },
   }),
   description: (level: number) =>

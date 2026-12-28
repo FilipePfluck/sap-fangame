@@ -31,6 +31,6 @@ export function triggerEffect(perk: AbilityPerk, ctx: AbilityContext): ProcessCh
       return popcornEffect(ctx);
   }
 
-  return ProcessChange.noChange(ctx);
+  return ProcessChange.noChange();
 }
 

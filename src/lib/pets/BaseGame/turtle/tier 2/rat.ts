@@ -16,7 +16,7 @@ export const Rat: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -31,7 +31,7 @@ export const Rat: Readonly<StaticPet> = {
           team: Team.ENEMY,
           quantity: ctx.level,
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

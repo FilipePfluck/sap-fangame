@@ -1,4 +1,5 @@
-import { Tag, type StaticPet } from "@/lib/types";
+import { AbilityContext, AbilityRelation, type StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const FarmerMouse: Readonly<StaticPet> = {
   name: "Farmer Mouse",
@@ -9,6 +10,12 @@ export const FarmerMouse: Readonly<StaticPet> = {
   isToken: false,
   tags: [Tag.Food],
   superTags: 0,
-  abilities: new Map(),
+  abilities: createAbilityMap({
+    trigger: Trigger.end_turn,
+    relation: AbilityRelation.SELF,
+    fn: (ctx: AbilityContext) => {
+      ProcessChange
+    },
+  }),
   description: "TODO",
 };

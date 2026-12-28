@@ -12,7 +12,7 @@ function createContext(relation: AbilityRelation) {
     {
       type: staticPet("test", {
         fn(ctx: AbilityContext) {
-          return ProcessChange.noChange(ctx);
+          return ProcessChange.noChange();
         },
         relation,
         trigger: Trigger.pet_buy,

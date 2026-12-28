@@ -7,6 +7,7 @@ export const Garlic: FoodType = {
   sprite: "/sap/garlic.png",
   tier: 3,
   perk: GarlicPerk,
+  effect: { perk: { type: GarlicPerk, replace: true } },
   isToken: false,
   description: givePerkDescription(GarlicPerk),
 };

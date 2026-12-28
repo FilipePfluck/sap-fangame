@@ -6,11 +6,6 @@ export const BetterMilk: FoodType = {
   tier: 1,
   isToken: true,
   cost: 0,
-  effect: {
-    attack: 2,
-    health: 4,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [2, 4] } },
   description: "Give one pet +2 attack and +4 health.",
 };

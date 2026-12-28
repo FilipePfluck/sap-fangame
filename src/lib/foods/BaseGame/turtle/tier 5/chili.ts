@@ -7,6 +7,7 @@ export const Chili: FoodType = {
   sprite: "/sap/chili.png",
   tier: 5,
   perk: ChiliPerk,
+  effect: { perk: { type: ChiliPerk, replace: true } },
   isToken: false,
   description: givePerkDescription(ChiliPerk),
 };

@@ -14,9 +14,13 @@ export const Boar: Readonly<StaticPet> = {
     trigger: Trigger.before_attack,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
-        stats: { value: [4 * ctx.level, 2 * ctx.level] },
-      });
+      return new ProcessChange(
+        {
+          stats: { value: [4 * ctx.level, 2 * ctx.level] },
+        },
+        [ctx.self.pet],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

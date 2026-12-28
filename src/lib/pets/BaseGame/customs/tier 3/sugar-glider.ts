@@ -17,11 +17,11 @@ export const SugarGlider: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: {
           stocked: { food: Cupcake, multiplier: ctx.level, discount: 3 },
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

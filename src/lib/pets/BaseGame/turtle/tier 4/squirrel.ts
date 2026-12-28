@@ -14,9 +14,9 @@ export const Squirrel: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { discount: { value: ctx.level, food: true } },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

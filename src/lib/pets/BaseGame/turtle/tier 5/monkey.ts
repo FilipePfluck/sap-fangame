@@ -14,9 +14,9 @@ export const Monkey: Readonly<StaticPet> = {
     trigger: Trigger.end_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.team.front()[0]], {
+      return new ProcessChange({
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      });
+      }, [ctx.team.front()[0]], ctx);
     },
   }),
   description: (level: number) =>

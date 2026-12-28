@@ -17,9 +17,9 @@ export const Fish: Readonly<StaticPet> = {
     fn: (ctx) => {
       const friends = ctx.team.getOther(ctx.source.pet);
 
-      return new ProcessChange(ctx, pickN(friends, 2), {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, pickN(friends, 2), ctx);
     },
   }),
   description: (level: number) =>

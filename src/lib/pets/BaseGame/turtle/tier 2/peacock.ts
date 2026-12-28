@@ -14,9 +14,9 @@ export const Peacock: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [3 * ctx.level, 0] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) => `Hurt: Gain +${3 * level} attack.`,

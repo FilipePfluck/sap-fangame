@@ -6,11 +6,6 @@ export const BreadCrumbs: FoodType = {
   tier: 1,
   isToken: true,
   cost: 0,
-  effect: {
-    attack: 1,
-    health: 0,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [1, 0] } },
   description: "Give one pet +1 attack.",
 };

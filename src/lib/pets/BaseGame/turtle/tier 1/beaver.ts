@@ -19,10 +19,11 @@ export const Beaver: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
+      if (ctx.source?.pet == undefined) throw new Error("Expected source pet");
       const friends = ctx.team.getOther(ctx.source.pet);
-      return new ProcessChange(ctx, pickN(friends, 2), {
+      return new ProcessChange({
         stats: { value: [ctx.level, 0] },
-      });
+      }, pickN(friends, 2), ctx);
     },
   }),
   description: (level: number) =>

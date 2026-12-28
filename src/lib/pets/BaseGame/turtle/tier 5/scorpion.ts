@@ -16,9 +16,9 @@ export const Scorpion: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         perk: { type: PeanutPerk },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: "Summoned: Gain Peanut perk.",

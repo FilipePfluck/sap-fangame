@@ -25,9 +25,9 @@ export const Flounder: Readonly<StaticPet> = {
           change: { progress: { current, required: REQUIRED } },
         };
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         transform: { into: AdultFlounder, options: { experience: false } },
-      }).response;
+      }, [ctx.self.pet], ctx).response;
     },
   }),
   description: (level: number) =>

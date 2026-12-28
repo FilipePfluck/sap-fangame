@@ -22,9 +22,13 @@ export const Rabbit: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.source.pet], {
-        stats: { value: [0, ctx.level] },
-      });
+      return new ProcessChange(
+        {
+          stats: { value: [0, ctx.level] },
+        },
+        [ctx.source.pet],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

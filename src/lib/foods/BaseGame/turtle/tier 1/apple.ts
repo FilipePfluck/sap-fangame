@@ -6,11 +6,6 @@ export const Apple: FoodType = {
   tier: 1,
   foodGroup: "apple",
   isToken: false,
-  effect: {
-    attack: 1,
-    health: 1,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [1, 1] } },
   description: "Give one pet +1 attack and +1 health.",
 };

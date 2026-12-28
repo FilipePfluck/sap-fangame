@@ -7,6 +7,7 @@ export const Steak: FoodType = {
   sprite: "/sap/steak.png",
   tier: 6,
   perk: SteakPerk,
+  effect: { perk: { type: SteakPerk, replace: true } },
   isToken: false,
   description: givePerkDescription(SteakPerk),
 };

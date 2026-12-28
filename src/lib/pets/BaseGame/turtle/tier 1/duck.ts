@@ -14,9 +14,9 @@ export const Duck: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { stats: { value: [0, ctx.level], for: "Current" } },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) => `Sell: Give shop pets +${level} health.`,

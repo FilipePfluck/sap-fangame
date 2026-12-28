@@ -18,9 +18,9 @@ export const Mosquito: Readonly<StaticPet> = {
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
       return new ProcessChange(
-        ctx,
+        { damage: { value: 1 } },
         pickN(ctx.enemyTeam.getLiving(), ctx.level),
-        { damage: { value: 1 } }
+        ctx
       );
     },
   }),

@@ -16,9 +16,9 @@ export const Pigeon: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { stocked: { food: BreadCrumbs, quantity: ctx.level } },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

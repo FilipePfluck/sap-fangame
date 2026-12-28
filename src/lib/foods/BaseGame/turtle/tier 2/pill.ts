@@ -8,6 +8,7 @@ export const Pill: FoodType = {
   isToken: false,
   cost: 1,
   skipsFriendAteFood: true,
+//  effect: { logEvent: { event: Trigger.faint } },
   applyEffect: (ctx) => {
     if (ctx.team == undefined) throw new Error("Expected team to be defined");
     if (!ctx.targets || !ctx.targets[0]) throw new Error("Expected first target to be defined");

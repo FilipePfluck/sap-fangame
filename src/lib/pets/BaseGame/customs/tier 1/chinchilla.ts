@@ -21,20 +21,24 @@ export const Chinchilla: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
-        queuedSummon: {
-          reference: {
-            summoned: new PetInstance({
-              type: "Loyal Chinchilla",
-              attack: 2 * ctx.level,
-              health: 2 * ctx.level,
-            }),
-            index: ctx.self.index,
-            source: ctx.self.pet,
+      return new ProcessChange(
+        {
+          queuedSummon: {
+            reference: {
+              summoned: new PetInstance({
+                type: "Loyal Chinchilla",
+                attack: 2 * ctx.level,
+                health: 2 * ctx.level,
+              }),
+              index: ctx.self.index,
+              source: ctx.self.pet,
+            },
+            team: Team.PLAYER,
           },
-          team: Team.PLAYER,
         },
-      });
+        [],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

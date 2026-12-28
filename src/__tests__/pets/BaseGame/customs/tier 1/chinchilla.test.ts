@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { pet } from "@/__tests__/helpers";
 import { Board } from "@/lib/board/board";
-import { LocatedPet } from "@/lib/pets/locatedPet";
-import { Trigger } from "@/lib/types";
-import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Chinchilla", () => {
   it.each([
@@ -13,14 +10,8 @@ describe("Chinchilla", () => {
   ])(
     "summons a $expected.type at $expected.attack / $expected.health on sell",
     ({ level, expected }) => {
-      const board = new Board([pet({ type: "Chinchilla", level }), pet()]);
-      const self = LocatedPet.fromIndex(board, 0);
-
-      const eventHandler = new EventHandler(board, {
-        level: self.pet.getLevel(),
-        team: board,
-      });
-      eventHandler.activateFor(Trigger.sell, [self]);
+      const board = new Board([pet({ type: "Chinchilla", level })]);
+      board.sell(0, { team: board });
 
       expect(board.get(0)?.getData()).toMatchObject(expected);
     }

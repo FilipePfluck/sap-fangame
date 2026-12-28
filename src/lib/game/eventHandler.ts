@@ -45,7 +45,7 @@ export class EventHandler {
     enemyTeam: Board,
     ctx?: Partial<AbilityContext>
   ): EventHandler {
-    return new EventHandler(playerTeam, { ...ctx, enemyTeam  });
+    return new EventHandler(playerTeam, { ...ctx, enemyTeam });
   }
 
   constructor(playerTeam: Board, ctx: Partial<AbilityContext>) {
@@ -78,9 +78,7 @@ export class EventHandler {
     let acted = false;
     const willMarch = {
       player: this.playerTeam.getFaintQueue().length > 0,
-      enemy: this.enemyTeam
-        ? this.enemyTeam.getFaintQueue().length > 0
-        : false,
+      enemy: this.enemyTeam ? this.enemyTeam.getFaintQueue().length > 0 : false,
     };
 
     this.playerTeam.clearFaintQueue();
@@ -238,7 +236,7 @@ export class EventHandler {
     source: LocatedPet,
     activated: LocatedPet
   ): AbilityContext {
-    if (this.changes.length > 0) this.latestCtx = this.changes.at(-1)!.ctx;
+    if (this.changes.length > 0) this.latestCtx = this.changes.at(-1)!.ctx ?? {};
 
     if (this.enemyTeam == undefined)
       return {

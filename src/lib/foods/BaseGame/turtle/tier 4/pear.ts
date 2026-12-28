@@ -5,11 +5,6 @@ export const Pear: FoodType = {
   sprite: "/sap/pear.png",
   tier: 4,
   isToken: false,
-  effect: {
-    attack: 2,
-    health: 2,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [2, 2] } },
   description: "Give one pet +2 attack and +2 health.",
 };

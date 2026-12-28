@@ -23,9 +23,13 @@ export const Alpaca: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.source.pet], {
-        xp: ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE,
-      });
+      return new ProcessChange(
+        {
+          xp: ctx.inShop ? SHOP_EXPERIENCE : BATTLE_EXPERIENCE,
+        },
+        [ctx.source.pet],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

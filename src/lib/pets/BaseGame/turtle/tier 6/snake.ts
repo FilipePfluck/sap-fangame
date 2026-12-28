@@ -26,9 +26,9 @@ export const Snake: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [pickRandom(ctx.enemyTeam.getLiving())], {
+      return new ProcessChange({
         damage: { value: 5 * ctx.level },
-      });
+      }, [pickRandom(ctx.enemyTeam.getLiving())], ctx);
     },
   }),
   description: (level: number) =>

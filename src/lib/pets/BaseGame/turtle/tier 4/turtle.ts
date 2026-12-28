@@ -20,9 +20,13 @@ export const Turtle: Readonly<StaticPet> = {
         .filter(p => p.getPerk()?.name != MelonPerk.name)
         .slice(0, ctx.level);
 
-      return new ProcessChange(ctx, targets, {
-        perk: { type: MelonPerk },
-      });
+      return new ProcessChange(
+        {
+          perk: { type: MelonPerk },
+        },
+        targets,
+        ctx
+      );
     },
   }),
   description: (level: number) =>

@@ -7,6 +7,7 @@ export const Cake: FoodType = {
   sprite: "/sap/cake.png",
   tier: 3,
   perk: CakePerk,
+  effect: { perk: { type: CakePerk, replace: true } },
   isToken: false,
   description: givePerkDescription(CakePerk),
 };

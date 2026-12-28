@@ -26,7 +26,7 @@ export const Cat: Readonly<StaticPet> = {
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
-      return new ProcessChange(ctx, [], { shop: { multiplier: ctx.level } });
+      return new ProcessChange({ shop: { multiplier: ctx.level } }, [], ctx);
     },
   }),
   description: (level: number) =>

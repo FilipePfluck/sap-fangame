@@ -17,11 +17,11 @@ export const Dodo: Readonly<StaticPet> = {
       const friend = ctx.team.ahead(ctx.self.index);
       if (!friend) return [];
 
-      return new ProcessChange(ctx, friend, {
+      return new ProcessChange({
         stats: {
           value: [Math.floor(ctx.source.pet.getAttack() * 0.5 * ctx.level), 0],
         },
-      });
+      }, friend, ctx);
     },
   }),
   description: (level: number) =>

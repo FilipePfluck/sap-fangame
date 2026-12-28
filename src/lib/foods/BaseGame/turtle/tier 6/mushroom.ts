@@ -7,6 +7,7 @@ export const Mushroom: FoodType = {
   sprite: "/sap/mushroom.png",
   tier: 6,
   perk: MushroomPerk,
+  effect: { perk: { type: MushroomPerk, replace: true } },
   isToken: false,
   description: givePerkDescription(MushroomPerk),
 };
