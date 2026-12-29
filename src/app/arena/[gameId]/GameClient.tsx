@@ -174,7 +174,7 @@ export default function GameClient({
       return;
     }
 
-    setApiBoard(data.board);
+    if (data.board) setApiBoard(data.board);
     setShop(data.shop);
     setGold(data.gold);
     const { pets, foods } = frozenFromShop(data.shop);
