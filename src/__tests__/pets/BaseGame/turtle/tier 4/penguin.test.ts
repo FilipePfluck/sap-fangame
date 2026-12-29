@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { PET_REGISTRY } from "@/lib/pets";
-import { makeBoard, makeShop, pet } from "@/__tests__/helpers";
-import { fireBoardShopAbility } from "@/lib/game/shop-ability";
-import { PetData, Trigger } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { Board } from "@/lib/board/board";
+import { LocatedPet } from "@/lib/pets/locatedPet";
+import { AbilityContext, Trigger } from "@/lib/types";
+import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Penguin", () => {
   it.each([
@@ -12,63 +13,55 @@ describe("Penguin", () => {
   ])(
     "buffs two level 2+ friends by +$level/+$level at level $level",
     ({ level, expected }) => {
-      const board = makeBoard([
+      const board = new Board([
         pet({ type: "Penguin", level }),
         pet({ level: 2 }),
         pet({ level: 3 }),
       ]);
-      const { board: result } = fireBoardShopAbility(
-        Trigger.start_of_turn,
-        board,
-        makeShop(),
-        PET_REGISTRY
-      );
+      const self = LocatedPet.fromIndex(board, 0);
+      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-      expect(result[1]).toMatchObject({ attack: expected, health: expected });
-      expect(result[2]).toMatchObject({ attack: expected, health: expected });
+      new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+      expect(board.get(1)?.getStats()).toMatchObject([ expected, expected ]);
+      expect(board.get(2)?.getStats()).toMatchObject([ expected, expected ]);
     }
   );
 
   it("buffs at most two eligible friends", () => {
-    const board = makeBoard([
+    const board = new Board([
       pet({ type: "Penguin" }),
       pet({ level: 2 }),
       pet({ level: 2 }),
       pet({ level: 2 }),
     ]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-    const friends = result.slice(1, 4) as PetData[];
-    expect(friends.reduce((sum, friend) => sum + friend.attack, 0)).toBe(5);
-    expect(friends.reduce((sum, friend) => sum + friend.health, 0)).toBe(5);
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+    const friends = board.allBehind(0);
+    expect(friends.reduce((sum, friend) => sum + friend.getAttack(), 0)).toBe(5);
+    expect(friends.reduce((sum, friend) => sum + friend.getHealth(), 0)).toBe(5);
   });
 
   it("never buffs level 1 friends", () => {
-    const board = makeBoard([pet({ type: "Penguin" }), pet({ level: 1 })]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
+    const board = new Board([pet({ type: "Penguin" }), pet({ level: 1 })]);
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-    expect(result[1]).toMatchObject({ attack: 1, health: 1 });
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+    expect(board.get(1)?.getStats()).toMatchObject([ 1, 1 ]);
   });
 
   it("never buffs itself", () => {
-    const board = makeBoard([pet({ type: "Penguin", level: 2 })]);
-    const { board: result } = fireBoardShopAbility(
-      Trigger.start_of_turn,
-      board,
-      makeShop(),
-      PET_REGISTRY
-    );
+    const board = new Board([pet({ type: "Penguin", level: 2 })]);
+    const self = LocatedPet.fromIndex(board, 0);
+    const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
 
-    expect(result[0]).toMatchObject({ attack: 1, health: 1 });
+    new EventHandler(board, ctx).activateFor(Trigger.start_of_turn, [self]);
+
+    expect(board.get(0)?.getStats()).toMatchObject([ 1, 1 ]);
   });
 });

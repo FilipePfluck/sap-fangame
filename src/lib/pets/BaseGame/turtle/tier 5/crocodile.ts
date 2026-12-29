@@ -1,7 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Crocodile: Readonly<StaticPet> = {
   name: "Crocodile",
@@ -14,14 +12,20 @@ export const Crocodile: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+
+      const changes: ProcessChange[] = [];
       for (let i = 0; i < ctx.level; i++) {
-        const alive = livingPets(ctx.enemyTeam);
-        const target = alive[alive.length - 1];
+        const target = ctx.enemyTeam.back()[0];
         if (!target) break;
-        actions.dealAbilityDamage(target, 8);
+        changes.push(
+          new ProcessChange(ctx, [target], { damage: { value: 8 } })
+        );
       }
+
+      return changes;
     },
   }),
   description: (level: number) =>

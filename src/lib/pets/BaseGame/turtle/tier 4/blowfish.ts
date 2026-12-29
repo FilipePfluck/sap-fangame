@@ -1,8 +1,6 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Blowfish: Readonly<StaticPet> = {
   name: "Blowfish",
@@ -15,9 +13,14 @@ export const Blowfish: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const enemy = pickRandom(livingPets(ctx.enemyTeam));
-      if (enemy) new BattleActions(ctx).dealAbilityDamage(enemy, 3 * ctx.level);
+      if (ctx.enemyTeam == undefined) return [];
+      const target = pickRandom(ctx.enemyTeam.getLiving());
+      if (!target) return [];
+      return new ProcessChange(ctx, [target], {
+        damage: { value: 3 * ctx.level },
+      });
     },
   }),
   description: (level: number) =>

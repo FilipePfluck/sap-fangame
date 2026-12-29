@@ -1,8 +1,8 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { redirect, notFound } from "next/navigation";
 import GameClient from "./GameClient";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 export default async function ArenaPage({
   params,

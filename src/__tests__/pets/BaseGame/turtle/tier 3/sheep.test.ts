@@ -1,35 +1,30 @@
 import { describe, it, expect } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
-import { petToString } from "@/lib/utils/flavor-text";
+import { getMinimumXpFor } from "@/lib/board/board";
 
 describe("Sheep", () => {
   it.each([
-    { level: 1, ram: "Ram (2/2)" },
-    { level: 2, ram: "Ram (4/4)" },
-    { level: 3, ram: "Ram (6/6)" },
-  ])("summons two $ram at level $level", ({ level, ram }) => {
-    const { steps } = simulateBattle(
-      [pet({ type: "Sheep", attack: 2, health: 2, level })],
-      [pet({ attack: 2, health: 2 })],
-      PET_REGISTRY
-    );
+    { level: 1, attack: 2, health: 2 },
+    { level: 2, attack: 4, health: 4 },
+    { level: 3, attack: 6, health: 6 },
+  ])("summons two $attack/$health Rams at level $level", ({ level, attack, health }) => {
+    const { steps } = simulateBattle([pet({ type: "Sheep", level })], [pet()]);
 
-    expect(steps[1].attackerTeam.map(petToString)).toEqual([ram, ram]);
+    const expected = {
+      type: "Ram",
+      attack,
+      health,
+      xp: getMinimumXpFor(level),
+    };
+    expect(steps[1].attackerTeam[0]).toMatchObject(expected);
+    expect(steps[1].attackerTeam[1]).toMatchObject(expected);
   });
 
   it("flings the second Ram when the team has room for only one summon", () => {
     const { steps } = simulateBattle(
-      [
-        pet({ type: "Sheep", attack: 2}),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-        pet({  health: 10 }),
-      ],
-      [pet({ attack: 2, health: 10 })],
-      PET_REGISTRY
+      [pet({ type: "Sheep" }), pet(), pet(), pet(), pet()],
+      [pet()]
     );
 
     expect(

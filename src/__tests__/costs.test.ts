@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { PET_COST, getPetCost, getFoodCost, getSellValue } from "@/lib/game/costs";
+import { PET_COST, getPetCost, getFoodCost } from "@/lib/game/costs";
 import { Apple, BreadCrumbs, Pill } from "@/lib/foods";
 import type { ShopFood, ShopPet } from "@/lib/types";
-import { pet } from "./helpers";
 
 const shopPet = (extra: Partial<ShopPet> = {}): ShopPet => ({ type: "Ant", frozen: false, ...extra });
 const shopFood = (type: string, extra: Partial<ShopFood> = {}): ShopFood => ({ type, frozen: false, ...extra });
@@ -31,11 +30,5 @@ describe("getFoodCost", () => {
   it("applies the item's discount to the food's own cost", () => {
     expect(getFoodCost(shopFood("Apple", { discount: 2 }), Apple)).toBe(PET_COST - 2);
     expect(getFoodCost(shopFood("Pill", { discount: 5 }), Pill)).toBe(0);
-  });
-});
-
-describe("getSellValue", () => {
-  it("is the pet's level", () => {
-    expect([1, 2, 3].map((level) => getSellValue(pet({ level })))).toEqual([1, 2, 3]);
   });
 });

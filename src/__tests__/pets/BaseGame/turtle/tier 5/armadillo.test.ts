@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { battleContext, pet } from "@/__tests__/helpers";
+import { pet } from "@/__tests__/helpers";
 import { PET_REGISTRY } from "@/lib/pets";
-import { Trigger } from "@/lib/types";
 import { simulateBattle } from "@/lib/game/battle";
 
 describe("Armadillo", () => {
@@ -28,28 +27,19 @@ describe("Armadillo", () => {
   );
 
   it("does not buff pets at zero or negative health", () => {
-    const armadillo = pet({ type: "Armadillo", attack: 4, health: 8 });
-    const deadFriend = pet({  health: 0 });
-    const overkilledFriend = pet({  health: -3 });
-    const livingFriend = pet({  health: 10 });
-    const ability = PET_REGISTRY.Armadillo.abilities.get(
-      Trigger.start_of_battle
-    );
-    if (!ability || ability.trigger !== Trigger.start_of_battle) {
-      throw new Error("Expected Armadillo start-of-battle ability");
-    }
-
-    ability.fn(
-      battleContext(
-        armadillo,
-        [armadillo, deadFriend, overkilledFriend, livingFriend],
-        []
-      )
+    const { steps } = simulateBattle(
+      [
+        pet({ type: "Armadillo" }),
+        pet({ health: 0 }),
+        pet({ health: -3 }),
+        pet({ health: 10 }),
+      ],
+      [pet()],
+      PET_REGISTRY
     );
 
-    expect(armadillo.health).toBe(16);
-    expect(deadFriend.health).toBe(0);
-    expect(overkilledFriend.health).toBe(-3);
-    expect(livingFriend.health).toBe(18);
+    expect(steps[1].attackerTeam.length).toBe(2);
+    expect(steps[1].attackerTeam[0]).toMatchObject({ health: 8 });
+    expect(steps[1].attackerTeam[1]).toMatchObject({ health: 18 });
   });
 });

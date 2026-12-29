@@ -1,7 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { removePercentageHealth } from "@/lib/utils/combat";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Skunk: Readonly<StaticPet> = {
   name: "Skunk",
@@ -14,16 +12,20 @@ export const Skunk: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const enemies = livingPets(ctx.enemyTeam);
-      if (enemies.length === 0) return;
-      const target = enemies.reduce((highest, p) =>
-        p.health > highest.health ? p : highest
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
+      const potentialTargets = ctx.enemyTeam.getLiving();
+      if (potentialTargets.length == 0) return [];
+      const target = potentialTargets.reduce((p, healthiest) =>
+        p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
-      removePercentageHealth(target, 0.33 * ctx.level);
+
+      return new ProcessChange(ctx, [target], {
+        reduce: { value: 0.33 * ctx.level, type: "PERCENTAGE", stat: "HEALTH" },
+      });
     },
   }),
-  description:
-    (level: number) =>
+  description: (level: number) =>
     `Start of battle: Reduce the highest health enemy by ${level * 33}% health.`,
 };

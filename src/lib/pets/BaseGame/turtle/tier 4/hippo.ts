@@ -1,8 +1,5 @@
-import { StaticPet, Trigger } from "@/lib/types";
-import {
-  createAbilityMap,
-  tryIncrementTriggerCount,
-} from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
 
@@ -17,17 +14,18 @@ export const Hippo: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (
-        !tryIncrementTriggerCount(ctx.self, Trigger.knock_out, TRIGGER_LIMIT)
-      ) {
-        return;
-      }
-      ctx.self.attack += 3 * ctx.level;
-      ctx.self.health += 3 * ctx.level;
+      const hasUses = ctx.source.pet.logAndVerifyAbilityLimit(
+        Trigger.knock_out,
+        TRIGGER_LIMIT
+      );
+      if (!hasUses) return [];
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        stats: { value: [3 * ctx.level, 3 * ctx.level] },
+      });
     },
   }),
-  description:
-    (level: number) =>
+  description: (level: number) =>
     `Knock out: Gain +${3 * level} attack and +${3 * level} health. Works 3 times per battle.`,
 };

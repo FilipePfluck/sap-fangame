@@ -9,7 +9,7 @@ describe("Elephant", () => {
     { level: 2, expectedHealth: 8 },
     { level: 3, expectedHealth: 7 },
   ])(
-    "deals 1 damage at level $level to the friend behind",
+    "deals 1 damage $level times at level $level to the friend behind",
     ({ level, expectedHealth }) => {
       const { steps } = simulateBattle(
         [

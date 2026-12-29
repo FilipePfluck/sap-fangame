@@ -1,9 +1,8 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap, incrementTriggerCount } from "@/lib/pets/ability";
-import { TransformPreserve, transformPet } from "@/lib/game/pet";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { AdultFlounder } from "@/lib/pets/BaseGame/customs/token/adult-flounder";
 
-const FOODS_TO_TRANSFORM = 2;
+const REQUIRED = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
@@ -15,17 +14,20 @@ export const Flounder: Readonly<StaticPet> = {
   tags: [Tag.LevelUp],
   superTags: 0,
   abilities: createAbilityMap({
-    trigger: Trigger.friend_ate_food,
+    trigger: Trigger.ate_food,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.self !== ctx.fedPet) return;
-      const eaten = incrementTriggerCount(ctx.self, Trigger.friend_ate_food);
-      if (eaten < FOODS_TO_TRANSFORM) return;
-      transformPet(
-        ctx.self,
-        AdultFlounder,
-        ctx.friends,
-        new Map([[TransformPreserve.experience, false]])
-      );
+      const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
+      if (current < REQUIRED)
+        return {
+          targets: [],
+          source: ctx.self,
+          change: { progress: { current, required: REQUIRED } },
+        };
+
+      return new ProcessChange(ctx, [ctx.self.pet], {
+        transform: { into: AdultFlounder, options: { experience: false } },
+      }).response;
     },
   }),
   description: (level: number) =>

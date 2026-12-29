@@ -1,20 +1,15 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
+import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
-import {
-  fireShopAbility,
-  fireShopFriendBought,
-  fireShopFriendSummoned,
-  resolveLevelUp,
-} from "@/lib/game/shop-ability";
 import { getPetCost } from "@/lib/game/costs";
-import { createPet } from "@/lib/game/pet";
+import { createPet } from "@/lib/pets/pet";
 import { z } from "zod";
-import { ApiBoard, ShopState, Trigger } from "@/lib/types";
-import { Board } from "@/lib/game/board";
+import { AbilityContext, ShopState, Trigger } from "@/lib/types";
+import { Board } from "@/lib/board/board";
+import { EventHandler } from "@/lib/game/eventHandler";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
 
 const BuyPetSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -81,89 +76,58 @@ export async function POST(
 
   const freshPet = createPet(petDef, shopPet.tempHealthBonus);
 
-  const board = new Board(state.board);
-  const response = board.buy(freshPet, boardPosition);
+  try {
+    const board = new Board(state.board);
+    const pet = board.buy(freshPet, boardPosition);
 
-  if (response.error)
-    return Response.json({ error: response.error }, { status: 400 });
-
-  // Buying one half of a chained level-up reward removes the other half.
-  const newShopPets = shopNow.shopPets.filter(
-    (p, i) =>
-      i !== shopPosition && !(shopPet.chainId && p.chainId === shopPet.chainId)
-  );
-  let currentShop: ShopState = {
-    shopPets: newShopPets,
-    shopFoods: shopNow.shopFoods,
-  };
-
-  let extraGold = 0;
-
-  // Buying pets directly onto the board also counts as summoning
-  let newBoardData: ApiBoard = board.pets;
-  // TODO - Move abilities to  fire with more generic context to allow creating a queue of triggers to loop through and fire as needed
-  if (response.wasSummoned)
-    newBoardData = fireShopFriendSummoned(
-      newBoardData,
-      boardPosition,
-      PET_REGISTRY
+    // Buying one half of a chained level-up reward removes the other half.
+    const newShopPets = shopNow.shopPets.filter(
+      (p, i) =>
+        i !== shopPosition &&
+        !(shopPet.chainId && p.chainId === shopPet.chainId)
     );
+    let shop: ShopState = {
+      shopPets: newShopPets,
+      shopFoods: shopNow.shopFoods,
+    };
 
-  // Fires Buy trigger on new pet
-  const buyResult = fireShopAbility(
-    Trigger.buy,
-    newBoardData[boardPosition]!,
-    boardPosition,
-    newBoardData,
-    currentShop,
-    PET_REGISTRY
-  );
-  newBoardData = buyResult.board;
-  currentShop = buyResult.shop;
-  extraGold += buyResult.goldDelta;
+    const ctx: Partial<AbilityContext> = {
+      team: board,
+      shop,
+      bought: { pet: pet.getStatic() },
+    };
 
-  // Fires Friend Bought trigger
-  const friendBoughtResult = fireShopFriendBought(
-    petDef,
-    newBoardData,
-    currentShop,
-    PET_REGISTRY
-  );
-  newBoardData = friendBoughtResult.board;
-  currentShop = friendBoughtResult.shop;
-  extraGold += friendBoughtResult.goldDelta;
+    if (pet.getLoggedEvents(Trigger.earned_shop_reward)) {
+      shop = addLevelUpReward({
+        pack: SHOP_PET_POOL,
+        board,
+        shop,
+        turn: state.turn.turnNumber,
+      });
+    }
 
-  if (response.levelUpReward) {
-    const levelUpResult = resolveLevelUp(
-      newBoardData,
-      currentShop,
-      boardPosition,
-      // The level of the pet it merged into.
-      state.board[boardPosition]!.level,
-      {
-        rewardTier: getRewardTier(state.turn.turnNumber),
-        rewardPool: SHOP_PET_POOL,
-        petRegistry: PET_REGISTRY,
-      }
-    );
-    newBoardData = levelUpResult.board;
-    currentShop = levelUpResult.shop;
-    extraGold += levelUpResult.goldDelta;
+    new EventHandler(board, ctx).fireAllStoredTriggers();
+
+    const boardState = await prisma.boardState.create({
+      data: {
+        gameId,
+        turnId: state.turnId,
+        boardState: toPrismaJson(ctx.team!.getData()),
+        shopState: shop,
+        goldRemaining: state.goldRemaining - cost + (ctx.gold?.delta ?? 0),
+      },
+    });
+
+    return Response.json({
+      board: boardState.boardState,
+      shop: boardState.shopState,
+      gold: boardState.goldRemaining,
+    });
+
+  } catch (error) {
+    if (error instanceof Error)
+      return Response.json({ error: error.message }, { status: 400 });
+    else
+      return Response.json({ error: "Something went wrong" }, { status: 400 });
   }
-
-  const boardState = await prisma.boardState.create({
-    data: {
-      gameId,
-      turnId: state.turnId,
-      boardState: toPrismaJson(newBoardData),
-      shopState: currentShop,
-      goldRemaining: state.goldRemaining - cost + extraGold,
-    },
-  });
-
-  return Response.json({
-    board: boardState.boardState,
-    shop: boardState.shopState,
-    gold: boardState.goldRemaining,
-  });
 }

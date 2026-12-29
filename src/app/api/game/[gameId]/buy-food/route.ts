@@ -1,14 +1,16 @@
 import { auth } from "@/auth";
 import { prisma, toPrismaJson } from "@/lib/prisma";
-import { getLastBoardState } from "@/lib/game/board";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
-import { applyFoodEffect, feedError } from "@/lib/game/food";
-import { applyFrozenFlags, getRewardTier } from "@/lib/game/shop";
-import { resolveExperienceLevelUps } from "@/lib/game/shop-ability";
+import { applyFoodEffect } from "@/lib/foods/food";
+import { addLevelUpReward, applyFrozenFlags } from "@/lib/game/shop";
 import { FrozenPositionsShape } from "@/lib/game/frozen-shape";
 import { getFoodCost } from "@/lib/game/costs";
 import { z } from "zod";
+import { getLastBoardState } from "@/lib/board/getLastBoardState";
+import { Board } from "@/lib/board/board";
+import { EventHandler } from "@/lib/game/eventHandler";
+import { ShopState, Trigger } from "@/lib/types";
 
 const BuyFoodSchema = z.object({
   shopPosition: z.number().int().min(0).max(9),
@@ -45,7 +47,11 @@ export async function POST(
   if (!state) {
     return Response.json({ error: "Game state not found" }, { status: 404 });
   }
-  const shopNow = applyFrozenFlags(state.shop, frozenPetPositions, frozenFoodPositions);
+  const shopNow = applyFrozenFlags(
+    state.shop,
+    frozenPetPositions,
+    frozenFoodPositions
+  );
 
   const shopFood = shopNow.shopFoods[shopPosition];
   if (!shopFood) {
@@ -57,51 +63,63 @@ export async function POST(
     return Response.json({ error: "Unknown food type" }, { status: 400 });
   }
 
-  const feedProblem = feedError(foodDef, state.board, boardPosition);
-  if (feedProblem) {
-    return Response.json({ error: feedProblem }, { status: 400 });
-  }
+  const board = new Board(state.board);
 
   const cost = getFoodCost(shopFood, foodDef);
   if (state.goldRemaining < cost) {
     return Response.json({ error: "Not enough gold" }, { status: 400 });
   }
 
-  const fedBoard = applyFoodEffect(
-    foodDef,
-    state.board,
-    boardPosition,
-    PET_REGISTRY,
-    shopFood.multiplier
-  );
+  try {
+    applyFoodEffect(
+      foodDef,
+      board,
+      boardPosition,
+      PET_REGISTRY,
+      shopFood.multiplier
+    );
 
-  const newShopFoods = [...shopNow.shopFoods];
-  newShopFoods.splice(shopPosition, 1);
+    const newShopFoods = [...shopNow.shopFoods];
+    newShopFoods.splice(shopPosition, 1);
 
-  const { board: newBoard, shop: newShop, goldDelta } = resolveExperienceLevelUps(
-    state.board,
-    fedBoard,
-    { shopPets: shopNow.shopPets, shopFoods: newShopFoods },
-    {
-      rewardTier: getRewardTier(state.turn.turnNumber),
-      rewardPool: SHOP_PET_POOL,
-      petRegistry: PET_REGISTRY,
+    let shop: ShopState = {
+      shopPets: shopNow.shopPets,
+      shopFoods: newShopFoods,
+    };
+
+    const shopRewards = board.getEventsFor(Trigger.earned_shop_reward).length;
+    for (let i = 0; i < shopRewards; i++) {
+      shop = addLevelUpReward({
+        pack: SHOP_PET_POOL,
+        board,
+        shop,
+        turn: state.turn.turnNumber,
+      });
     }
-  );
 
-  const boardState = await prisma.boardState.create({
-    data: {
-      gameId,
-      turnId: state.turnId,
-      boardState: toPrismaJson(newBoard),
-      shopState: newShop,
-      goldRemaining: state.goldRemaining - cost + goldDelta,
-    },
-  });
+    const ctx = { gold: { delta: 0 }, shop };
+    new EventHandler(board, ctx).fireAllStoredTriggers();
 
-  return Response.json({
-    board: boardState.boardState,
-    shop: boardState.shopState,
-    gold: boardState.goldRemaining,
-  });
+    const boardState = await prisma.boardState.create({
+      data: {
+        gameId,
+        turnId: state.turnId,
+        boardState: toPrismaJson(board.getData()),
+        shopState: shop,
+        goldRemaining: state.goldRemaining - cost + ctx.gold.delta,
+      },
+    });
+
+    return Response.json({
+      board: boardState.boardState,
+      shop: boardState.shopState,
+      gold: boardState.goldRemaining,
+    });
+
+  } catch (error) {
+    if (error instanceof Error)
+      return Response.json({ error: error.message }, { status: 400 });
+    else
+      return Response.json({ error: "Something went wrong" }, { status: 400 });
+  }
 }

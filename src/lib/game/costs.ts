@@ -1,4 +1,4 @@
-import type { FoodType, PetData, ShopFood, ShopPet } from "@/lib/types";
+import type { FoodType, ShopFood, ShopPet } from "@/lib/types";
 
 // Base gold price of a shop pet.
 export const PET_COST = 3;
@@ -23,10 +23,4 @@ export function getPetCost(pet: ShopPet): number {
 
 export function getFoodCost(item: ShopFood, def: FoodType): number {
   return discounted(def.cost ?? FOOD_COST, item);
-}
-
-// Gold gained for selling a board pet. Same idea as the prices above: the
-// sell route and the client's display/optimistic update both read it here.
-export function getSellValue(pet: PetData): number {
-  return pet.level;
 }

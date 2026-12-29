@@ -1,47 +1,41 @@
 import { describe, it, expect } from "vitest";
-import { battleContext, pet } from "@/__tests__/helpers";
-import { PET_REGISTRY } from "@/lib/pets";
-import { Trigger } from "@/lib/types";
+import { pet } from "@/__tests__/helpers";
+import { simulateBattle } from "@/lib/game/battle";
+import { MelonPerk } from "@/lib/perks/tier 6/melon";
 
 describe("Turtle", () => {
   it.each([
-    { level: 1, perks: ["Melon", null, null, null] },
-    { level: 2, perks: ["Melon", "Melon", null, null] },
-    { level: 3, perks: ["Melon", "Melon", "Melon", null] },
+    { level: 1 },
+    { level: 2 },
+    { level: 3 },
   ])(
-    "gives Melon to the $level nearest friends behind at level $level",
-    ({ level, perks }) => {
-      const turtle = pet({ type: "Turtle", attack: 2, health: 0, level });
-      const friends = [
-        pet({  health: 5 }),
-        pet({  health: 5 }),
-        pet({  health: 5 }),
-        pet({  health: 5 }),
+    "give Melon to nearest $level friends behind at level $level on faint",
+    ({ level }) => {
+      const { steps } = simulateBattle(
+        [pet({ type: "Turtle", level }), pet(), pet(), pet(), pet()],
+        [pet()]
+      );
+
+      const expected = [
+        MelonPerk,
+        level >= 2 ? MelonPerk : null,
+        level >= 3 ? MelonPerk : null,
+        null,
       ];
-      const ability = PET_REGISTRY.Turtle.abilities.get(Trigger.faint);
-      if (!ability || ability.trigger !== Trigger.faint)
-        throw new Error("Expected faint ability");
+      const output = steps[1].attackerTeam.map(p => p.perk);
 
-      ability.fn(battleContext(turtle, [turtle, ...friends], []));
-
-      expect(friends.map((friend) => friend.perk?.name ?? null)).toEqual(perks);
+      expect(output).toEqual(expected);
     }
   );
 
-  it("skips pending faints when giving Melon", () => {
-    const turtle = pet({ type: "Turtle", attack: 2, health: 0 });
-    const deadFriend = pet({  health: 0 });
-    const firstFriend = pet({  health: 5 });
-    const secondFriend = pet({  health: 5 });
-    const ability = PET_REGISTRY.Turtle.abilities.get(Trigger.faint);
-    if (!ability || ability.trigger !== Trigger.faint)
-      throw new Error("Expected faint ability");
 
-    ability.fn(
-      battleContext(turtle, [turtle, deadFriend, firstFriend, secondFriend], [])
+  it("skips pending faints when giving Melon", () => {
+    const { steps } = simulateBattle(
+      [pet({ type: "Turtle" }), pet({ health: 0 }), pet(), pet(), pet()],
+      [pet()]
     );
 
-    expect(deadFriend.perk).toBeNull();
-    expect(firstFriend.perk?.name).toBe("Melon");
+    expect(steps[1].attackerTeam.length).toBe(3);
+    expect(steps[1].attackerTeam[0].perk?.name).toBe(MelonPerk.name);
   });
 });

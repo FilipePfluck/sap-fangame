@@ -1,5 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { createAbilityMap } from "@/lib/pets/ability";
+import { AbilityRelation, StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Snail: Readonly<StaticPet> = {
   name: "Snail",
@@ -12,16 +12,14 @@ export const Snail: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.end_turn,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      if (ctx.lastBattleResult !== "LOSS") return;
-      let buffed = 0;
-      for (let i = ctx.selfIndex - 1; i >= 0 && buffed < 3; i--) {
-        const friend = ctx.board[i];
-        if (friend) {
-          friend.attack += ctx.level;
-          buffed++;
-        }
-      }
+      if (ctx.lastBattleResult !== "LOSS") return [];
+
+      const targets = ctx.team.allAhead(ctx.self.index).slice(-3);
+      return new ProcessChange(ctx, targets, {
+        stats: { value: [ctx.level, 0] },
+      });
     },
   }),
   description: (level: number) =>

@@ -1,5 +1,5 @@
 import type { FoodType } from "@/lib/types";
-import { ChiliPerk } from "@/lib/perks/chili";
+import { ChiliPerk } from "@/lib/perks/tier 5/chili";
 import { givePerkDescription } from "@/lib/perks/give-perk-description";
 
 export const Chili: FoodType = {
@@ -8,6 +8,5 @@ export const Chili: FoodType = {
   tier: 5,
   perk: ChiliPerk,
   isToken: false,
-  effect: {},
   description: givePerkDescription(ChiliPerk),
 };

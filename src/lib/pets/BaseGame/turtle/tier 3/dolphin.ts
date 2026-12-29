@@ -1,7 +1,5 @@
-import { StaticPet, Trigger, Tag } from "@/lib/types";
-import { livingPets } from "@/lib/utils/combat";
-import { createAbilityMap } from "@/lib/pets/ability";
-import { BattleActions } from "@/lib/game/ability-actions";
+import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Dolphin: Readonly<StaticPet> = {
   name: "Dolphin",
@@ -14,16 +12,23 @@ export const Dolphin: Readonly<StaticPet> = {
   superTags: 0,
   abilities: createAbilityMap({
     trigger: Trigger.start_of_battle,
+    relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      const actions = new BattleActions(ctx);
+      if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
+
+      const changes: ProcessChange[] = [];
       for (let i = 0; i < ctx.level; i++) {
-        const alive = livingPets(ctx.enemyTeam);
+        const alive = ctx.enemyTeam.getLiving();
         if (alive.length === 0) break;
         const target = alive.reduce((lowest, p) =>
-          p.health < lowest.health ? p : lowest
+          p.getHealth() < lowest.getHealth() ? p : lowest
         );
-        actions.dealAbilityDamage(target, 4);
+        changes.push(
+          new ProcessChange(ctx, [target], { damage: { value: 4 } })
+        );
       }
+
+      return changes;
     },
   }),
   description: (level: number) =>

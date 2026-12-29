@@ -1,3 +1,5 @@
+import { MAX_PET_LEVEL } from "@/lib/rules";
+
 export { Sloth } from "./BaseGame/turtle/token/sloth";
 export { Duck } from "./BaseGame/turtle/tier 1/duck";
 export { Beaver } from "./BaseGame/turtle/tier 1/beaver";
@@ -277,7 +279,6 @@ import { LoyalChinchilla } from "./BaseGame/customs/token/loyal-chinchilla";
 import { CuckooChick } from "./BaseGame/customs/token/cuckoo-chick";
 import { Quail } from "./BaseGame/customs/token/quail";
 import { SleepingGelada } from "./BaseGame/customs/token/sleeping-gelada";
-import { MAX_PET_LEVEL } from "@/lib/game/rules";
 import type { StaticPet } from "@/lib/types";
 
 export const TURTLE_PACK_PETS = [
@@ -440,21 +441,39 @@ export const SHOP_PET_POOL: StaticPet[] = TURTLE_PACK_PETS.filter((p) => !p.isTo
 
 function stripTooltipNotes(text: string): string {
   return text
-    .replace(/\s*\(\s*(?:Level up reward|Level-up reward|Note|Notes)\s*[:\-]?[\s\S]*?\)\s*/gi, " ")
+    .replace(
+      /\s*\(\s*(?:Level up reward|Level-up reward|Note|Notes)\s*[:\-]?[\s\S]*?\)\s*/gi,
+      " "
+    )
     .replace(/\s*(?:\r?\n)\s*(?:Note|Notes)\s*:\s*[\s\S]*$/gi, "")
     .replace(/\s*(?:\r?\n)\s*(?:Note|Notes)\s*[-:]\s*[\s\S]*$/gi, "")
-    .replace(/\s*(?:\r?\n)\s*(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[\s\S]*$/gi, "")
-    .replace(/\s*\b(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[A-Z][\w\s-]*\.?\s*$/gi, "")
+    .replace(
+      /\s*(?:\r?\n)\s*(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[\s\S]*$/gi,
+      ""
+    )
+    .replace(
+      /\s*\b(?:Similar targeting to|Like|Equivalent to|Comparable to)\s+[A-Z][\w\s-]*\.?\s*$/gi,
+      ""
+    )
     .trim();
 }
 
-function getPetDescription(pet: StaticPet | undefined, level: number): string | undefined {
+function getPetDescription(
+  pet: StaticPet | undefined,
+  level: number
+): string | undefined {
   if (!pet) return undefined;
-  const description = typeof pet.description === "function" ? pet.description(level) : pet.description;
+  const description =
+    typeof pet.description === "function"
+      ? pet.description(level)
+      : pet.description;
   return description ? stripTooltipNotes(description) : undefined;
 }
 
-export function getPetTooltipText(pet: StaticPet | undefined, level: number): string {
+export function getPetTooltipText(
+  pet: StaticPet | undefined,
+  level: number
+): string {
   const description = getPetDescription(pet, level);
   return pet && description ? `${pet.name}\n${description}` : "";
 }
