@@ -33,6 +33,7 @@ export function staticPet(
 ): StaticPet {
   return {
     name,
+    id: 0,
     sprite: "/sap/sloth.png",
     tier,
     baseAttack: 1,

@@ -6,6 +6,7 @@ const REQUIRED = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
+  id: 115,
   sprite: "/sap/Flounder.png",
   tier: 5,
   baseAttack: 2,
@@ -19,15 +20,11 @@ export const Flounder: Readonly<StaticPet> = {
     fn: (ctx) => {
       const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
       if (current < REQUIRED)
-        return {
-          targets: [],
-          source: ctx.self,
-          change: { progress: { current, required: REQUIRED } },
-        };
+        return new ProcessChange(ctx, [], { progress: { current, required: REQUIRED } });
 
       return new ProcessChange(ctx, [ctx.self.pet], {
         transform: { into: AdultFlounder, options: { experience: false } },
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

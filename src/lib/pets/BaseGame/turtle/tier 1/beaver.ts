@@ -8,6 +8,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Beaver: Readonly<StaticPet> = {
   name: "Beaver",
+  id: 2,
   sprite: "/sap/beaver.png",
   tier: 1,
   baseAttack: 3,

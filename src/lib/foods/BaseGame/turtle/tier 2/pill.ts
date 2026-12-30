@@ -3,6 +3,7 @@ import { EventHandler } from "@/lib/game/eventHandler";
 
 export const Pill: FoodType = {
   name: "Pill",
+  id: 3,
   sprite: "/sap/pill.png",
   tier: 2,
   isToken: false,

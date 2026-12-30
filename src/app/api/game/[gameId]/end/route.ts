@@ -14,8 +14,15 @@ import { PetData, Team, Trigger } from "@/lib/types";
 import { EventHandler } from "@/lib/game/eventHandler";
 import { BattleResult } from "@prisma/client";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
+import { TurnAlreadyEndedError, lockCurrentTurn } from "@/lib/game/turn-lock";
 
-const EndTurnSchema = z.object(FrozenPositionsShape);
+const TURN_ALREADY_ENDED = "This turn has already ended";
+
+const EndTurnSchema = z.object({
+  ...FrozenPositionsShape,
+  // The turn the client is ending, so a late repeat can't end the next one.
+  turnNumber: z.number().int(),
+});
 
 function buildGhostTeam(turn: number): PetData[] {
   const count = turn >= 2 ? 5 : 3;
@@ -49,7 +56,7 @@ export async function POST(
       { status: 400 }
     );
   }
-  const { frozenPetPositions, frozenFoodPositions } = parsed.data;
+  const { frozenPetPositions, frozenFoodPositions, turnNumber: endingTurnNumber } = parsed.data;
 
   const [game, state, previousBattle] = await Promise.all([
     prisma.game.findUnique({ where: { id: gameId } }),
@@ -65,6 +72,12 @@ export async function POST(
   if (!state) {
     return Response.json({ error: "Game state not found" }, { status: 404 });
   }
+  if (game.status !== "ACTIVE") {
+    return Response.json({ error: "This game is over" }, { status: 409 });
+  }
+  if (endingTurnNumber !== state.turn.turnNumber) {
+    return Response.json({ error: TURN_ALREADY_ENDED }, { status: 409 });
+  }
 
   const { lives, trophies, turnNumber } = state.turn;
   const emptyShop = { shopPets: [], shopFoods: [] };
@@ -79,18 +92,10 @@ export async function POST(
   });
   preBattleHandler.activateAllFor(Trigger.end_turn);
   const preBattleBoard = board.clone();
-
-  await prisma.submittedTeam.create({
-    data: {
-      gameId,
-      playerId: session.user.id,
-      playerName: session.user.name ?? session.user.email ?? "Unknown",
-      turnNumber,
-      lives,
-      trophies,
-      team: toPrismaJson(board.getData()),
-    },
-  });
+  const submittedTeam = toPrismaJson(board.getData());
+  const playerId = session.user.id;
+  // Opponents see this name, so never fall back to the email.
+  const playerName = session.user.name?.trim() || "Anonymous";
 
   const [matchedSubmission = null] = await prisma.$queryRaw<
     { playerName: string; team: PetData[] }[]
@@ -146,7 +151,25 @@ export async function POST(
   const gameStatus =
     newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
 
-  const { battle } = await prisma.$transaction(async (tx) => {
+  const battleId = await prisma.$transaction(async (tx) => {
+    // A second End Turn for this turn (a double click, another tab) waits here
+    // for the first, then stops, so the turn is only played once.
+    await lockCurrentTurn(tx, gameId, state.turn.id);
+
+    // Saved with the rest so a stopped request leaves no team behind.
+    // Matchmaking skips the player's own teams, so it needn't come first.
+    await tx.submittedTeam.create({
+      data: {
+        gameId,
+        playerId,
+        playerName,
+        turnNumber,
+        lives,
+        trophies,
+        team: submittedTeam,
+      },
+    });
+
     const battle = await tx.battle.create({
       data: {
         gameId,
@@ -188,13 +211,19 @@ export async function POST(
       });
     }
 
-    return { battle };
+    return battle.id;
+  }).catch((error) => {
+    if (error instanceof TurnAlreadyEndedError) return null;
+    throw error;
   });
+  if (battleId === null) {
+    return Response.json({ error: TURN_ALREADY_ENDED }, { status: 409 });
+  }
 
   return Response.json({
     result,
     gameStatus,
-    battleId: battle.id,
+    battleId,
     nextState: {
       board: nextBoard.getData(),
       shop: nextShop,

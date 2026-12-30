@@ -7,6 +7,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Giraffe: Readonly<StaticPet> = {
   name: "Giraffe",
+  id: 27,
   sprite: "/sap/Giraffe.png",
   tier: 3,
   baseAttack: 1,

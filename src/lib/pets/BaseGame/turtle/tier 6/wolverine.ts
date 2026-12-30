@@ -7,6 +7,7 @@ const OFFSET = 1;
 
 export const Wolverine: Readonly<StaticPet> = {
   name: "Wolverine",
+  id: 60,
   sprite: "/sap/Wolverine.png",
   tier: 6,
   baseAttack: 5,
