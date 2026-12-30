@@ -147,3 +147,14 @@ describe("the name opponents see", () => {
     expect(db.submittedTeams[0].playerName).toBe("Anonymous");
   });
 });
+
+// The board is empty, so every battle is a loss.
+describe("the life given back at the start of turn 3", () => {
+  it("is saved on the new turn and sent to the player", async () => {
+    const turn2 = await (await endTurn(1)).json();
+    const turn3 = await (await endTurn(2)).json();
+    expect(turn2.nextState.lives).toBe(4);
+    expect(turn3.nextState.lives).toBe(4);
+    expect(db.turns.map((turn) => turn.lives)).toEqual([4, 3, 4]);
+  });
+});

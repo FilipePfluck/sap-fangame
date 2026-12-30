@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { livesAtTurnStart } from "@/lib/game/life-regain";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { Board } from "@/lib/board/board";
 import { Battle } from "@/lib/game/battle";
@@ -150,6 +151,10 @@ export async function POST(
 
   const gameStatus =
     newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
+  // Only turns 1 and 2 battle before the regain on turn 3, so these two results
+  // say whether the player has lost a life.
+  const hasLostALife = result === "LOSS" || previousBattle?.result === "LOSS";
+  const nextTurnLives = livesAtTurnStart(turnNumber + 1, newLives, hasLostALife);
 
   const battleId = await prisma.$transaction(async (tx) => {
     // A second End Turn for this turn (a double click, another tab) waits here
@@ -189,7 +194,7 @@ export async function POST(
       data: {
         gameId,
         turnNumber: turnNumber + 1,
-        lives: newLives,
+        lives: nextTurnLives,
         trophies: newTrophies,
       },
     });
@@ -228,7 +233,7 @@ export async function POST(
       board: nextBoard.getData(),
       shop: nextShop,
       gold: TURN_GOLD + turnGoldDelta,
-      lives: newLives,
+      lives: nextTurnLives,
       trophies: newTrophies,
       turn: turnNumber + 1,
     },
