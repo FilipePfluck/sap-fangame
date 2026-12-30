@@ -16,6 +16,7 @@ export const Ox: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIENDLY_AHEAD,
+    limit: { uses: (level) => level, per: "turn" },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,

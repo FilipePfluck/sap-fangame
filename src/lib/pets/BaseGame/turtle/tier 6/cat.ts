@@ -17,6 +17,7 @@ export const Cat: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.food_buy,
     relation: AbilityRelation.SELF,
+    limit: { uses: TRIGGER_LIMIT, per: "turn" },
     fn: (ctx) => {
       if (!ctx.bought || !ctx.bought.food) return [];
       const effect = ctx.bought?.food?.type.effect;

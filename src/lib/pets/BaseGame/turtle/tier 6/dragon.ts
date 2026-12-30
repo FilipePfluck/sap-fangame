@@ -16,6 +16,7 @@ export const Dragon: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.pet_buy,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: TRIGGER_LIMIT, per: "turn" },
     fn: (ctx) => {
       if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
 

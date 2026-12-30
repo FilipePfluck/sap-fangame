@@ -3,10 +3,10 @@
 import Image from "next/image";
 import type { PetData } from "@/lib/types";
 import { FOOD_SPRITES } from "@/lib/sprites";
-import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
+import { getTeamPetTooltipText } from "@/lib/pets/ability-status";
 import { getPerkTooltipText } from "@/lib/foods";
 import Tooltip from "./Tooltip";
-import { computeLevel } from "@/lib/board/board";
+import AbilityBadge from "./AbilityBadge";
 import LevelLabel from "./LevelLabel";
 import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
@@ -25,7 +25,6 @@ export default function BoardSlot({
   isTargetable,
   onClick,
 }: BoardSlotProps) {
-  const level = pet ? computeLevel(pet.xp) : 1;
   return (
     <button
       onClick={onClick}
@@ -43,7 +42,7 @@ export default function BoardSlot({
       {pet && sprite ? (
         <>
           <LevelLabel pet={pet} />
-          <Tooltip text={getPetTooltipText(PET_REGISTRY[pet.type], level)}>
+          <Tooltip text={getTeamPetTooltipText(pet)}>
             <div className="relative w-10 h-10">
               <Image
                 src={sprite}
@@ -54,6 +53,7 @@ export default function BoardSlot({
             </div>
           </Tooltip>
           <StatDisplay pet={pet}></StatDisplay>
+          <AbilityBadge pet={pet} />
           {pet.perk && FOOD_SPRITES[pet.perk.name] && (
             <Tooltip
               text={getPerkTooltipText(pet.perk.name)}

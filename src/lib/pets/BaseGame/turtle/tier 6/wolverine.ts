@@ -18,6 +18,7 @@ export const Wolverine: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.FRIEND,
+    counter: FRIENDS_HURT_PER_ACTIVATION,
     fn: (ctx) => {
       // Every hurt counts, including several on the same friend. Only a Tiger
       // repeat skips counting: it replays the hurt that was just counted.

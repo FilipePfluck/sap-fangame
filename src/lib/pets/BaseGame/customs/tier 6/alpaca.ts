@@ -17,6 +17,7 @@ export const Alpaca: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: (level) => level, per: "turn" },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.summoned,

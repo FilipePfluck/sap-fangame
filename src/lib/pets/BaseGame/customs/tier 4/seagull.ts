@@ -14,6 +14,7 @@ export const Seagull: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: (level) => level, per: "turn" },
     fn: (ctx) => {
       const perk = ctx.self.pet.getPerk();
       if (!perk) return [];

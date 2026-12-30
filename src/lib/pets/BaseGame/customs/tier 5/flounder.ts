@@ -17,6 +17,7 @@ export const Flounder: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
+    counter: REQUIRED,
     fn: (ctx) => {
       const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
       if (current < REQUIRED)

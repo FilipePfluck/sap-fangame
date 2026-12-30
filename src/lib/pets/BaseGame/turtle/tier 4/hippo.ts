@@ -16,6 +16,7 @@ export const Hippo: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.knock_out,
     relation: AbilityRelation.SELF,
+    limit: { uses: TRIGGER_LIMIT, per: "battle" },
     fn: (ctx) => {
       const hasUses = ctx.source.pet.logAndVerifyAbilityLimit(
         Trigger.knock_out,

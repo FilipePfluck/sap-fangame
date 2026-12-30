@@ -19,6 +19,7 @@ export const Fly: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: TRIGGER_LIMIT, per: "turn" },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,

@@ -15,6 +15,7 @@ export const Gorilla: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
+    limit: { uses: (level) => level, per: "turn" },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
       if (!hasUses) return [];
