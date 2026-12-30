@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { simulateBattle } from "@/lib/game/battle";
 import { pet } from "@/__tests__/helpers";
+import { SHOP_PET_POOL, Tiger } from "@/lib/pets";
+import { createPet } from "@/lib/pets/pet";
 
 describe.todo("Tiger", () => {
   it("repeats a friend's Faint ability before that friend is removed", () => {
@@ -59,3 +61,36 @@ describe.todo("Tiger", () => {
   );
 });
 
+// Tiger used to read the trigger of whichever ability ran before the one it
+// repeats, and threw when the friend ahead had no ability for it. That crashed
+// End Turn in about 4% of Turtle battles.
+describe("Tiger repeating after another trigger", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("repeats a hurt that a start of battle ability caused", () => {
+    // Dolphin hits the lowest-health enemy, Peacock, at the start of battle.
+    expect(() =>
+      simulateBattle(
+        [pet({ type: "Peacock", health: 5 }), pet({ type: "Tiger", health: 50 })],
+        [pet({ type: "Dolphin", health: 50 })]
+      )
+    ).not.toThrow();
+  });
+
+  it("finishes 200 random Turtle battles with a Tiger behind a random pet", () => {
+    // A seeded generator, so a failure can be replayed.
+    let seed = 1;
+    vi.spyOn(Math, "random").mockImplementation(() => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    });
+    const randomPet = () => createPet(SHOP_PET_POOL[Math.floor(Math.random() * SHOP_PET_POOL.length)]);
+    const tigerTeam = () => [randomPet(), createPet(Tiger), randomPet(), randomPet(), randomPet()];
+
+    for (let battle = 0; battle < 200; battle++) {
+      expect(() => simulateBattle(tigerTeam(), tigerTeam())).not.toThrow();
+    }
+  });
+});

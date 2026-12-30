@@ -156,7 +156,9 @@ export class EventHandler {
     return eventSource.length == 0;
   }
 
-  private fireFor(trigger: Trigger, pets: LocatedPet[]) {
+  // `activatedTrigger` is set when firing ability_activated: the trigger whose
+  // ability just activated, which Tiger repeats.
+  private fireFor(trigger: Trigger, pets: LocatedPet[], activatedTrigger?: Trigger) {
     let { activatedPet, activatedPerk } = this.getLocatedPairs(trigger, pets);
 
     while (activatedPet.length > 0 && activatedPerk.length > 0) {
@@ -169,7 +171,7 @@ export class EventHandler {
 
       if (usePetQueue) {
         const activated = activatedPet.pop() as LocatedPair;
-        this.firePetAbility(trigger, activated);
+        this.firePetAbility(trigger, activated, activatedTrigger);
       } else {
         const activated = activatedPerk.pop() as LocatedPair;
         this.firePerkAbility(trigger, activated);
@@ -179,7 +181,7 @@ export class EventHandler {
     while (activatedPet.length > 0) {
       activatedPet = orderByAttack(activatedPet, sortPair);
       const pet = activatedPet.pop() as LocatedPair;
-      this.firePetAbility(trigger, pet);
+      this.firePetAbility(trigger, pet, activatedTrigger);
     }
 
     while (activatedPerk.length > 0) {
@@ -192,7 +194,7 @@ export class EventHandler {
   private firePetAbility(
     trigger: Trigger,
     locatedPair: LocatedPair,
-    override?: number
+    activatedTrigger?: Trigger
   ) {
     const { source, activated } = locatedPair;
     if (source.pet == null) return;
@@ -202,11 +204,10 @@ export class EventHandler {
     if (doesNotActivateFor && doesNotActivateFor.includes(source.pet.getType()))
       return;
 
-    if (trigger != Trigger.ability_activated)
-      this.latestCtx.lastTrigger = trigger;
-
+    // Set on this ability's own context: addContext replaces latestCtx with the
+    // last change's context, so a value stored there would be lost.
     const ctx = this.addContext(source, activated);
-    if (override) ctx.level = override;
+    ctx.lastTrigger = trigger == Trigger.ability_activated ? activatedTrigger : trigger;
     const ability = activated.pet.getAbilities().get(trigger) as Ability;
 
     const changes = ability.fn(ctx);
@@ -217,7 +218,7 @@ export class EventHandler {
     }
 
     if (!this.latestCtx?.inShop && trigger != Trigger.ability_activated)
-      this.fireFor(Trigger.ability_activated, [locatedPair.activated]);
+      this.fireFor(Trigger.ability_activated, [locatedPair.activated], trigger);
   }
 
   private firePerkAbility(trigger: Trigger, locatedPair: LocatedPair) {
