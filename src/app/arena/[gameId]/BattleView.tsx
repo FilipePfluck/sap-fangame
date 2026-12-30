@@ -22,12 +22,14 @@ type BattleData = {
 type BattleViewProps = {
   battleData: BattleData;
   gameWon: boolean;
+  // The run is out of lives: the button opens the end-of-game screen.
+  gameLost: boolean;
   onBackToShop: () => void;
 };
 
 type AnimatingPet = { pet: PetData; animClass: string };
 
-export default function BattleView({ battleData, gameWon, onBackToShop }: BattleViewProps) {
+export default function BattleView({ battleData, gameWon, gameLost, onBackToShop }: BattleViewProps) {
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const prevStepRef = useRef<BattleStep | null>(null);
@@ -162,7 +164,7 @@ export default function BattleView({ battleData, gameWon, onBackToShop }: Battle
                 onClick={onBackToShop}
                 className="mt-4 px-6 py-2 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-colors"
               >
-                Back to Shop
+                {gameLost ? "See Results" : "Back to Shop"}
               </button>
             </>
           )}

@@ -14,6 +14,7 @@ import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
 import QuitGameButton from "./QuitGameButton";
 import { quitGame } from "@/app/actions/quit-game";
+import GameOverScreen from "./GameOverScreen";
 import BoardSlot from "./BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer, { usePreloadPackSprites } from "./PackViewer";
@@ -100,6 +101,8 @@ export default function GameClient({
   const [battleData, setBattleData] = useState<BattleData | null>(null);
   const [nextState, setNextState] = useState<NextState | null>(null);
   const [gameWon, setGameWon] = useState(false);
+  const [gameLost, setGameLost] = useState(false);
+  const [gameOver, setGameOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   // Set at once on the first click, unlike `loading`, so a fast double click
@@ -295,6 +298,7 @@ export default function GameClient({
     setBattleData(battle);
     setNextState(endData.nextState ?? null);
     setGameWon(endData.gameStatus === "WON");
+    setGameLost(endData.gameStatus === "LOST");
     setPhase("battle");
   }
 
@@ -315,6 +319,9 @@ export default function GameClient({
       setSelectedItem(null);
       setSelectedBoardIndex(null);
       setPhase("shop");
+    } else if (gameLost) {
+      setLives(0);
+      setGameOver(true);
     } else {
       router.refresh();
     }
@@ -531,7 +538,11 @@ export default function GameClient({
           </>
         ) : (
           battleData && (
-            <BattleView battleData={battleData} gameWon={gameWon} onBackToShop={handleBackToShop} />
+            gameOver ? (
+              <GameOverScreen finalTeam={apiBoard} turn={turn} trophies={trophies} />
+            ) : (
+              <BattleView battleData={battleData} gameWon={gameWon} gameLost={gameLost} onBackToShop={handleBackToShop} />
+            )
           )
         )}
       </div>
