@@ -169,7 +169,7 @@ export type AbilityData = Pick<Ability, "trigger">;
 // Properties distinct to all of a particular pet.  Contains non-serializable information, and should never be passed to the frontend.
 export type StaticPet = {
   name: string;
-  // Unique among pets (a food may share it). Packs store pets by ID, so it never changes.
+  // Unique among pets. Packs store pets by ID, so it never changes.
   id: number;
   sprite: string;
   tier: number;
@@ -230,7 +230,7 @@ export type SerializedPack = Readonly<{
 
 export type FoodType = {
   name: string;
-  // Unique among foods (a pet may share it). Packs store foods by ID, so it never changes.
+  // Unique among foods. Packs store foods by ID, so it never changes.
   id: number;
   sprite: string;
   tier: number;

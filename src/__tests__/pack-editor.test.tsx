@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import PackEditor from "@/app/packs/editor/PackEditor";
 import { PET_REGISTRY } from "@/lib/pets";
+import { TURTLE_PACK } from "@/lib/game/pack";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -298,95 +299,105 @@ describe("PackEditor", () => {
     });
   });
 
-  describe("invalid reasons", () => {
-    it("marks a tier's pet count red until it has 10", () => {
-      expect(countLabel(1, "Pets 0 / 10")!.className).toContain("text-red-600");
+  describe("error response", () => {
+    describe("with an empty tier", () => {
+      it("marks the pet count indicator", () => {
+        expect(countLabel(1, "Pets 0 / 10")!.className).toContain("text-red-600");
+      });
+
+      it("marks the food count indicator", () => {
+        expect(countLabel(1, "Foods 0 / 3")!.className).toContain("text-red-600");
+      });
     });
 
-    it("marks a tier's food count red until it has 3", () => {
-      expect(countLabel(1, "Foods 0 / 3")!.className).toContain("text-red-600");
+    describe("with a full tier", () => {
+      beforeEach(() => {
+        tierOnePets().slice(0, 10).forEach(click);
+        ["Apple", "Honey", "Asparagus"].forEach((name) => click(tierOneItem(name)));
+      });
+
+      it("doesn't mark the pet count indicator", () => {
+        expect(countLabel(1, "Pets 10 / 10")!.className).not.toContain("text-red-600");
+      });
+
+      it("doesn't mark the food count indicator", () => {
+        expect(countLabel(1, "Foods 3 / 3")!.className).not.toContain("text-red-600");
+      });
     });
 
-    it("doesn't mark a full tier's count red", () => {
-      ["Apple", "Honey", "Asparagus"].forEach((name) => click(tierOneItem(name)));
-      expect(countLabel(1, "Foods 3 / 3")!.className).not.toContain("text-red-600");
+    describe("if over 10 pets are selected in a tier", () => {
+      beforeEach(() => tierOnePets().slice(0, 11).forEach(click));
+
+      it("marks the pet count indicator", () => {
+        expect(countLabel(1, "Pets 11 / 10")!.className).toContain("text-red-600");
+      });
+
+      it("marks the pets in that tier", () => {
+        expect(tierOnePets()[0].className).toContain("border-red-600");
+      });
     });
 
-    it("marks a count past 10 pets red", () => {
-      tierOnePets().slice(0, 11).forEach(click);
-      expect(countLabel(1, "Pets 11 / 10")!.className).toContain("text-red-600");
-    });
+    describe("with a blank name", () => {
+      beforeEach(() => {
+        openSetting("Change name");
+        typeInto(settingsInput("Pack name"), " ");
+      });
 
-    it("marks the pets in a tier past 10 pets red", () => {
-      tierOnePets().slice(0, 11).forEach(click);
-      expect(tierOnePets()[0].className).toContain("border-red-600");
-    });
-
-    it("marks a blank name red", () => {
-      openSetting("Change name");
-      typeInto(settingsInput("Pack name"), " ");
-      expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.className).toContain("text-red-600");
+      it("marks the pack name", () => {
+        expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.className).toContain("text-red-600");
+      });
     });
   });
 
-  describe("WILD reasons", () => {
-    it("is Standard with 2 Hurt pets in a tier", () => {
-      click(button("Hedgehog"));
-      click(button("Peacock"));
-      expect(status()).toBe("Standard");
+  describe("WILD response", () => {
+    // Beaver, Otter, Pig and Chinchilla are tier 1 Cycle pets.
+    describe.each([
+      { state: "Standard", pets: ["Beaver"], tagCount: "Tier 1 Cycle 1", status: "Standard", tagCountMarked: false, petBorder: "border-green-600", chinchillaCycleDimmed: false },
+      { state: "near WILD", pets: ["Beaver", "Otter"], tagCount: "Tier 1 Cycle 2", status: "Standard", tagCountMarked: false, petBorder: "border-green-600", chinchillaCycleDimmed: true },
+      { state: "WILD", pets: ["Beaver", "Otter", "Pig"], tagCount: "Tier 1 Cycle 3", status: "WILD", tagCountMarked: true, petBorder: "border-pink-500", chinchillaCycleDimmed: true },
+    ])("$state from one archetype in a tier", ({ pets, tagCount, status: expectedStatus, tagCountMarked, petBorder, chinchillaCycleDimmed }) => {
+      beforeEach(() => pets.forEach((name) => click(button(name))));
+
+      it(`shows ${expectedStatus}`, () => {
+        expect(status()).toBe(expectedStatus);
+      });
+
+      it(`${tagCountMarked ? "marks" : "doesn't mark"} the tier's tag count`, () => {
+        expect(section(1)!.querySelector(`[aria-label="${tagCount}"]`)!.className.includes("text-pink-600")).toBe(tagCountMarked);
+      });
+
+      it(`marks the selected pets ${petBorder.split("-")[1]}`, () => {
+        expect(button("Beaver").className).toContain(petBorder);
+      });
+
+      it(`${chinchillaCycleDimmed ? "dims" : "doesn't dim"} the tag on unselected pets`, () => {
+        expect(tagIcon("Chinchilla", "Cycle").className).toBe(chinchillaCycleDimmed ? "opacity-30" : "");
+      });
     });
 
-    it("marks selected pets green when they don't make the pack WILD", () => {
-      click(button("Hedgehog"));
-      click(button("Peacock"));
-      expect(button("Hedgehog").className).toContain("border-green-600");
-    });
+    // Spider, Parrot and Tiger have 2 Super tags each, and Cat has 1.
+    describe.each([
+      { state: "Standard", pets: ["Spider"], superCount: "Super 2", status: "Standard", superCountMarked: false, petBorder: "border-green-600", unselectedSuperPet: "Tiger", superDimmed: false },
+      { state: "near WILD", pets: ["Spider", "Parrot", "Cat"], superCount: "Super 5", status: "Standard", superCountMarked: false, petBorder: "border-green-600", unselectedSuperPet: "Tiger", superDimmed: true },
+      { state: "WILD", pets: ["Spider", "Parrot", "Tiger"], superCount: "Super 6", status: "WILD", superCountMarked: true, petBorder: "border-pink-500", unselectedSuperPet: "Cat", superDimmed: true },
+    ])("$state from Super tags", ({ pets, superCount, status: expectedStatus, superCountMarked, petBorder, unselectedSuperPet, superDimmed }) => {
+      beforeEach(() => pets.forEach((name) => click(button(name))));
 
-    it("is WILD with 3 Hurt pets in a tier", () => {
-      ["Hedgehog", "Peacock", "Rat"].forEach((name) => click(button(name)));
-      expect(status()).toBe("WILD");
-    });
+      it(`shows ${expectedStatus}`, () => {
+        expect(status()).toBe(expectedStatus);
+      });
 
-    it("marks a tier's tag count pink past 2", () => {
-      ["Hedgehog", "Peacock", "Rat"].forEach((name) => click(button(name)));
-      expect(section(2)!.querySelector('[aria-label="Tier 2 Hurt 3"]')!.className).toContain("text-pink-600");
-    });
+      it(`${superCountMarked ? "marks" : "doesn't mark"} the Super count`, () => {
+        expect(container.querySelector(`[aria-label="${superCount}"]`)!.className.includes("text-pink-600")).toBe(superCountMarked);
+      });
 
-    it("marks pets with a tag past 2 in their tier pink", () => {
-      ["Hedgehog", "Peacock", "Rat"].forEach((name) => click(button(name)));
-      expect(button("Rat").className).toContain("border-pink-500");
-    });
+      it(`marks the selected Super pets ${petBorder.split("-")[1]}`, () => {
+        expect(button("Spider").className).toContain(petBorder);
+      });
 
-    it("is WILD with 6 Super tags", () => {
-      ["Spider", "Parrot", "Tiger"].forEach((name) => click(button(name)));
-      expect(status()).toBe("WILD");
-    });
-
-    it("marks the Super count pink past 5", () => {
-      ["Spider", "Parrot", "Tiger"].forEach((name) => click(button(name)));
-      expect(container.querySelector('[aria-label="Super 6"]')!.className).toContain("text-pink-600");
-    });
-
-    it("marks Super pets pink past 5 Super tags", () => {
-      ["Spider", "Parrot", "Tiger"].forEach((name) => click(button(name)));
-      expect(button("Spider").className).toContain("border-pink-500");
-    });
-
-    it("dims a tag on other pets once 2 pets in the tier have it", () => {
-      click(button("Hedgehog"));
-      click(button("Peacock"));
-      expect(tagIcon("Rat", "Hurt").className).toBe("opacity-30");
-    });
-
-    it("doesn't dim a selected pet's tag", () => {
-      click(button("Hedgehog"));
-      click(button("Peacock"));
-      expect(tagIcon("Hedgehog", "Hurt").className).toBe("");
-    });
-
-    it("dims Super on other pets once the pack has 5 Super tags", () => {
-      ["Spider", "Parrot", "Cat"].forEach((name) => click(button(name)));
-      expect(tagIcon("Tiger", "Super").className).toBe("opacity-30");
+      it(`${superDimmed ? "dims" : "doesn't dim"} Super on unselected pets`, () => {
+        expect(tagIcon(unselectedSuperPet, "Super").className).toBe(superDimmed ? "opacity-30" : "");
+      });
     });
   });
 
@@ -478,9 +489,11 @@ describe("PackEditor", () => {
       ]);
     });
 
-    it("shows only a pack's pets when its icon is selected", () => {
+    it("shows only a pack's pets and foods when its icon is selected", () => {
       click(button("Turtle pack"));
-      expect([itemNames().includes("Ant"), itemNames().includes("Chinchilla")]).toEqual([true, false]);
+      const turtleNames = TURTLE_PACK.data.tier.flatMap(({ pets, foods }) => [...pets, ...foods].map((entry) => entry.name));
+      expect(new Set(itemNames())).toEqual(new Set(turtleNames));
+      expect(itemNames()).toHaveLength(turtleNames.length);
     });
 
     it("selects the main pack from a tier's packs", () => {
@@ -496,75 +509,80 @@ describe("PackEditor", () => {
   });
 
   describe("settings", () => {
-    it("renames the pack", () => {
-      openSetting("Change name");
-      typeInto(settingsInput("Pack name"), "Zoo");
-      expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.textContent).toBe("Zoo");
-    });
+    describe("Change name", () => {
+      beforeEach(() => openSetting("Change name"));
 
-    it("changes the pack icon", () => {
-      openSetting("Change name");
-      const select = settingsModal()!.querySelector<HTMLSelectElement>('[aria-label="Pack icon"]')!;
-      act(() => {
-        select.value = String(PET_REGISTRY["Turtle"].id);
-        select.dispatchEvent(new Event("change", { bubbles: true }));
+      it("renames the pack", () => {
+        typeInto(settingsInput("Pack name"), "Zoo");
+        expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.textContent).toBe("Zoo");
       });
-      expect(container.querySelector('img[alt="Turtle"]:not(section img)')).not.toBeNull();
+
+      it("changes the pack icon", () => {
+        const select = settingsModal()!.querySelector<HTMLSelectElement>('[aria-label="Pack icon"]')!;
+        act(() => {
+          select.value = String(PET_REGISTRY["Turtle"].id);
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        expect(container.querySelector('img[alt="Turtle"]:not(section img)')).not.toBeNull();
+      });
+
+      it("narrows the icon list by name", () => {
+        typeInto(settingsInput("Search icons"), "fish");
+        const options = [...settingsModal()!.querySelectorAll('[aria-label="Pack icon"] option')];
+        expect(options.map((option) => option.textContent)).toEqual(["Ant", "Fish", "Blowfish", "Goldfish", "Lionfish"]);
+      });
     });
 
-    it("narrows the icon list by name", () => {
-      openSetting("Change name");
-      typeInto(settingsInput("Search icons"), "fish");
-      const options = [...settingsModal()!.querySelectorAll('[aria-label="Pack icon"] option')];
-      expect(options.map((option) => option.textContent)).toEqual(["Ant", "Fish", "Blowfish", "Goldfish", "Lionfish"]);
+    describe("Randomize", () => {
+      beforeEach(() => openSetting("Randomize"));
+
+      it("fills every tier with 10 pets and 3 foods", () => {
+        const fullTiers = [1, 2, 3, 4, 5, 6].filter(
+          (tier) => countLabel(tier, "Pets 10 / 10") && countLabel(tier, "Foods 3 / 3")
+        );
+        expect(fullTiers).toEqual([1, 2, 3, 4, 5, 6]);
+      });
+
+      it("keeps the name", () => {
+        expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.textContent).toBe("My Pack");
+      });
     });
 
-    it("randomizes every tier to 10 pets and 3 foods", () => {
-      openSetting("Randomize");
-      const fullTiers = [1, 2, 3, 4, 5, 6].filter(
-        (tier) => countLabel(tier, "Pets 10 / 10") && countLabel(tier, "Foods 3 / 3")
-      );
-      expect(fullTiers).toEqual([1, 2, 3, 4, 5, 6]);
+    describe("Clear", () => {
+      it("removes every pet and food", () => {
+        openSetting("Randomize");
+        openSetting("Clear");
+        expect(itemNames().filter((name) => pressed(name))).toEqual([]);
+      });
     });
 
-    it("keeps the name when randomizing", () => {
-      openSetting("Randomize");
-      expect(container.querySelector('[aria-label="Pack name"]:not(input)')!.textContent).toBe("My Pack");
-    });
+    describe("Export and Import", () => {
+      it("imports the code it exported", () => {
+        click(button("Ant"));
+        click(button("Apple"));
+        openSetting("Export");
+        const code = settingsInput("Pack code").value;
+        click(settingsModal()!.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!);
+        click(button("Ant"));
+        click(button("Beaver"));
+        importCode(code);
+        expect([pressed("Ant"), pressed("Apple"), pressed("Beaver")]).toEqual([true, true, false]);
+      });
 
-    it("clears every pet and food", () => {
-      openSetting("Randomize");
-      openSetting("Clear");
-      expect(itemNames().filter((name) => pressed(name))).toEqual([]);
-    });
+      it("closes the settings after an import", () => {
+        importCode(JSON.stringify({ Title: "Zoo", Minion: 1, Minions: [1], Spells: [] }));
+        expect(settingsModal()).toBeNull();
+      });
 
-    it("imports the code it exported", () => {
-      click(button("Ant"));
-      click(button("Apple"));
-      openSetting("Export");
-      const code = settingsInput("Pack code").value;
-      click(settingsModal()!.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!);
-      click(button("Ant"));
-      click(button("Beaver"));
-      importCode(code);
-      expect([pressed("Ant"), pressed("Apple"), pressed("Beaver")]).toEqual([true, true, false]);
-    });
+      it("loads a code with 11 pets in a tier", () => {
+        importCode(JSON.stringify({ Title: "Big", Minion: 1, Minions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 69], Spells: [] }));
+        expect(countLabel(1, "Pets 11 / 10")).toBeDefined();
+      });
 
-    it("closes the settings after an import", () => {
-      importCode(JSON.stringify({ Title: "Zoo", Minion: 1, Minions: [1], Spells: [] }));
-      expect(settingsModal()).toBeNull();
-    });
-
-    it("loads a code with 11 pets in a tier", () => {
-      importCode(JSON.stringify({ Title: "Big", Minion: 1, Minions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 69], Spells: [] }));
-      expect(countLabel(1, "Pets 11 / 10")).toBeDefined();
-    });
-
-    it("shows why a code can't be imported", () => {
-      openSetting("Import");
-      typeInto(settingsInput("Pack code"), "not a code");
-      click(settingsButton("Import"));
-      expect(settingsModal()!.querySelector('[role="alert"]')!.textContent).toBe("Not a pack code");
+      it("shows why a code can't be imported", () => {
+        importCode("not a code");
+        expect(settingsModal()!.querySelector('[role="alert"]')!.textContent).toBe("Not a pack code");
+      });
     });
   });
 });

@@ -70,25 +70,25 @@ function exportedCode(): { Minions: number[]; Spells: number[] } {
 const id = (name: string) => PET_REGISTRY[name].id;
 
 describe("rearranging in the pack viewer", () => {
-  it("moves a pet within its tier, which saves in the code", () => {
+  it("successfully moves a pet earlier in its tier, which saves in the code", () => {
     buildPack(["Ant", "Beaver", "Cricket"]);
     drop("pets:0", 2, 0);
     expect(exportedCode().Minions).toEqual([id("Cricket"), id("Ant"), id("Beaver")]);
   });
 
-  it("moves a pet down within its tier", () => {
+  it("successfully moves a pet later in its tier", () => {
     buildPack(["Ant", "Beaver", "Cricket"]);
     drop("pets:0", 0, 2);
     expect(exportedCode().Minions).toEqual([id("Beaver"), id("Cricket"), id("Ant")]);
   });
 
-  it("moves a food within its tier", () => {
+  it("successfully moves a food earlier in its tier", () => {
     buildPack(["Apple", "Asparagus"]);
     drop("foods:0", 1, 0);
     expect(exportedCode().Spells).toEqual([27, 1]);
   });
 
-  it("ignores a drop in another group", () => {
+  it("ignores a drop in another tier", () => {
     buildPack(["Ant", "Crab"]);
     drop("pets:1", 0, 0, { initialGroup: "pets:0" });
     expect(exportedCode().Minions).toEqual([id("Ant"), id("Crab")]);

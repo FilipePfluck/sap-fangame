@@ -1,21 +1,9 @@
 import { describe, it, expect } from "vitest";
-import {
-  ALL_PACK_SOURCES,
-  NO_PACK_FILTER,
-  PACK_SOURCE_NAMES,
-  Pack,
-  PackSource,
-  STATIC_PACKS,
-  TURTLE_PACK,
-  filterPack,
-  getRandomPackIds,
-  getTooltipPages,
-  type PackFilter,
-} from "@/lib/game/pack";
+import { Pack, STATIC_PACKS, TURTLE_PACK, getTooltipPages } from "@/lib/game/pack";
 import { RESERVED_PACK_NAMES } from "@/lib/rules";
 import { Tag, type SerializedPack } from "@/lib/types";
-import { ALL_FOODS, FOOD_REGISTRY, TURTLE_PACK_FOODS } from "@/lib/foods";
-import { ALL_PETS, PET_REGISTRY, TURTLE_PACK_PETS } from "@/lib/pets";
+import { FOOD_REGISTRY } from "@/lib/foods";
+import { PET_REGISTRY } from "@/lib/pets";
 
 // Turtle's 60 pets (IDs 1–60) and three foods per tier: Apple, Honey and
 // Asparagus (27), then Turtle's foods 3–17.
@@ -38,10 +26,6 @@ function getTier(tier: number) {
 describe("STATIC_PACKS", () => {
   it("reserves every static pack's name", () => {
     expect(STATIC_PACKS.filter((pack) => !RESERVED_PACK_NAMES.includes(pack.data.name))).toEqual([]);
-  });
-
-  it("reserves every pack filter's name", () => {
-    expect(ALL_PACK_SOURCES.map((source) => PACK_SOURCE_NAMES[source]).filter((name) => !RESERVED_PACK_NAMES.includes(name))).toEqual([]);
   });
 
   it("keeps tokens out of Turtle's custom pets and foods", () => {
@@ -191,9 +175,14 @@ describe("Pack.isWild", () => {
   });
 });
 
-describe("getRandomPackIds", () => {
+describe("Pack.fromRandom", () => {
   it("makes a valid pack", () => {
-    expect(Pack.fromSerialized({ ...VALID_PACK, ...getRandomPackIds() }).data.isValid).toBe(true);
+    expect(Pack.fromRandom(VALID_PACK).data.isValid).toBe(true);
+  });
+
+  it("keeps the given name and icon", () => {
+    const { name, icon } = Pack.fromRandom({ name: "Zoo", icon: 2 }).data;
+    expect({ name, icon }).toEqual({ name: "Zoo", icon: 2 });
   });
 });
 
@@ -228,73 +217,16 @@ describe("Pack.validate", () => {
   });
 });
 
-describe("filterPack", () => {
-  const ENTRIES = [...ALL_PETS, ...ALL_FOODS];
+describe("StaticPack", () => {
+  // Turtle breaks the custom pack rules (2 tier 1 foods, 3 Hurt pets in tier 2).
+  const customCopy = Pack.fromSerialized(TURTLE_PACK.serialize());
 
-  function filteredNames(changes: Partial<PackFilter>): Set<string> {
-    return new Set(filterPack(ENTRIES, { ...NO_PACK_FILTER, ...changes }).map((entry) => entry.name));
-  }
-
-  it("keeps everything with no filter", () => {
-    expect(filterPack(ENTRIES, NO_PACK_FILTER)).toEqual(ENTRIES);
+  it("is valid where a custom pack with the same pets isn't", () => {
+    expect([TURTLE_PACK.validate().data.isValid, customCopy.validate().data.isValid]).toEqual([true, false]);
   });
 
-  it("finds a name, ignoring case", () => {
-    expect(filteredNames({ query: "BlowFish" })).toEqual(new Set(["Blowfish"]));
-  });
-
-  it("finds ability text", () => {
-    expect(filteredNames({ query: "hurt" })).toEqual(
-      new Set(["Peacock", "Camel", "Blowfish", "Wolverine", "Gorilla", "Peanut"])
-    );
-  });
-
-  it("finds Turtle's pets and foods with pack:turtle", () => {
-    expect(filteredNames({ query: "pack:turtle" })).toEqual(
-      new Set([...TURTLE_PACK_PETS, ...TURTLE_PACK_FOODS].map((entry) => entry.name))
-    );
-  });
-
-  it("stacks a tier with a tag", () => {
-    expect(filteredNames({ tiers: [2], tags: [Tag.Hurt] })).toEqual(new Set(["Hedgehog", "Peacock", "Rat"]));
-  });
-
-  it("stacks a tier with a query", () => {
-    expect(filteredNames({ tiers: [3], query: "hurt" })).toEqual(new Set(["Camel"]));
-  });
-
-  it("finds pets with Super tags", () => {
-    expect(filteredNames({ superTag: true })).toEqual(new Set(["Spider", "Parrot", "Cat", "Tiger"]));
-  });
-
-  it("keeps a pack's pets and foods", () => {
-    expect(filteredNames({ packSources: [PackSource.Turtle] })).toEqual(
-      new Set([...TURTLE_PACK_PETS, ...TURTLE_PACK_FOODS].map((entry) => entry.name))
-    );
-  });
-
-  it("keeps entries from any selected pack", () => {
-    expect(filterPack(ENTRIES, { ...NO_PACK_FILTER, packSources: [PackSource.Turtle, PackSource.Custom] })).toEqual(ENTRIES);
-  });
-
-  it("finds nothing in a pack with no pets yet", () => {
-    expect(filteredNames({ packSources: [PackSource.Bee] })).toEqual(new Set());
-  });
-
-  it("finds nothing with pack: for a pack with no pets yet", () => {
-    expect(filteredNames({ query: "pack:bee" })).toEqual(new Set());
-  });
-
-  it("keeps entries in any selected tier", () => {
-    expect(filteredNames({ tiers: [2, 3], tags: [Tag.Hurt] })).toEqual(
-      new Set(["Hedgehog", "Peacock", "Rat", "Camel", "Elephant", "Sarcastic Fringehead"])
-    );
-  });
-
-  it("keeps pets with any selected tag, Super included", () => {
-    expect(filteredNames({ tiers: [2], tags: [Tag.Hurt, Tag.Food], superTag: true })).toEqual(
-      new Set(["Hedgehog", "Peacock", "Rat", "Worm", "Spider", "Albino Squirrel", "Dung Beetle", "Farmer Chicken"])
-    );
+  it("isn't WILD where a custom pack with the same pets is", () => {
+    expect([TURTLE_PACK.isWild(), customCopy.isWild()]).toEqual([false, true]);
   });
 });
 

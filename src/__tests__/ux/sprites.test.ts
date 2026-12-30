@@ -4,7 +4,7 @@ import { join } from "path";
 import { PET_REGISTRY } from "@/lib/pets";
 import { FOOD_REGISTRY } from "@/lib/foods";
 import { SUPER_TAG_DISPLAY, TAG_DISPLAY } from "@/lib/tags";
-import { PACK_SOURCE_NAMES, PACK_SOURCE_SPRITES, type PackSource } from "@/lib/game/pack";
+import { PACK_SOURCE_NAMES, PACK_SOURCE_SPRITES, type PackSource } from "@/app/packs/PackFilterBar/packFilter";
 import { MicrowaveOven } from "@/lib/pets/BaseGame/customs/token/microwave-oven";
 
 const spriteDir = join(process.cwd(), "public", "sap");
