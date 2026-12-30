@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
@@ -100,6 +100,9 @@ export default function GameClient({
   const [gameWon, setGameWon] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Set at once on the first click, unlike `loading`, so a fast double click
+  // can't send End Turn twice.
+  const endingTurn = useRef(false);
   const [packViewerOpen, setPackViewerOpen] = useState(false);
   usePreloadPackSprites(TURTLE_PACK);
 
@@ -261,12 +264,15 @@ export default function GameClient({
   }
 
   async function handleEndTurn() {
+    if (endingTurn.current) return;
+    endingTurn.current = true;
     setLoading(true);
     const endRes = await fetch(`/api/game/${gameId}/end`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...frozenBody,
+        turnNumber: turn,
       }),
     });
 
@@ -274,6 +280,7 @@ export default function GameClient({
     if (!endRes.ok) {
       setError(endData.error ?? "Something went wrong");
       setLoading(false);
+      endingTurn.current = false;
       return;
     }
 
@@ -282,6 +289,7 @@ export default function GameClient({
     );
     const battle = await watchRes.json();
     setLoading(false);
+    endingTurn.current = false;
     setBattleData(battle);
     setNextState(endData.nextState ?? null);
     setGameWon(endData.gameStatus === "WON");
