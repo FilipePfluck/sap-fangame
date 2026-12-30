@@ -6,6 +6,5 @@ export const Cloudberry: FoodType = {
   sprite: "/sap/Cloudberry.png",
   tier: 2,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

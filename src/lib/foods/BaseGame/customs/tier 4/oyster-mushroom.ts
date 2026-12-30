@@ -6,6 +6,5 @@ export const OysterMushroom: FoodType = {
   sprite: "/sap/Oyster_Mushroom.png",
   tier: 4,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

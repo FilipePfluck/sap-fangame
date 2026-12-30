@@ -6,6 +6,5 @@ export const Cookie: FoodType = {
   sprite: "/sap/Cookie.png",
   tier: 1,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

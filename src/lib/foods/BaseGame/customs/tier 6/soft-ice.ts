@@ -6,6 +6,5 @@ export const SoftIce: FoodType = {
   sprite: "/sap/Soft_Ice.png",
   tier: 6,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

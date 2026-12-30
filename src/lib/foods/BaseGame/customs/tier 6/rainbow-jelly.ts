@@ -6,6 +6,5 @@ export const RainbowJelly: FoodType = {
   sprite: "/sap/Rainbow_Jelly.png",
   tier: 6,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

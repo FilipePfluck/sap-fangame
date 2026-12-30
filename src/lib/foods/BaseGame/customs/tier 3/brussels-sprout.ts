@@ -6,6 +6,5 @@ export const BrusselsSprout: FoodType = {
   sprite: "/sap/Brussels_Sprout.png",
   tier: 3,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

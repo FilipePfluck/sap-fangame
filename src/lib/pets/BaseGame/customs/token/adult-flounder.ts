@@ -17,7 +17,7 @@ export const AdultFlounder: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet).slice(-2), {
         xp: ctx.level,
-      }).response;
+      });
     },
   }),
   description: (level: number) =>

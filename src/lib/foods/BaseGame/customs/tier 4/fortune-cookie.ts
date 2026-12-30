@@ -6,6 +6,5 @@ export const FortuneCookie: FoodType = {
   sprite: "/sap/Fortune_Cookie.png",
   tier: 4,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

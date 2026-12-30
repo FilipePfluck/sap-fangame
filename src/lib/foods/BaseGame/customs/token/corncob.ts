@@ -6,6 +6,5 @@ export const Corncob: FoodType = {
   sprite: "/sap/Corncob.png",
   tier: 1,
   isToken: true,
-  effect: {},
   description: "TODO",
 };

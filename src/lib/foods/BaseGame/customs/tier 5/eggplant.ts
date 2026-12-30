@@ -6,6 +6,5 @@ export const Eggplant: FoodType = {
   sprite: "/sap/Eggplant.png",
   tier: 5,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

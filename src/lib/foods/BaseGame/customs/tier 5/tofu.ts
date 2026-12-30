@@ -6,6 +6,5 @@ export const Tofu: FoodType = {
   sprite: "/sap/Tofu.png",
   tier: 5,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

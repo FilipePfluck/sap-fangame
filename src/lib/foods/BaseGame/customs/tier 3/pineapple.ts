@@ -6,6 +6,5 @@ export const Pineapple: FoodType = {
   sprite: "/sap/Pineapple.png",
   tier: 3,
   isToken: false,
-  effect: {},
   description: "TODO",
 };

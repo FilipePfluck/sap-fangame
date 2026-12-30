@@ -6,6 +6,5 @@ export const Flodebolle: FoodType = {
   sprite: "/sap/Flodebolle.png",
   tier: 5,
   isToken: false,
-  effect: {},
   description: "TODO",
 };
