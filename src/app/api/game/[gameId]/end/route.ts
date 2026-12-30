@@ -94,7 +94,8 @@ export async function POST(
   const preBattleBoard = board.clone();
   const submittedTeam = toPrismaJson(board.getData());
   const playerId = session.user.id;
-  const playerName = session.user.name ?? session.user.email ?? "Unknown";
+  // Opponents see this name, so never fall back to the email.
+  const playerName = session.user.name?.trim() || "Anonymous";
 
   const [matchedSubmission = null] = await prisma.$queryRaw<
     { playerName: string; team: PetData[] }[]

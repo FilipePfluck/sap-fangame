@@ -130,3 +130,20 @@ describe("End Turn once the game is over", () => {
     expect((await endTurn(1)).status).toBe(409);
   });
 });
+
+describe("the name opponents see", () => {
+  it("is the player's name", async () => {
+    session.user.name = "Ann";
+    await endTurn(1);
+    expect(db.submittedTeams[0].playerName).toBe("Ann");
+  });
+
+  it.each([
+    { case: "no name", name: null },
+    { case: "a blank name", name: "  " },
+  ])("is Anonymous, not the email, for an account with $case", async ({ name }) => {
+    session.user.name = name;
+    await endTurn(1);
+    expect(db.submittedTeams[0].playerName).toBe("Anonymous");
+  });
+});
