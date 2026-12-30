@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { livesAtTurnStart } from "@/lib/game/life-regain";
 import { prisma, toPrismaJson } from "@/lib/prisma";
+import { getChosenName } from "@/lib/player";
 import { Board } from "@/lib/board/board";
 import { Battle } from "@/lib/game/battle";
 import { generateShop, getUnlockedTiers, pickFrozenItems } from "@/lib/game/shop";
@@ -59,19 +60,24 @@ export async function POST(
   }
   const { frozenPetPositions, frozenFoodPositions, turnNumber: endingTurnNumber } = parsed.data;
 
-  const [game, state, previousBattle] = await Promise.all([
+  const [game, state, previousBattle, playerName] = await Promise.all([
     prisma.game.findUnique({ where: { id: gameId } }),
     getLastBoardState(gameId),
     prisma.battle.findFirst({
       where: { gameId },
       orderBy: { createdAt: "desc" },
     }),
+    getChosenName(session.user.id),
   ]);
   if (!game || game.playerId !== session.user.id) {
     return Response.json({ error: "Not found" }, { status: 404 });
   }
   if (!state) {
     return Response.json({ error: "Game state not found" }, { status: 404 });
+  }
+  // Opponents see the name, so there has to be one.
+  if (!playerName) {
+    return Response.json({ error: "Choose a name before playing" }, { status: 403 });
   }
   if (game.status !== "ACTIVE") {
     return Response.json({ error: "This game is over" }, { status: 409 });
@@ -95,8 +101,6 @@ export async function POST(
   const preBattleBoard = board.clone();
   const submittedTeam = toPrismaJson(board.getData());
   const playerId = session.user.id;
-  // Opponents see this name, so never fall back to the email.
-  const playerName = session.user.name?.trim() || "Anonymous";
 
   const [matchedSubmission = null] = await prisma.$queryRaw<
     { playerName: string; team: PetData[] }[]

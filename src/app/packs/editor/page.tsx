@@ -1,11 +1,9 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { requireNamedPlayer } from "@/lib/player";
 import BackLink from "../BackLink";
 import PackEditor from "./PackEditor";
 
 export default async function PackEditorPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  await requireNamedPlayer();
 
   return (
     <>

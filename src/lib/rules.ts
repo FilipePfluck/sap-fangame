@@ -17,6 +17,12 @@ export const MAX_SUPER_TAGS_PER_PET = 3;
 export const MAX_ROUNDS = 50;
 export const MAX_TEAM_SIZE = 5;
 
+// Player names.
+export const MIN_NAME_LENGTH = 2;
+export const MAX_NAME_LENGTH = 20;
+// In lowercase. Shown for opponents who aren't named players.
+export const RESERVED_PLAYER_NAMES: readonly string[] = ["anonymous", "ghost"];
+
 export enum LogLevel {
   VERBOSE,
   WARNING,

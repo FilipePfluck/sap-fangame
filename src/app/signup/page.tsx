@@ -30,7 +30,7 @@ export default function SignupPage() {
               id="name"
               name="name"
               type="text"
-              autoComplete="name"
+              autoComplete="nickname"
               required
               className="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-zinc-500"
             />

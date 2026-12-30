@@ -7,6 +7,7 @@ import { POST } from "@/app/api/game/[gameId]/end/route";
 const db = vi.hoisted(() => {
   type Row = Record<string, unknown>;
   const state = {
+    users: [] as Row[],
     games: [] as Row[],
     turns: [] as Row[],
     boardStates: [] as Row[],
@@ -27,6 +28,7 @@ const db = vi.hoisted(() => {
     rows.filter((row) => row.gameId === where.gameId).at(-1) ?? null;
 
   const client = {
+    user: { findUnique: byId(state.users) },
     game: { findUnique: byId(state.games), update: update(state.games) },
     gameTurn: { findFirst: latest(state.turns), create: create(state.turns), update: update(state.turns) },
     boardState: {
@@ -54,6 +56,7 @@ const db = vi.hoisted(() => {
     client,
     reset() {
       for (const rows of Object.values(state)) rows.length = 0;
+      state.users.push({ id: "player", name: "Ann", nameKey: "ann" });
       state.games.push({ id: "game", playerId: "player", status: "ACTIVE" });
       state.turns.push({ id: "turn-1", gameId: "game", turnNumber: 1, lives: 5, trophies: 0 });
       state.boardStates.push({
@@ -68,7 +71,7 @@ const db = vi.hoisted(() => {
   };
 });
 
-const session = vi.hoisted(() => ({ user: { id: "player", name: null as string | null, email: "player@example.com" } }));
+const session = { user: { id: "player", name: "Name at login", email: "player@example.com" } };
 
 vi.mock("@/lib/prisma", () => ({
   prisma: db.client,
@@ -86,7 +89,6 @@ function endTurn(turnNumber: number) {
 
 beforeEach(() => {
   db.reset();
-  session.user.name = null;
 });
 
 describe("End Turn sent twice at once", () => {
@@ -132,19 +134,18 @@ describe("End Turn once the game is over", () => {
 });
 
 describe("the name opponents see", () => {
-  it("is the player's name", async () => {
-    session.user.name = "Ann";
+  it("is the player's current name, not the one from when they logged in", async () => {
     await endTurn(1);
     expect(db.submittedTeams[0].playerName).toBe("Ann");
   });
+});
 
-  it.each([
-    { case: "no name", name: null },
-    { case: "a blank name", name: "  " },
-  ])("is Anonymous, not the email, for an account with $case", async ({ name }) => {
-    session.user.name = name;
-    await endTurn(1);
-    expect(db.submittedTeams[0].playerName).toBe("Anonymous");
+describe("End Turn for a player who hasn't chosen a name", () => {
+  it("is refused without playing the turn", async () => {
+    Object.assign(db.users[0], { name: null, nameKey: null });
+    expect((await endTurn(1)).status).toBe(403);
+    expect(db.battles).toHaveLength(0);
+    expect(db.submittedTeams).toHaveLength(0);
   });
 });
 

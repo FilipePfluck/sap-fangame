@@ -18,6 +18,8 @@ model User {
   email     String   @unique
   password  String
   name      String?
+  // The name in lowercase. Null until the player has a name no one else has.
+  nameKey   String?  @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

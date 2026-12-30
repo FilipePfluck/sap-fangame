@@ -1,5 +1,5 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { requireNamedPlayer } from "@/lib/player";
 import { redirect, notFound } from "next/navigation";
 import GameClient from "./GameClient";
 import { getLastBoardState } from "@/lib/board/getLastBoardState";
@@ -10,11 +10,10 @@ export default async function ArenaPage({
   params: Promise<{ gameId: string }>;
 }) {
   const { gameId } = await params;
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  const playerId = await requireNamedPlayer();
 
   const game = await prisma.game.findUnique({ where: { id: gameId } });
-  if (!game || game.playerId !== session.user.id) notFound();
+  if (!game || game.playerId !== playerId) notFound();
 
   if (game.status !== "ACTIVE") redirect("/");
 
