@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { livesAtTurnStart } from "@/lib/game/life-regain";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { Board } from "@/lib/board/board";
 import { Battle } from "@/lib/game/battle";
@@ -150,6 +151,7 @@ export async function POST(
 
   const gameStatus =
     newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
+  const nextTurnLives = livesAtTurnStart(turnNumber + 1, newLives);
 
   const battleId = await prisma.$transaction(async (tx) => {
     // A second End Turn for this turn (a double click, another tab) waits here
@@ -189,7 +191,7 @@ export async function POST(
       data: {
         gameId,
         turnNumber: turnNumber + 1,
-        lives: newLives,
+        lives: nextTurnLives,
         trophies: newTrophies,
       },
     });
@@ -228,7 +230,7 @@ export async function POST(
       board: nextBoard.getData(),
       shop: nextShop,
       gold: TURN_GOLD + turnGoldDelta,
-      lives: newLives,
+      lives: nextTurnLives,
       trophies: newTrophies,
       turn: turnNumber + 1,
     },
