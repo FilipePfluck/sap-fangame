@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { GameStatus } from "@prisma/client";
 import type { BattleStep, PetData } from "@/lib/types";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import { getTeamPetTooltipText } from "@/lib/pets/ability-status";
@@ -22,14 +23,14 @@ type BattleData = {
 
 type BattleViewProps = {
   battleData: BattleData;
-  gameWon: boolean;
-  gameLost: boolean;
+  // After this battle.
+  gameStatus: GameStatus;
   onBackToShop: () => void;
 };
 
 type AnimatingPet = { pet: PetData; animClass: string };
 
-export default function BattleView({ battleData, gameWon, gameLost, onBackToShop }: BattleViewProps) {
+export default function BattleView({ battleData, gameStatus, onBackToShop }: BattleViewProps) {
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const prevStepRef = useRef<BattleStep | null>(null);
@@ -45,8 +46,6 @@ export default function BattleView({ battleData, gameWon, gameLost, onBackToShop
   }, [stepIndex, done, battleData.steps]);
 
   const currentStep = battleData.steps[stepIndex];
-  // As it went into this battle, before anything fainted.
-  const finalTeam = battleData.steps[0].attackerTeam;
   const prevStep = prevStepRef.current;
 
   function getAttackerAnim(index: number): string {
@@ -139,23 +138,14 @@ export default function BattleView({ battleData, gameWon, gameLost, onBackToShop
       {/* Result */}
       {done && (
         <div className="text-center">
-          {gameWon || gameLost ? (
+          {gameStatus !== "ACTIVE" ? (
             <>
-              {gameWon ? (
+              {gameStatus === "WON" ? (
                 <p className="text-4xl font-bold text-yellow-500">You Won!</p>
               ) : (
                 <>
                   <p className="text-4xl font-bold text-red-500">You Lose!</p>
-                  {finalTeam.length > 0 && (
-                    <>
-                      <p className="mt-4 mb-2 text-xs text-zinc-400 uppercase tracking-wide">Final Team</p>
-                      <div aria-label="Final team" className="flex flex-row-reverse justify-center gap-2">
-                        {finalTeam.map((pet, i) => (
-                          <PetCard key={i} pet={pet} facing="right" animClass="" />
-                        ))}
-                      </div>
-                    </>
-                  )}
+                  <FinalTeam team={battleData.steps[0].attackerTeam} />
                 </>
               )}
               <div className="mt-4 flex justify-center gap-3">
@@ -192,6 +182,21 @@ export default function BattleView({ battleData, gameWon, gameLost, onBackToShop
   );
 }
 
+// The team as it went into the last battle, before anything fainted.
+function FinalTeam({ team }: { team: PetData[] }) {
+  if (team.length === 0) return null;
+  return (
+    <>
+      <p className="mt-4 mb-2 text-xs text-zinc-400 uppercase tracking-wide">Final Team</p>
+      <div aria-label="Final team" className="flex flex-row-reverse justify-center gap-2">
+        {team.map((pet, i) => (
+          <PetCard key={i} pet={pet} facing="right" animClass="" />
+        ))}
+      </div>
+    </>
+  );
+}
+
 function PetCard({
   pet,
   facing,
@@ -211,9 +216,7 @@ function PetCard({
     >
       <LevelLabel pet={pet} />
       {sprite ? (
-        <Tooltip
-          text={getTeamPetTooltipText(pet)}
-        >
+        <Tooltip text={getTeamPetTooltipText(pet)}>
           <div
             className="relative w-10 h-10"
             style={facing === "right" ? { transform: "scaleX(-1)" } : undefined}

@@ -34,7 +34,7 @@ export type Ability = {
   // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
   relation: AbilityRelation;
   fn: (ctx: AbilityContext) => ProcessChange | ProcessChange[];
-  // Shown on the pet's card. `fn` does the counting and enforces them.
+  // `limit` and `counter` are only shown on the pet's card: `fn` does the counting.
   limit?: AbilityLimit;
   // How many triggers each activation takes (Wolverine: 4 friends hurt).
   counter?: number;

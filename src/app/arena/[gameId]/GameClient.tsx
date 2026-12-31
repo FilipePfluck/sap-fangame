@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { GameStatus } from "@prisma/client";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
@@ -98,8 +99,7 @@ export default function GameClient({
 
   const [battleData, setBattleData] = useState<BattleData | null>(null);
   const [nextState, setNextState] = useState<NextState | null>(null);
-  const [gameWon, setGameWon] = useState(false);
-  const [gameLost, setGameLost] = useState(false);
+  const [gameStatus, setGameStatus] = useState<GameStatus>("ACTIVE");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   // Set at once on the first click, unlike `loading`, so a fast double click
@@ -294,8 +294,7 @@ export default function GameClient({
     endingTurn.current = false;
     setBattleData(battle);
     setNextState(endData.nextState ?? null);
-    setGameWon(endData.gameStatus === "WON");
-    setGameLost(endData.gameStatus === "LOST");
+    setGameStatus(endData.gameStatus);
     setPhase("battle");
   }
 
@@ -527,7 +526,7 @@ export default function GameClient({
           </>
         ) : (
           battleData && (
-            <BattleView battleData={battleData} gameWon={gameWon} gameLost={gameLost} onBackToShop={handleBackToShop} />
+            <BattleView battleData={battleData} gameStatus={gameStatus} onBackToShop={handleBackToShop} />
           )
         )}
       </div>
