@@ -7,6 +7,7 @@ import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { getPerkTooltipText } from "@/lib/foods";
 import Tooltip from "./Tooltip";
 import { computeLevel } from "@/lib/board/board";
+import LevelLabel from "./LevelLabel";
 import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
 type BoardSlotProps = {
@@ -41,9 +42,7 @@ export default function BoardSlot({
     >
       {pet && sprite ? (
         <>
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">
-            Lv{level} · {pet.xp}xp
-          </span>
+          <LevelLabel pet={pet} />
           <Tooltip text={getPetTooltipText(PET_REGISTRY[pet.type], level)}>
             <div className="relative w-10 h-10">
               <Image

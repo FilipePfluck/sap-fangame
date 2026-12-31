@@ -10,6 +10,7 @@ import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
 import Tooltip from "./Tooltip";
 import { computeLevel } from "@/lib/board/board";
+import LevelLabel from "./LevelLabel";
 import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
 type BattleData = {
@@ -208,6 +209,7 @@ function PetCard({
         animClass,
       ].join(" ")}
     >
+      <LevelLabel pet={pet} />
       {sprite ? (
         <Tooltip
           text={getPetTooltipText(PET_REGISTRY[pet.type], computeLevel(pet.xp))}
