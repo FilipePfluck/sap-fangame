@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 1;
@@ -16,6 +16,7 @@ export const Jerboa: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       if (!(ctx.bought?.food?.type.foodGroup == "apple")) return [];
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(

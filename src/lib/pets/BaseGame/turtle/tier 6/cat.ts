@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
@@ -17,6 +17,7 @@ export const Cat: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.food_buy,
     relation: AbilityRelation.SELF,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       if (!ctx.bought || !ctx.bought.food) return [];
       const effect = ctx.bought?.food?.type.effect;

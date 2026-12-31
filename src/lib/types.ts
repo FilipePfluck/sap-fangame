@@ -164,6 +164,12 @@ export enum AbilityRelation {
   OPPOSITE,
 }
 
+// What an ability's uses are counted over ("Works 3 times per turn").
+export enum LimitPeriod {
+  Turn = "turn",
+  Battle = "battle",
+}
+
 export type AbilityData = Pick<Ability, "trigger">;
 
 // Properties distinct to all of a particular pet.  Contains non-serializable information, and should never be passed to the frontend.

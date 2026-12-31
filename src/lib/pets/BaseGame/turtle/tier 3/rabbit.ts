@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
@@ -16,6 +16,7 @@ export const Rabbit: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,

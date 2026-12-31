@@ -5,11 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { BattleStep, PetData } from "@/lib/types";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
-import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
+import { getTeamPetTooltipText } from "@/lib/pets/ability-status";
 import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
 import Tooltip from "./Tooltip";
-import { computeLevel } from "@/lib/board/board";
+import AbilityIndicator from "./AbilityIndicator";
 import LevelLabel from "./LevelLabel";
 import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
 
@@ -212,7 +212,7 @@ function PetCard({
       <LevelLabel pet={pet} />
       {sprite ? (
         <Tooltip
-          text={getPetTooltipText(PET_REGISTRY[pet.type], computeLevel(pet.xp))}
+          text={getTeamPetTooltipText(pet)}
         >
           <div
             className="relative w-10 h-10"
@@ -225,6 +225,7 @@ function PetCard({
         <span className="text-xs font-semibold">{pet.type}</span>
       )}
       <StatDisplay pet={pet}></StatDisplay>
+      <AbilityIndicator pet={pet} />
       {pet.perk && FOOD_SPRITES[pet.perk.name] && (
         <Tooltip
           text={getPerkTooltipText(pet.perk.name)}

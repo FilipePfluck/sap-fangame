@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { MelonPerk } from "@/lib/perks/tier 6/melon";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
@@ -16,6 +16,7 @@ export const Ox: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIENDLY_AHEAD,
+    limit: { uses: (level) => level, per: LimitPeriod.Turn },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,

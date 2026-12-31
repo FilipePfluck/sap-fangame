@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { pickRandom } from "@/lib/utils/random";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
@@ -17,6 +17,7 @@ export const Snake: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.after_attack,
     relation: AbilityRelation.FRIENDLY_AHEAD,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Battle },
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
       if (ctx.enemyTeam.getLiving().length == 0) return [];

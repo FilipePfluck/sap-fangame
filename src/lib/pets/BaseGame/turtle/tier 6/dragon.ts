@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 4;
@@ -16,6 +16,7 @@ export const Dragon: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.pet_buy,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       if (ctx.bought?.pet == undefined) throw new Error("Bought not found.");
 
