@@ -98,6 +98,7 @@ export default function GameClient({
   const [battleData, setBattleData] = useState<BattleData | null>(null);
   const [nextState, setNextState] = useState<NextState | null>(null);
   const [gameWon, setGameWon] = useState(false);
+  const [gameLost, setGameLost] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   // Set at once on the first click, unlike `loading`, so a fast double click
@@ -293,6 +294,7 @@ export default function GameClient({
     setBattleData(battle);
     setNextState(endData.nextState ?? null);
     setGameWon(endData.gameStatus === "WON");
+    setGameLost(endData.gameStatus === "LOST");
     setPhase("battle");
   }
 
@@ -523,7 +525,7 @@ export default function GameClient({
           </>
         ) : (
           battleData && (
-            <BattleView battleData={battleData} gameWon={gameWon} onBackToShop={handleBackToShop} />
+            <BattleView battleData={battleData} gameWon={gameWon} gameLost={gameLost} onBackToShop={handleBackToShop} />
           )
         )}
       </div>

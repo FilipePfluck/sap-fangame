@@ -22,12 +22,13 @@ type BattleData = {
 type BattleViewProps = {
   battleData: BattleData;
   gameWon: boolean;
+  gameLost: boolean;
   onBackToShop: () => void;
 };
 
 type AnimatingPet = { pet: PetData; animClass: string };
 
-export default function BattleView({ battleData, gameWon, onBackToShop }: BattleViewProps) {
+export default function BattleView({ battleData, gameWon, gameLost, onBackToShop }: BattleViewProps) {
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const prevStepRef = useRef<BattleStep | null>(null);
@@ -43,6 +44,8 @@ export default function BattleView({ battleData, gameWon, onBackToShop }: Battle
   }, [stepIndex, done, battleData.steps]);
 
   const currentStep = battleData.steps[stepIndex];
+  // As it went into this battle, before anything fainted.
+  const finalTeam = battleData.steps[0].attackerTeam;
   const prevStep = prevStepRef.current;
 
   function getAttackerAnim(index: number): string {
@@ -135,9 +138,25 @@ export default function BattleView({ battleData, gameWon, onBackToShop }: Battle
       {/* Result */}
       {done && (
         <div className="text-center">
-          {gameWon ? (
+          {gameWon || gameLost ? (
             <>
-              <p className="text-4xl font-bold text-yellow-500">You Won!</p>
+              {gameWon ? (
+                <p className="text-4xl font-bold text-yellow-500">You Won!</p>
+              ) : (
+                <>
+                  <p className="text-4xl font-bold text-red-500">You Lose!</p>
+                  {finalTeam.length > 0 && (
+                    <>
+                      <p className="mt-4 mb-2 text-xs text-zinc-400 uppercase tracking-wide">Final Team</p>
+                      <div aria-label="Final team" className="flex flex-row-reverse justify-center gap-2">
+                        {finalTeam.map((pet, i) => (
+                          <PetCard key={i} pet={pet} facing="right" animClass="" />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
               <div className="mt-4 flex justify-center gap-3">
                 <button
                   onClick={() => router.push("/")}
