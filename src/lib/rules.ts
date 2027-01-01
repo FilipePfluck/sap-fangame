@@ -1,6 +1,8 @@
 // Game-wide rules shared by the server (which enforces them) and the client
 // (which displays them), so the two can't disagree.
 export const STARTING_LIVES = 5;
+// As in SAP, a player who has lost a life gets one back at the start of this turn.
+export const LIFE_REGAIN_TURN = 3;
 export const TROPHIES_TO_WIN = 10;
 // Gold at the start of every turn, before ability bonuses.
 export const TURN_GOLD = 10;

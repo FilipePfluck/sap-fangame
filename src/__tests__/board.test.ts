@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { Board } from "@/lib/board/board";
 import { pet } from "@/__tests__/helpers";
+import { PET_REGISTRY } from "@/lib/pets";
 import { Trigger } from "@/lib/types";
 import { PetInstance } from "@/lib/pets/pet";
 
@@ -327,6 +328,20 @@ describe("Board", () => {
   describe.todo("swap", () => {
     it("swaps the position of two pets", () => {});
     it("swaps the position of a pet and empty board space", () => {});
+  });
+
+  describe("canMergePet", () => {
+    const { Ant } = PET_REGISTRY;
+
+    it.each([
+      { team: "a level 1 copy", pets: [null, pet({ type: "Duck" }), pet({ type: "Ant" })], expected: true },
+      { team: "a level 2 copy", pets: [pet({ type: "Ant", level: 2 })], expected: true },
+      { team: "only a level 3 copy", pets: [pet({ type: "Ant", level: 3 })], expected: false },
+      { team: "a level 3 and a level 1 copy", pets: [pet({ type: "Ant", level: 3 }), pet({ type: "Ant" })], expected: true },
+      { team: "no copy", pets: [null, pet({ type: "Duck" })], expected: false },
+    ])("is $expected with $team on the board", ({ pets, expected }) => {
+      expect(new Board(pets).canMergePet(Ant)).toBe(expected);
+    });
   });
 
   describe.todo("buy", () => {});

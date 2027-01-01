@@ -1,16 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { GameStatus } from "@prisma/client";
 import type { BattleStep, PetData } from "@/lib/types";
-import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
-import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
-import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
-import Tooltip from "./Tooltip";
-import { computeLevel } from "@/lib/board/board";
-import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
+import FinalBoard from "./FinalBoard";
+import PetCard from "./PetCard";
 
 type BattleData = {
   opponentTeam: PetData[];
@@ -21,13 +17,14 @@ type BattleData = {
 
 type BattleViewProps = {
   battleData: BattleData;
-  gameWon: boolean;
+  // After this battle.
+  gameStatus: GameStatus;
   onBackToShop: () => void;
 };
 
 type AnimatingPet = { pet: PetData; animClass: string };
 
-export default function BattleView({ battleData, gameWon, onBackToShop }: BattleViewProps) {
+export default function BattleView({ battleData, gameStatus, onBackToShop }: BattleViewProps) {
   const router = useRouter();
   const [stepIndex, setStepIndex] = useState(0);
   const prevStepRef = useRef<BattleStep | null>(null);
@@ -135,9 +132,12 @@ export default function BattleView({ battleData, gameWon, onBackToShop }: Battle
       {/* Result */}
       {done && (
         <div className="text-center">
-          {gameWon ? (
+          {gameStatus !== "ACTIVE" ? (
             <>
-              <p className="text-4xl font-bold text-yellow-500">You Won!</p>
+              <p className={`text-4xl font-bold ${gameStatus === "WON" ? "text-yellow-500" : "text-red-500"}`}>
+                {gameStatus === "WON" ? "You Won!" : "You Lose!"}
+              </p>
+              <FinalBoard team={battleData.steps[0].attackerTeam} />
               <div className="mt-4 flex justify-center gap-3">
                 <button
                   onClick={() => router.push("/")}
@@ -167,50 +167,6 @@ export default function BattleView({ battleData, gameWon, onBackToShop }: Battle
             </>
           )}
         </div>
-      )}
-    </div>
-  );
-}
-
-function PetCard({
-  pet,
-  facing,
-  animClass,
-}: {
-  pet: PetData;
-  facing: "left" | "right";
-  animClass: string;
-}) {
-  const sprite = PET_SPRITES[pet.type];
-  return (
-    <div
-      className={[
-        "relative w-20 h-20 rounded-xl border-2 border-zinc-400 dark:border-zinc-500 bg-zinc-50 dark:bg-zinc-800 flex flex-col items-center justify-center p-1",
-        animClass,
-      ].join(" ")}
-    >
-      {sprite ? (
-        <Tooltip
-          text={getPetTooltipText(PET_REGISTRY[pet.type], computeLevel(pet.xp))}
-        >
-          <div
-            className="relative w-10 h-10"
-            style={facing === "right" ? { transform: "scaleX(-1)" } : undefined}
-          >
-            <Image src={sprite} alt={pet.type} fill className="object-contain" />
-          </div>
-        </Tooltip>
-      ) : (
-        <span className="text-xs font-semibold">{pet.type}</span>
-      )}
-      <StatDisplay pet={pet}></StatDisplay>
-      {pet.perk && FOOD_SPRITES[pet.perk.name] && (
-        <Tooltip
-          text={getPerkTooltipText(pet.perk.name)}
-          className="absolute top-1 right-1 w-4 h-4"
-        >
-          <Image src={FOOD_SPRITES[pet.perk.name]} alt={pet.perk.name} fill className="object-contain" />
-        </Tooltip>
       )}
     </div>
   );

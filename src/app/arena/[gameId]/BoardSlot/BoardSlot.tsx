@@ -3,11 +3,12 @@
 import Image from "next/image";
 import type { PetData } from "@/lib/types";
 import { FOOD_SPRITES } from "@/lib/sprites";
-import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
+import { PetInstance } from "@/lib/pets/pet";
 import { getPerkTooltipText } from "@/lib/foods";
-import Tooltip from "./Tooltip";
-import { computeLevel } from "@/lib/board/board";
-import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
+import Tooltip from "../Tooltip";
+import AbilityIndicator from "./AbilityIndicator";
+import LevelLabel from "./LevelLabel";
+import StatDisplay from "./StatDisplay";
 
 type BoardSlotProps = {
   pet: PetData | null;
@@ -24,7 +25,6 @@ export default function BoardSlot({
   isTargetable,
   onClick,
 }: BoardSlotProps) {
-  const level = pet ? computeLevel(pet.xp) : 1;
   return (
     <button
       onClick={onClick}
@@ -41,10 +41,8 @@ export default function BoardSlot({
     >
       {pet && sprite ? (
         <>
-          <span className="text-xs text-zinc-400 dark:text-zinc-500">
-            Lv{level} · {pet.xp}xp
-          </span>
-          <Tooltip text={getPetTooltipText(PET_REGISTRY[pet.type], level)}>
+          <LevelLabel pet={pet} />
+          <Tooltip text={new PetInstance(pet).getTooltipText()}>
             <div className="relative w-10 h-10">
               <Image
                 src={sprite}
@@ -55,10 +53,11 @@ export default function BoardSlot({
             </div>
           </Tooltip>
           <StatDisplay pet={pet}></StatDisplay>
+          <AbilityIndicator pet={pet} />
           {pet.perk && FOOD_SPRITES[pet.perk.name] && (
             <Tooltip
               text={getPerkTooltipText(pet.perk.name)}
-              className="absolute top-1 right-1 w-4 h-4"
+              className="absolute -bottom-1 -right-1 w-4 h-4"
             >
               <Image
                 src={FOOD_SPRITES[pet.perk.name]}

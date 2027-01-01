@@ -283,6 +283,11 @@ export class Board {
     this.pets[to] = tempPet;
   }
 
+  canMergePet(pet: StaticPet): boolean {
+    const bought = PetInstance.fromType(pet);
+    return this.pets.some((p) => p != null && PetInstance.getMergeError(p, bought) === "");
+  }
+
   buy(petData: PetData, i: number): PetInstance {
     const occupant = this.pets[i];
     const newPet = new PetInstance(petData);

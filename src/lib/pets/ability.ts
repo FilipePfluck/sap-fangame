@@ -3,6 +3,7 @@ import {
   AbilityRelation,
   DamageType,
   FoodType,
+  LimitPeriod,
   StaticPet,
   Team,
   Trigger,
@@ -19,6 +20,12 @@ import {
   OffensivePerk,
 } from "@/lib/perks/perk";
 
+// How often an ability can activate ("Works 3 times per turn").
+export type AbilityLimit = Readonly<{
+  uses: number | ((level: number) => number);
+  per: LimitPeriod;
+}>;
+
 export type Ability = {
   trigger: Trigger;
   // Which team and related pets should activate the ability
@@ -27,6 +34,10 @@ export type Ability = {
   // Ex: Kangaroo (team: player, relation: ahead) - Activates on another pet summoning
   relation: AbilityRelation;
   fn: (ctx: AbilityContext) => ProcessChange | ProcessChange[];
+  // `limit` and `counter` are only shown on the pet's card: `fn` does the counting.
+  limit?: AbilityLimit;
+  // How many triggers each activation takes (Wolverine: 4 friends hurt).
+  counter?: number;
 };
 export type AbilityResponse = {
   source: LocatedPet;
