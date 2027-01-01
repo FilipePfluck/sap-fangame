@@ -14,7 +14,7 @@ export const MushroomPerk: AbilityPerk = {
 };
 
 export function mushroomEffect(ctx: AbilityContext): ProcessChange {
-  return new ProcessChange(ctx, [], {
+  return new ProcessChange({
     queuedSummon: {
       reference: {
         summoned: new PetInstance({
@@ -29,5 +29,5 @@ export function mushroomEffect(ctx: AbilityContext): ProcessChange {
       },
       team: Team.PLAYER,
     },
-  });
+  }, [], ctx);
 }

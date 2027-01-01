@@ -12,5 +12,5 @@ export const CakePerk: BasePerkType | AbilityPerk = {
 };
 
 export function cakeEffect(ctx: AbilityContext): ProcessChange {
-  return new ProcessChange(ctx, [], { sellValue: 1 });
+  return new ProcessChange({ sellValue: 1 }, [], ctx);
 }

@@ -18,9 +18,9 @@ export const Snail: Readonly<StaticPet> = {
       if (ctx.lastBattleResult !== "LOSS") return [];
 
       const targets = ctx.team.allAhead(ctx.self.index).slice(-3);
-      return new ProcessChange(ctx, targets, {
+      return new ProcessChange({
         stats: { value: [ctx.level, 0] },
-      });
+      }, targets, ctx);
     },
   }),
   description: (level: number) =>

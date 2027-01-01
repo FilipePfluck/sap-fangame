@@ -16,9 +16,9 @@ export const Shark: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

@@ -25,9 +25,9 @@ export const Bison: Readonly<StaticPet> = {
         .some((p) => p.getLevel() === 3);
       if (!hasLevel3Friend) return [];
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

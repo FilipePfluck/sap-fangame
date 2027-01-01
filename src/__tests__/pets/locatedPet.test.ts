@@ -11,8 +11,8 @@ function createContext(relation: AbilityRelation) {
     {},
     {
       type: staticPet("test", {
-        fn(ctx: AbilityContext) {
-          return ProcessChange.noChange(ctx);
+        fn(_ctx: AbilityContext) {
+          return ProcessChange.noChange();
         },
         relation,
         trigger: Trigger.pet_buy,

@@ -19,9 +19,9 @@ export const Hedgehog: Readonly<StaticPet> = {
         ? [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()]
         : ctx.team.getLiving();
 
-      return new ProcessChange(ctx, targets, {
+      return new ProcessChange({
         damage: { value: ctx.level * 2 },
-      });
+      }, targets, ctx);
     },
   }),
   description: (level: number) =>

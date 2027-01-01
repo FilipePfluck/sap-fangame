@@ -20,7 +20,7 @@ export const Rooster: Readonly<StaticPet> = {
       const attack = Math.floor(ctx.self.pet.getAttack() * 0.5);
       if (attack == 0) return [];
 
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -34,7 +34,7 @@ export const Rooster: Readonly<StaticPet> = {
           team: Team.PLAYER,
           quantity: ctx.level,
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

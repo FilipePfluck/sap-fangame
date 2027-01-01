@@ -186,6 +186,8 @@ export class PetInstance {
     return desc;
   };
   getAbilities = () => this.getStatic().abilities;
+  getAbilityRelation = (trigger: Trigger) => this.getAbilities().get(trigger)?.relation;
+  hasAbility = (trigger: Trigger) => this.getAbilities().has(trigger);
   // Null if none of its abilities have a limit or a counter.
   getAbilityStatus(): AbilityStatus | null {
     for (const { trigger, limit, counter } of this.getAbilities().values()) {
@@ -208,7 +210,6 @@ export class PetInstance {
     const status = this.getAbilityStatus();
     return text && status ? `${text}\n${status.description}` : text;
   }
-  hasAbility = (trigger: Trigger) => this.getStatic().abilities?.has(trigger);
   perkHasAbility = (trigger: Trigger) => {
     const perk = this.getPerk();
     if (perk && isAbilityPerk(perk)) return perk.trigger == trigger;

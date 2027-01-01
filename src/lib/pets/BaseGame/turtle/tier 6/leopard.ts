@@ -18,11 +18,7 @@ export const Leopard: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team");
-      return new ProcessChange(
-        ctx,
-        pickN(ctx.enemyTeam.getLiving(), ctx.level),
-        { damage: { value: Math.floor(ctx.self.pet.getAttack() * 0.5) } }
-      );
+      return new ProcessChange({ damage: { value: Math.floor(ctx.self.pet.getAttack() * 0.5) } }, pickN(ctx.enemyTeam.getLiving(), ctx.level), ctx);
     },
   }),
   description: (level: number) =>

@@ -24,10 +24,10 @@ export const Ox: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [1, 0] },
         perk: { type: MelonPerk },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

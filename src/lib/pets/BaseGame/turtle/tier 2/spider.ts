@@ -23,7 +23,7 @@ export const Spider: Readonly<StaticPet> = {
       const pack = Object.values(ctx.team.getPetRegistry());
       const pool = pack.filter((p) => p.tier == SUMMONED_TIER && !p.isToken);
 
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -37,7 +37,7 @@ export const Spider: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

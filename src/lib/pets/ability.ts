@@ -40,10 +40,16 @@ export type Ability = {
   counter?: number;
 };
 export type AbilityResponse = {
-  source: LocatedPet;
-  targets: PetInstance[];
+  source?: LocatedPet;
+  targets?: PetInstance[];
   change: ChangeRequest;
 };
+
+export enum StatTarget {
+  DEFAULT,
+  HIGHEST,
+  LOWEST,
+}
 
 export type ChangeRequest = {
   damage?: {
@@ -62,7 +68,13 @@ export type ChangeRequest = {
   };
   stats?: {
     value: number[];
+    target?: StatTarget;
+    multiplier?: number;
     temporary?: boolean;
+  };
+  logEvent?: {
+    event: Trigger;
+    quantity?: number;
   };
   xp?: number;
   sellValue?: number;
@@ -117,34 +129,34 @@ export type TransformPreserve = {
 // Used to process abilities in a consistent manner using data
 export class ProcessChange {
   response: AbilityResponse;
-  readonly ctx: AbilityContext;
+  readonly ctx?: Partial<AbilityContext>;
   private readonly targets: PetInstance[];
   private change: ChangeRequest;
 
   static NO_CHANGE_ABILITY = {} as ChangeRequest;
 
-  static noChange(ctx: AbilityContext) {
-    return new ProcessChange(ctx, [], this.NO_CHANGE_ABILITY, false);
+  static noChange() {
+    return new ProcessChange(this.NO_CHANGE_ABILITY, [], undefined, false);
   }
 
   constructor(
-    ctx: AbilityContext,
-    targets: PetInstance[],
     change: ChangeRequest,
-    process?: boolean,
+    targets: PetInstance[] = [],
+    ctx?: Partial<AbilityContext>,
+    process: boolean = true
   ) {
     this.ctx = ctx;
-    this.targets = targets;
+    this.targets = targets ?? [];
     this.change = change;
 
     this.response = {
-      source: ctx.self,
-      targets: targets.filter((p) => p != null).map((p) => p.clone()),
+      source: ctx?.self,
+      targets: targets?.filter((p) => p != null).map((p) => p.clone()),
       change,
     };
 
     logFor(LOG_LEVEL.STANDARD, this.toString());
-    if (process == undefined || process) this.process();
+    if (process) this.process();
   }
 
   private process() {
@@ -153,6 +165,7 @@ export class ProcessChange {
       this.processDamage(target);
       this.processReduce(target);
       this.processStats(target);
+      this.processLogEvent(target);
       this.processXp(target);
       this.processSellValue(target);
       this.processPerk(target);
@@ -163,6 +176,11 @@ export class ProcessChange {
 
   private processDamage(target: PetInstance) {
     if (this.change.damage == undefined) return;
+    if (this.ctx == undefined)
+      throw new Error("Context required for processDamage");
+    if (this.ctx.self == undefined)
+      throw new Error("Context.self required for processDamage");
+
     const value = this.change.damage.value;
     const type = this.change.damage.type ?? DamageType.ABILITY;
 
@@ -188,9 +206,70 @@ export class ProcessChange {
 
   private processStats(target: PetInstance) {
     if (this.change.stats == undefined) return;
-    if (this.change.stats.temporary)
-      target.addTempStats(this.change.stats.value);
-    else target.addStats(this.change.stats.value);
+    const targetStat = this.change.stats.target ?? StatTarget.DEFAULT;
+    const isTemporary = this.change.stats.temporary ?? false;
+    const multiplier = this.change.stats.multiplier ?? 1;
+
+    switch (targetStat) {
+      case StatTarget.DEFAULT:
+        this.addStats(
+          target,
+          [
+            this.change.stats.value[0] * multiplier,
+            this.change.stats.value[1] * multiplier,
+          ],
+          isTemporary
+        );
+        break;
+
+      case StatTarget.HIGHEST:
+        this.addToHighestStat(
+          target,
+          this.change.stats.value[0] * multiplier,
+          isTemporary
+        );
+        break;
+
+      case StatTarget.LOWEST:
+        this.addToLowestStat(
+          target,
+          this.change.stats.value[0] * multiplier,
+          isTemporary
+        );
+        break;
+    }
+  }
+
+  private addToHighestStat(
+    target: PetInstance,
+    value: number,
+    temporary: boolean
+  ) {
+    if (target.getAttack() >= target.getHealth())
+      this.addStats(target, [value, 0], temporary);
+    else this.addStats(target, [0, value], temporary);
+  }
+
+  private addToLowestStat(
+    target: PetInstance,
+    value: number,
+    temporary: boolean
+  ) {
+    if (target.getAttack() >= target.getHealth())
+      this.addStats(target, [0, value], temporary);
+    else this.addStats(target, [value, 0], temporary);
+  }
+
+  private addStats(target: PetInstance, stats: number[], temporary: boolean) {
+    if (temporary) target.addTempStats(stats);
+    else target.addStats(stats);
+  }
+
+  private processLogEvent(target: PetInstance) {
+    if (this.change.logEvent == undefined) return;
+    const quantity = this.change.logEvent.quantity ?? 1;
+    for (let i = 0; i < quantity; i++)
+      target.logEvent(this.change.logEvent.event);
   }
 
   private processXp(target: PetInstance) {
@@ -205,6 +284,9 @@ export class ProcessChange {
 
   private processSummons() {
     if (this.change.queuedSummon == undefined) return;
+    if (this.ctx == undefined)
+      throw new Error("Context required for processSummons");
+
     const targetBoard =
       this.change.queuedSummon.team == Team.PLAYER
         ? this.ctx.team
@@ -235,6 +317,7 @@ export class ProcessChange {
 
   private processShop() {
     if (this.change.shop == undefined) return;
+    if (this.ctx == undefined) throw new Error("Context required for shop");
 
     const shopAction = new ShopActions(this.ctx);
     const discount = this.change.shop.stocked?.discount ?? 0;
@@ -293,8 +376,8 @@ export class ProcessChange {
     }
 
     if (this.change.shop.multiplier) {
-      if (this.ctx.bought && this.ctx.bought.food) {
-        this.ctx.bought.food.multiplier += this.change.shop.multiplier;
+      if (this.ctx.bought && this.ctx.bought.multiplier) {
+        this.ctx.bought.multiplier += this.change.shop.multiplier;
       } else {
         logFor(
           LOG_LEVEL.WARNING,
@@ -305,13 +388,13 @@ export class ProcessChange {
   }
 
   toString() {
-    const output = ["\n\t>> Ability activated <<"];
-    output.push(`of:\t${this.ctx.self.pet.toString()}`);
-
-    if (this.ctx.source) output.push(`by:\t${this.ctx.source.pet.toString()}`);
-
+    const output = [];
+    const firstEntry = ["\t>> Change: "];
     if (this.targets.length > 0)
-      output.push(`to:\t${this.targets.map((p) => p.toString()).join(", ")}`);
+      firstEntry.push(`to ${this.targets.map((p) => p.toString()).join(", ")}`);
+    if (this.ctx?.self) firstEntry.push(`by ${this.ctx.self.pet.toString()}`);
+    if (this.ctx?.source) firstEntry.push(`from event on ${this.ctx.source.pet.toString()}`);
+    output.push(firstEntry.join(" "));
 
     if (this.change.damage)
       output.push(`took ${this.change.damage.value} damage`);

@@ -15,9 +15,9 @@ export const Mammoth: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+      return new ProcessChange({
         stats: { value: [2 * ctx.level, 2 * ctx.level] },
-      });
+      }, ctx.team.getOther(ctx.self.pet), ctx);
     },
   }),
   description: (level: number) =>

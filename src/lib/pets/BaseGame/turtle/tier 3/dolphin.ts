@@ -25,7 +25,7 @@ export const Dolphin: Readonly<StaticPet> = {
           p.getHealth() < lowest.getHealth() ? p : lowest
         );
         changes.push(
-          new ProcessChange(ctx, [target], { damage: { value: 4 } })
+          new ProcessChange({ damage: { value: 4 } }, [target], ctx)
         );
       }
 

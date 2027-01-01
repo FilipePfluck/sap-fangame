@@ -1,4 +1,6 @@
-import { Tag, type StaticPet } from "@/lib/types";
+import { AbilityContext, AbilityRelation, type StaticPet, Tag, Trigger } from "@/lib/types";
+import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { Corncob } from "@/lib/foods";
 
 export const FarmerMouse: Readonly<StaticPet> = {
   name: "Farmer Mouse",
@@ -10,6 +12,17 @@ export const FarmerMouse: Readonly<StaticPet> = {
   isToken: false,
   tags: [Tag.Food],
   superTags: 0,
-  abilities: new Map(),
-  description: "TODO",
+  abilities: createAbilityMap({
+    trigger: Trigger.faint,
+    relation: AbilityRelation.SELF,
+    fn: (ctx: AbilityContext) => {
+      return new ProcessChange(
+        Corncob.effect!,
+        ctx.team.allBehind(ctx.self.index).slice(0, ctx.level),
+        ctx
+      );
+    },
+  }),
+  description: (level: number) =>
+    `Faint: Feed a Corncob to the nearest ${level} ${level == 1 ? "pet" : "pets"} behind`,
 };

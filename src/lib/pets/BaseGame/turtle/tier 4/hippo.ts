@@ -23,9 +23,13 @@ export const Hippo: Readonly<StaticPet> = {
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
-      return new ProcessChange(ctx, [ctx.self.pet], {
-        stats: { value: [3 * ctx.level, 3 * ctx.level] },
-      });
+      return new ProcessChange(
+        {
+          stats: { value: [3 * ctx.level, 3 * ctx.level] },
+        },
+        [ctx.self.pet],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

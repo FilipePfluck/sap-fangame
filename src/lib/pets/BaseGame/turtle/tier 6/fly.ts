@@ -27,7 +27,7 @@ export const Fly: Readonly<StaticPet> = {
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -42,7 +42,7 @@ export const Fly: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      });
+      }, [], ctx);
     },
   }),
   doesNotActivate: [ZombieFly.name],

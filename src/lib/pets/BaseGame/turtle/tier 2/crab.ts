@@ -22,9 +22,9 @@ export const Crab: Readonly<StaticPet> = {
       );
       const healthGain = Math.floor(healthiest.getHealth() * 0.25 * ctx.level);
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [0, healthGain] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

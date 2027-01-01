@@ -15,12 +15,12 @@ export const Dog: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: {
           value: [2 * ctx.level, ctx.level],
           temporary: true,
         },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

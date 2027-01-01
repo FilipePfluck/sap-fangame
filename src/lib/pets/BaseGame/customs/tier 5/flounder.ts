@@ -21,11 +21,11 @@ export const Flounder: Readonly<StaticPet> = {
     fn: (ctx) => {
       const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
       if (current < REQUIRED)
-        return new ProcessChange(ctx, [], { progress: { current, required: REQUIRED } });
+        return new ProcessChange({ progress: { current, required: REQUIRED } });
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         transform: { into: AdultFlounder, options: { experience: false } },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

@@ -18,15 +18,22 @@ export const Rabbit: Readonly<StaticPet> = {
     relation: AbilityRelation.FRIENDLY,
     limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
+      if (ctx.source == undefined)
+        throw new Error("Expected source to be defined");
+
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.source.pet], {
-        stats: { value: [0, ctx.level] },
-      });
+      return new ProcessChange(
+        {
+          stats: { value: [0, ctx.level] },
+        },
+        [ctx.source.pet],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

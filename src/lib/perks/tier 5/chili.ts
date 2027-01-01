@@ -24,6 +24,6 @@ export function chiliEffect(ctx: AbilityContext): ProcessChange {
     ? ctx.enemyTeam.front(2)[1]
     : ctx.enemyTeam.front()[0];
 
-  if (!target) return ProcessChange.noChange(ctx);
-  return new ProcessChange(ctx, [target], { damage: { value: 5 } });
+  if (!target) return ProcessChange.noChange();
+  return new ProcessChange({ damage: { value: 5 } }, [target], ctx);
 }

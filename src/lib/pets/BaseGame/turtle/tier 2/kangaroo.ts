@@ -15,9 +15,9 @@ export const Kangaroo: Readonly<StaticPet> = {
     trigger: Trigger.after_attack,
     relation: AbilityRelation.FRIENDLY_AHEAD,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

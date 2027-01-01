@@ -20,7 +20,7 @@ export const Cow: Readonly<StaticPet> = {
     trigger: Trigger.pet_buy,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: {
           stocked: {
             food: MILK_BY_LEVEL[ctx.level - 1],
@@ -29,7 +29,7 @@ export const Cow: Readonly<StaticPet> = {
             replaced: true,
           },
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

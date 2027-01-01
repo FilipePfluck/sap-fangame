@@ -1,4 +1,4 @@
-import type { FoodType } from "@/lib/types";
+import { FoodType, Trigger } from "@/lib/types";
 
 export const Pear: FoodType = {
   name: "Pear",
@@ -6,11 +6,6 @@ export const Pear: FoodType = {
   sprite: "/sap/pear.png",
   tier: 4,
   isToken: false,
-  effect: {
-    attack: 2,
-    health: 2,
-    experience: 0,
-    temporary: false,
-  },
+  effect: { stats: { value: [2, 2] }, logEvent: { event: Trigger.ate_food } },
   description: "Give one pet +2 attack and +2 health.",
 };

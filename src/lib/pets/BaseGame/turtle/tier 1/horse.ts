@@ -15,9 +15,9 @@ export const Horse: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.source.pet], {
+      return new ProcessChange({
         stats: { value: [ctx.level, 0], temporary: true },
-      });
+      }, [ctx.source.pet], ctx);
     },
   }),
   description: (level: number) =>

@@ -22,9 +22,17 @@ export const Skunk: Readonly<StaticPet> = {
         p.getHealth() > healthiest.getHealth() ? p : healthiest
       );
 
-      return new ProcessChange(ctx, [target], {
-        reduce: { value: 0.33 * ctx.level, type: "PERCENTAGE", stat: "HEALTH" },
-      });
+      return new ProcessChange(
+        {
+          reduce: {
+            value: 0.33 * ctx.level,
+            type: "PERCENTAGE",
+            stat: "HEALTH",
+          },
+        },
+        [target],
+        ctx
+      );
     },
   }),
   description: (level: number) =>

@@ -14,7 +14,7 @@ export const HoneyPerk: AbilityPerk = {
 };
 
 export function honeyEffect(ctx: AbilityContext): ProcessChange {
-  return new ProcessChange(ctx, [], {
+  return new ProcessChange({
     queuedSummon: {
       reference: {
         summoned: new PetInstance({
@@ -28,5 +28,5 @@ export function honeyEffect(ctx: AbilityContext): ProcessChange {
       },
       team: Team.PLAYER,
     },
-  });
+  }, [], ctx);
 }

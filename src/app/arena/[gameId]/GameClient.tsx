@@ -86,7 +86,6 @@ export default function GameClient({
     null
   );
   const [frozenPets, setFrozenPets] = useState<Set<number>>(() => {
-    console.log(initialShop);
     return frozenFromShop(initialShop).pets;
   });
   const [frozenFoods, setFrozenFoods] = useState<Set<number>>(

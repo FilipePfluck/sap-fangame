@@ -1,4 +1,4 @@
-import type { FoodType } from "@/lib/types";
+import { FoodType, Trigger } from "@/lib/types";
 
 export const Cupcake: FoodType = {
   name: "Cupcake",
@@ -7,10 +7,8 @@ export const Cupcake: FoodType = {
   tier: 2,
   isToken: false,
   effect: {
-    attack: 3,
-    health: 3,
-    temporary: true,
-    experience: 0,
+    stats: { value: [3, 3], temporary: true },
+    logEvent: { event: Trigger.ate_food },
   },
   description: "Give one pet +3 attack and +3 health until next turn.",
 };

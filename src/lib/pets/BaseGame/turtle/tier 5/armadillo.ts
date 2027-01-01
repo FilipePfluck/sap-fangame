@@ -16,11 +16,7 @@ export const Armadillo: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       if (ctx.enemyTeam == undefined) throw new Error("Expected enemy team to be defined");
-      return new ProcessChange(
-        ctx,
-        [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()],
-        { stats: { value: [0, 8 * ctx.level] } }
-      );
+      return new ProcessChange({ stats: { value: [0, 8 * ctx.level] } }, [...ctx.team.getLiving(), ...ctx.enemyTeam.getLiving()], ctx);
     },
   }),
   description: (level: number) =>

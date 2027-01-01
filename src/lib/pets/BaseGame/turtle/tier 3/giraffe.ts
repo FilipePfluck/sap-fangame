@@ -19,11 +19,7 @@ export const Giraffe: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(
-        ctx,
-        ctx.team.allAhead(ctx.self.index).slice(-ctx.level),
-        { stats: { value: [1, 1] } }
-      );
+      return new ProcessChange({ stats: { value: [1, 1] } }, ctx.team.allAhead(ctx.self.index).slice(-ctx.level), ctx);
     },
   }),
   description: (level: number) =>

@@ -22,7 +22,7 @@ export const Crocodile: Readonly<StaticPet> = {
         const target = ctx.enemyTeam.back()[0];
         if (!target) break;
         changes.push(
-          new ProcessChange(ctx, [target], { damage: { value: 8 } })
+          new ProcessChange({ damage: { value: 8 } }, [target], ctx)
         );
       }
 

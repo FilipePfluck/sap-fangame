@@ -16,7 +16,7 @@ export const Cricket: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -29,7 +29,7 @@ export const Cricket: Readonly<StaticPet> = {
           },
           team: Team.PLAYER,
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

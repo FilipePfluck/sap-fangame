@@ -18,16 +18,16 @@ export const Jerboa: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
-      if (!(ctx.bought?.food?.type.foodGroup == "apple")) return [];
+      if (!(ctx.bought?.food?.foodGroup == "apple")) return [];
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, ctx.team.getOther(ctx.self.pet), {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, ctx.team.getOther(ctx.self.pet), ctx);
     },
   }),
   description: (level: number) =>

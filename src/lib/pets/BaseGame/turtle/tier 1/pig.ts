@@ -15,9 +15,9 @@ export const Pig: Readonly<StaticPet> = {
     trigger: Trigger.sell,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { gaveGold: ctx.level },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) => `Sell: Gain +${level} gold.`,

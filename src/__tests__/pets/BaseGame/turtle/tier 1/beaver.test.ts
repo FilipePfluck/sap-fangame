@@ -7,36 +7,25 @@ import { EventHandler } from "@/lib/game/eventHandler";
 
 describe("Beaver", () => {
   it.each([
-    { level: 1, expectedAtkDifference: 2 },
-    { level: 2, expectedAtkDifference: 4 },
-    { level: 3, expectedAtkDifference: 6 },
+    { level: 1, expectedTotal: 4 },
+    { level: 2, expectedTotal: 6 },
+    { level: 3, expectedTotal: 8 },
   ])(
     "gives $level attack to 2 friends at level $level",
-    ({ level, expectedAtkDifference }) => {
+    ({ level, expectedTotal }) => {
       const board = new Board([
         pet({ type: "Beaver", level }),
         pet(),
         pet(),
-        pet(),
-        pet(),
       ]);
-      const self = LocatedPet.fromIndex(board, 0);
-      const ctx: Partial<AbilityContext> = { level: self.pet.getLevel() };
+      board.sell(0, { team: board });
 
-
-      const initialAttack = board
-        .getData()
-        .map((pet) => pet!.attack)
-        .reduce((sum = 0, atk) => sum + atk);
-
-      new EventHandler(board, ctx).activateFor(Trigger.sell, [self]);
-
-      const finalAttack = board
-        .getData()
-        .map((pet) => pet!.attack)
-        .reduce((sum = 0, atk) => sum + atk);
-
-      expect(finalAttack - initialAttack).toBe(expectedAtkDifference);
+      expect(
+        board
+          .getData()
+          .map((pet) => pet?.attack ?? 0)
+          .reduce((sum = 0, atk) => sum + atk)
+      ).toEqual(expectedTotal);
     }
   );
 

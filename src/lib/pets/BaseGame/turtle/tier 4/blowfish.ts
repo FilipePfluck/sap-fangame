@@ -19,9 +19,9 @@ export const Blowfish: Readonly<StaticPet> = {
       if (ctx.enemyTeam == undefined) return [];
       const target = pickRandom(ctx.enemyTeam.getLiving());
       if (!target) return [];
-      return new ProcessChange(ctx, [target], {
+      return new ProcessChange({
         damage: { value: 3 * ctx.level },
-      });
+      }, [target], ctx);
     },
   }),
   description: (level: number) =>

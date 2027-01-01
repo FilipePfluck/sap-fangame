@@ -20,9 +20,9 @@ export const Gorilla: Readonly<StaticPet> = {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
       if (!hasUses) return [];
 
-      return new ProcessChange(ctx, [ctx.self.pet], {
+      return new ProcessChange({
         perk: { type: CoconutPerk },
-      });
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

@@ -15,9 +15,9 @@ export const Swan: Readonly<StaticPet> = {
     trigger: Trigger.start_of_turn,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         shop: { gaveGold: ctx.level },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) => `Start of turn: Gain +${level} gold.`,

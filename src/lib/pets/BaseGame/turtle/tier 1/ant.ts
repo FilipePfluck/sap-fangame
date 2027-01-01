@@ -23,9 +23,9 @@ export const Ant: Readonly<StaticPet> = {
       const friends = ctx.team?.getOther(ctx.source.pet);
       if (!friends || friends.length === 0) return [];
 
-      return new ProcessChange(ctx, [pickRandom(friends)], {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level] },
-      });
+      }, [pickRandom(friends)], ctx);
     },
   }),
   description: (level: number) =>

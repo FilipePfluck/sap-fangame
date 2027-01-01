@@ -6,6 +6,7 @@ import { cakeEffect } from "@/lib/perks/tier 3/cake";
 import { chiliEffect } from "@/lib/perks/tier 5/chili";
 import { AbilityPerk } from "@/lib/perks/perk";
 import { ProcessChange } from "@/lib/pets/ability";
+import { popcornEffect } from "@/lib/perks/tier 6/popcorn";
 
 // Used for routing perk calls to their triggers.  Cannot be placed directly on the perk data itself, as it
 // functions present on the perk directly causes issues with serialization.
@@ -25,8 +26,11 @@ export function triggerEffect(perk: AbilityPerk, ctx: AbilityContext): ProcessCh
 
     case "Mushroom":
       return mushroomEffect(ctx);
+
+    case "Popcorn":
+      return popcornEffect(ctx);
   }
 
-  return ProcessChange.noChange(ctx);
+  return ProcessChange.noChange();
 }
 

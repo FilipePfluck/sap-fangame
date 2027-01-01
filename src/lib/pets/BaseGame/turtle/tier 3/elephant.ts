@@ -20,7 +20,7 @@ export const Elephant: Readonly<StaticPet> = {
         const target = ctx.team.behind(ctx.self.index);
         if (target.length > 0)
           changes.push(
-            new ProcessChange(ctx, target, { damage: { value: 1 } })
+            new ProcessChange({ damage: { value: 1 } }, target, ctx)
           );
       }
 

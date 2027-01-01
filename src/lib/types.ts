@@ -7,7 +7,7 @@ import {
 import { PetInstance } from "@/lib/pets/pet";
 import { Board } from "@/lib/board/board";
 import { LocatedPet } from "@/lib/pets/locatedPet";
-import { Ability } from "@/lib/pets/ability";
+import { Ability, ChangeRequest } from "@/lib/pets/ability";
 
 export type PetData = {
   type: string;
@@ -65,7 +65,7 @@ export type BattleStep = {
 // Used by Pet and Perk abilities to interact with the game state
 export type AbilityContext = {
   // Pet that emitted the event (ex: Hurt). NOTE: Not available for Start of Turn and End Turn events, as these are global events rather than triggered by a specific pet.
-  source: LocatedPet;
+  source?: LocatedPet;
 
   // Most recent trigger that is NOT Trigger.ability_activated
   lastTrigger?: Trigger;
@@ -93,7 +93,8 @@ export type AbilityContext = {
   bought?: {
     // TODO - Consider removing as this is already tracked using source
     pet?: StaticPet;
-    food?: BoughtFood;
+    food?: FoodType;
+    multiplier?: number;
   };
   lastBattleResult?: "WIN" | "DRAW" | "LOSS";
 
@@ -244,27 +245,16 @@ export type FoodType = {
   perk?: BasePerkType | OffensivePerk | DefensivePerk | AbilityPerk | null;
   isToken: boolean;
   cost?: number;
-  effect?: {
-    attack: number;
-    health: number;
-    experience: number;
-    // Attack/health last until the start of next turn.
-    temporary: boolean;
-  };
+  // Actions food initiates, see ProcessChange for more information
+  effect?: ChangeRequest;
   // Foods that pick their own random targets instead of the player choosing
   // one (e.g. Sushi). Unset means the player picks a pet to feed.
   targeting?: { random: number };
-  skipsFriendAteFood?: boolean;
   // Overrides the standard "apply effect/perk to the targeted pet" behavior
   // for foods that don't fit it (e.g. Pill). Returns a new board and
   // must not mutate the one it's given.
   applyEffect?: (ctx: Partial<AbilityContext>) => void; // TODO - Consider returning AbilityResponse and switching to use ProcessChange
   description: string;
-};
-
-export type BoughtFood = {
-  type: FoodType;
-  multiplier: number;
 };
 
 export enum DamageType {

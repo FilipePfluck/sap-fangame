@@ -17,9 +17,9 @@ export const Seal: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       const friends = ctx.team.getOther(ctx.self.pet);
-      return new ProcessChange(ctx, pickN(friends, 3), {
+      return new ProcessChange({
         stats: { value: [ctx.level, 0] },
-      });
+      }, pickN(friends, 3), ctx);
     },
   }),
   description: (level: number) =>

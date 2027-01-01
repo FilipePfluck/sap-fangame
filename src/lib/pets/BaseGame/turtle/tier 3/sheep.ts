@@ -17,7 +17,7 @@ export const Sheep: Readonly<StaticPet> = {
     trigger: Trigger.faint,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [], {
+      return new ProcessChange({
         queuedSummon: {
           reference: {
             summoned: new PetInstance({
@@ -32,7 +32,7 @@ export const Sheep: Readonly<StaticPet> = {
           team: Team.PLAYER,
           quantity: 2,
         },
-      });
+      }, [], ctx);
     },
   }),
   description: (level: number) =>

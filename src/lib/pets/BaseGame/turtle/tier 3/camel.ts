@@ -15,9 +15,9 @@ export const Camel: Readonly<StaticPet> = {
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
-      return new ProcessChange(ctx, ctx.team.behind(ctx.self.index), {
+      return new ProcessChange({
         stats: { value: [ctx.level, ctx.level * 2] },
-      });
+      }, ctx.team.behind(ctx.self.index), ctx);
     },
   }),
   description: (level: number) =>

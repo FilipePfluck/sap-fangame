@@ -1,5 +1,6 @@
 import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
+import { givesStats } from "@/lib/foods/food";
 
 const TIMES_BY_LEVEL = ["two", "three", "four"];
 const TRIGGER_LIMIT = 2;
@@ -20,15 +21,14 @@ export const Cat: Readonly<StaticPet> = {
     limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       if (!ctx.bought || !ctx.bought.food) return [];
-      const effect = ctx.bought?.food?.type.effect;
-      if (!(effect?.attack || effect?.health)) return [];
+      if (!givesStats(ctx.bought.food)) return [];
 
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.food_buy,
         TRIGGER_LIMIT
       );
       if (!hasUses) return [];
-      return new ProcessChange(ctx, [], { shop: { multiplier: ctx.level } });
+      return new ProcessChange({ shop: { multiplier: ctx.level } }, [], ctx);
     },
   }),
   description: (level: number) =>

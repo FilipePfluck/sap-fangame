@@ -12,7 +12,7 @@ export const BreadPerk: AbilityPerk = {
 };
 
 export function breadEffect(ctx: AbilityContext): ProcessChange {
-  return new ProcessChange(ctx, [ctx.self.pet], {
+  return new ProcessChange({
     stats: { value: [0, 7], temporary: true },
-  });
+  }, [ctx.self.pet], ctx);
 }

@@ -15,9 +15,9 @@ export const Turkey: Readonly<StaticPet> = {
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
     fn: (ctx) => {
-      return new ProcessChange(ctx, [ctx.source.pet], {
+      return new ProcessChange({
         stats: { value: [3 * ctx.level, ctx.level] },
-      });
+      }, [ctx.source.pet], ctx);
     },
   }),
   description: (level: number) =>

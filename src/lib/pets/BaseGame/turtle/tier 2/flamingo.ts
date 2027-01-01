@@ -16,9 +16,9 @@ export const Flamingo: Readonly<StaticPet> = {
     relation: AbilityRelation.SELF,
     fn: (ctx) => {
       return new ProcessChange(
-        ctx,
-        ctx.team.allBehind(ctx.source.index).slice(0, 2),
-        { stats: { value: [ctx.level, ctx.level] } }
+        { stats: { value: [ctx.level, ctx.level] } },
+        ctx.team.allBehind(ctx.self.index).slice(0, 2),
+        ctx
       );
     },
   }),

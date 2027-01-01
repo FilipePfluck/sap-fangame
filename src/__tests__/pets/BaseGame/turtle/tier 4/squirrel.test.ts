@@ -38,7 +38,6 @@ describe("Squirrel", () => {
 
     new EventHandler(board, {  shop }).activateAllFor(Trigger.start_of_turn);
 
-    console.log(shop.shopFoods);
     expect(shop.shopFoods[0].discount).toBe(2);
   });
 

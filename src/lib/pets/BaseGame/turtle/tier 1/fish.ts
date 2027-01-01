@@ -19,9 +19,9 @@ export const Fish: Readonly<StaticPet> = {
       const friends = ctx.team.getOther(ctx.self.pet);
 
       // TODO - Confirm implementation is OK w/ Tiger
-      return new ProcessChange(ctx, pickN(friends, 2), {
+      return new ProcessChange({
         stats: { value: [ctx.level - 1, ctx.level - 1] },
-      });
+      }, pickN(friends, 2), ctx);
     },
   }),
   description: (level: number) =>
