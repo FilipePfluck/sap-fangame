@@ -57,7 +57,7 @@ export default function BoardSlot({
           {pet.perk && FOOD_SPRITES[pet.perk.name] && (
             <Tooltip
               text={getPerkTooltipText(pet.perk.name)}
-              className="absolute top-1 right-1 w-4 h-4"
+              className="absolute -bottom-1 -right-1 w-4 h-4"
             >
               <Image
                 src={FOOD_SPRITES[pet.perk.name]}
