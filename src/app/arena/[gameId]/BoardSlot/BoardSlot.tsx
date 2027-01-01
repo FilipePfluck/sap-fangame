@@ -3,12 +3,12 @@
 import Image from "next/image";
 import type { PetData } from "@/lib/types";
 import { FOOD_SPRITES } from "@/lib/sprites";
-import { getTeamPetTooltipText } from "@/lib/pets/ability-status";
+import { PetInstance } from "@/lib/pets/pet";
 import { getPerkTooltipText } from "@/lib/foods";
-import Tooltip from "./Tooltip";
+import Tooltip from "../Tooltip";
 import AbilityIndicator from "./AbilityIndicator";
 import LevelLabel from "./LevelLabel";
-import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
+import StatDisplay from "./StatDisplay";
 
 type BoardSlotProps = {
   pet: PetData | null;
@@ -42,7 +42,7 @@ export default function BoardSlot({
       {pet && sprite ? (
         <>
           <LevelLabel pet={pet} />
-          <Tooltip text={getTeamPetTooltipText(pet)}>
+          <Tooltip text={new PetInstance(pet).getTooltipText()}>
             <div className="relative w-10 h-10">
               <Image
                 src={sprite}

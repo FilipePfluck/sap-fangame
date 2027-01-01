@@ -8,13 +8,13 @@ import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
-import { canMergeIntoTeam } from "@/lib/game/can-merge";
+import { Board } from "@/lib/board/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
 import { TURTLE_PACK } from "@/lib/game/pack";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
-import BoardSlot from "./BoardSlot";
+import BoardSlot from "./BoardSlot/BoardSlot";
 import BattleView from "./BattleView";
 import PackViewer, { usePreloadPackSprites } from "./PackViewer";
 import Tooltip from "./Tooltip";
@@ -320,6 +320,7 @@ export default function GameClient({
     }
   }
 
+  const board = new Board(apiBoard);
   const hasShopSelection = selectedItem !== null;
   const hasBoardSelection = selectedBoardIndex !== null && selectedItem === null;
 
@@ -447,7 +448,7 @@ export default function GameClient({
                       discounted={!!pet.discount}
                       description={getPetTooltipText(def, 1)}
                       chained={!!pet.chainId}
-                      canMerge={!!def && canMergeIntoTeam(def, apiBoard)}
+                      canMergeIntoBoard={!!def && board.canMergePet(def)}
                       isSelected={selectedItem?.kind === "pet" && selectedItem.index === i}
                       isFrozen={frozenPets.has(i)}
                       onSelect={() => handleSelectShopPet(i)}

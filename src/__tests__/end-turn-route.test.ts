@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST } from "@/app/api/game/[gameId]/end/route";
+import { STARTING_LIVES } from "@/lib/rules";
+import { pet } from "./helpers";
 
 // An in-memory stand-in for the tables End Turn uses. Transactions run one at
 // a time, as the game row lock makes them.
@@ -148,13 +150,26 @@ describe("the name opponents see", () => {
   });
 });
 
-// The board is empty, so every battle is a loss.
 describe("the life given back at the start of turn 3", () => {
-  it("is saved on the new turn and sent to the player", async () => {
-    const turn2 = await (await endTurn(1)).json();
-    const turn3 = await (await endTurn(2)).json();
-    expect(turn2.nextState.lives).toBe(4);
-    expect(turn3.nextState.lives).toBe(4);
-    expect(db.turns.map((turn) => turn.lives)).toEqual([4, 3, 4]);
+  async function playTurns(count: number) {
+    for (let turn = 1; turn <= count; turn++) {
+      const { nextState } = await (await endTurn(turn)).json();
+      expect(nextState.lives).toBe(db.turns.at(-1)!.lives);
+    }
+    return db.turns.at(-1)!.lives;
+  }
+
+  // The player's board is empty and the opponent's isn't, so they lose every battle.
+  it.each([
+    { turns: 1, lives: 4 },
+    { turns: 2, lives: 4 },
+    { turns: 3, lives: 3 },
+  ])("leaves $lives lives after losing $turns battles", async ({ turns, lives }) => {
+    expect(await playTurns(turns)).toBe(lives);
+  });
+
+  it("isn't given to a player who hasn't lost a life", async () => {
+    db.boardStates[0].boardState = [pet({ attack: 50, health: 50 })];
+    expect(await playTurns(2)).toBe(STARTING_LIVES);
   });
 });

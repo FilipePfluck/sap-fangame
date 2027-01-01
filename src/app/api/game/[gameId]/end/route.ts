@@ -1,5 +1,4 @@
 import { auth } from "@/auth";
-import { livesAtTurnStart } from "@/lib/game/life-regain";
 import { prisma, toPrismaJson } from "@/lib/prisma";
 import { Board } from "@/lib/board/board";
 import { Battle } from "@/lib/game/battle";
@@ -9,7 +8,7 @@ import { PET_REGISTRY, SHOP_PET_POOL } from "@/lib/pets";
 import { SHOP_FOOD_POOL } from "@/lib/foods";
 import { pickRandom } from "@/lib/utils/random";
 import { createPet } from "@/lib/pets/pet";
-import { TURN_GOLD, TROPHIES_TO_WIN } from "@/lib/rules";
+import { LIFE_REGAIN_TURN, STARTING_LIVES, TROPHIES_TO_WIN, TURN_GOLD } from "@/lib/rules";
 import { z } from "zod";
 import { PetData, Team, Trigger } from "@/lib/types";
 import { EventHandler } from "@/lib/game/eventHandler";
@@ -151,7 +150,8 @@ export async function POST(
 
   const gameStatus =
     newLives <= 0 ? "LOST" : newTrophies >= TROPHIES_TO_WIN ? "WON" : "ACTIVE";
-  const nextTurnLives = livesAtTurnStart(turnNumber + 1, newLives);
+  const regainsLife = turnNumber + 1 === LIFE_REGAIN_TURN && newLives < STARTING_LIVES;
+  const nextTurnLives = regainsLife ? newLives + 1 : newLives;
 
   const battleId = await prisma.$transaction(async (tx) => {
     // A second End Turn for this turn (a double click, another tab) waits here

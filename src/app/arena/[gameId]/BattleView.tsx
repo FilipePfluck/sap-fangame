@@ -1,18 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { GameStatus } from "@prisma/client";
 import type { BattleStep, PetData } from "@/lib/types";
-import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
-import { getTeamPetTooltipText } from "@/lib/pets/ability-status";
-import { getPerkTooltipText } from "@/lib/foods";
 import { startGame } from "@/app/actions/game";
-import Tooltip from "./Tooltip";
-import AbilityIndicator from "./AbilityIndicator";
-import LevelLabel from "./LevelLabel";
-import StatDisplay from "@/app/arena/[gameId]/StatDisplay";
+import FinalBoard from "./FinalBoard";
+import PetCard from "./PetCard";
 
 type BattleData = {
   opponentTeam: PetData[];
@@ -140,14 +134,10 @@ export default function BattleView({ battleData, gameStatus, onBackToShop }: Bat
         <div className="text-center">
           {gameStatus !== "ACTIVE" ? (
             <>
-              {gameStatus === "WON" ? (
-                <p className="text-4xl font-bold text-yellow-500">You Won!</p>
-              ) : (
-                <>
-                  <p className="text-4xl font-bold text-red-500">You Lose!</p>
-                  <FinalTeam team={battleData.steps[0].attackerTeam} />
-                </>
-              )}
+              <p className={`text-4xl font-bold ${gameStatus === "WON" ? "text-yellow-500" : "text-red-500"}`}>
+                {gameStatus === "WON" ? "You Won!" : "You Lose!"}
+              </p>
+              <FinalBoard team={battleData.steps[0].attackerTeam} />
               <div className="mt-4 flex justify-center gap-3">
                 <button
                   onClick={() => router.push("/")}
@@ -177,65 +167,6 @@ export default function BattleView({ battleData, gameStatus, onBackToShop }: Bat
             </>
           )}
         </div>
-      )}
-    </div>
-  );
-}
-
-// The team as it went into the last battle, before anything fainted.
-function FinalTeam({ team }: { team: PetData[] }) {
-  if (team.length === 0) return null;
-  return (
-    <>
-      <p className="mt-4 mb-2 text-xs text-zinc-400 uppercase tracking-wide">Final Team</p>
-      <div aria-label="Final team" className="flex flex-row-reverse justify-center gap-2">
-        {team.map((pet, i) => (
-          <PetCard key={i} pet={pet} facing="right" animClass="" />
-        ))}
-      </div>
-    </>
-  );
-}
-
-function PetCard({
-  pet,
-  facing,
-  animClass,
-}: {
-  pet: PetData;
-  facing: "left" | "right";
-  animClass: string;
-}) {
-  const sprite = PET_SPRITES[pet.type];
-  return (
-    <div
-      className={[
-        "relative w-20 h-20 rounded-xl border-2 border-zinc-400 dark:border-zinc-500 bg-zinc-50 dark:bg-zinc-800 flex flex-col items-center justify-center p-1",
-        animClass,
-      ].join(" ")}
-    >
-      <LevelLabel pet={pet} />
-      {sprite ? (
-        <Tooltip text={getTeamPetTooltipText(pet)}>
-          <div
-            className="relative w-10 h-10"
-            style={facing === "right" ? { transform: "scaleX(-1)" } : undefined}
-          >
-            <Image src={sprite} alt={pet.type} fill className="object-contain" />
-          </div>
-        </Tooltip>
-      ) : (
-        <span className="text-xs font-semibold">{pet.type}</span>
-      )}
-      <StatDisplay pet={pet}></StatDisplay>
-      <AbilityIndicator pet={pet} />
-      {pet.perk && FOOD_SPRITES[pet.perk.name] && (
-        <Tooltip
-          text={getPerkTooltipText(pet.perk.name)}
-          className="absolute top-1 right-1 w-4 h-4"
-        >
-          <Image src={FOOD_SPRITES[pet.perk.name]} alt={pet.perk.name} fill className="object-contain" />
-        </Tooltip>
       )}
     </div>
   );

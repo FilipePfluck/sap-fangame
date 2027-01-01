@@ -1,10 +1,10 @@
 import type { PetData } from "@/lib/types";
-import { getAbilityStatus } from "@/lib/pets/ability-status";
+import { PetInstance } from "@/lib/pets/pet";
 
 // On the corner of a pet's card: the uses its ability has left ("2"), or how
 // far its counter is ("1/4").
 export default function AbilityIndicator({ pet }: { pet: PetData }) {
-  const status = getAbilityStatus(pet);
+  const status = new PetInstance(pet).getAbilityStatus();
   if (!status) return null;
   return (
     <span

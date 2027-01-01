@@ -89,18 +89,17 @@ describe("the end of a run", () => {
     expect(getButton("Back to Shop")).toBeUndefined();
   });
 
-  it("shows the team that went into the last battle", () => {
-    showLastBattle("LOST");
+  it.each(["WON", "LOST"] as const)("shows the team that went into the last battle when %s", (gameStatus) => {
+    showLastBattle(gameStatus);
     finishBattle();
     const pets = container.querySelectorAll('[aria-label="Final team"] img');
     expect([...pets].map((img) => img.getAttribute("alt"))).toEqual(["Duck", "Ant", "Fish"]);
   });
 
-  it("shows You Won, without the final team", () => {
+  it("shows You Won when the run is won", () => {
     showLastBattle("WON");
     finishBattle();
     expect(container.textContent).toContain("You Won!");
-    expect(container.textContent).not.toContain("Final Team");
   });
 
   it.each(["WON", "LOST"] as const)("offers Back to Menu and Play Again when %s", async (gameStatus) => {
