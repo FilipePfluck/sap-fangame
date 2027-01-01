@@ -3,6 +3,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Skunk: Readonly<StaticPet> = {
   name: "Skunk",
+  id: 37,
   sprite: "/sap/skunk.png",
   tier: 4,
   baseAttack: 3,

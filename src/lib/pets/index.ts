@@ -433,6 +433,10 @@ export const PET_REGISTRY: Record<string, StaticPet> = Object.fromEntries([
   [Sloth.name, Sloth],
 ]);
 
+export const PET_BY_ID: Record<number, StaticPet> = Object.fromEntries(
+  Object.values(PET_REGISTRY).map((p) => [p.id, p])
+);
+
 // Ability-only pets, derived from isToken so the two can't disagree.
 export const TOKEN_PETS: StaticPet[] = ALL_PETS.filter((p) => p.isToken);
 
@@ -483,5 +487,5 @@ export function getAllLevelsTooltipText(pet: StaticPet): string {
     const level = index + 1;
     return `L${level} ${getPetDescription(pet, level) ?? ""}`;
   });
-  return [pet.name, ...levelLines].join("\n");
+  return [`${pet.name} ${pet.baseAttack}/${pet.baseHealth}`, ...levelLines].join("\n");
 }

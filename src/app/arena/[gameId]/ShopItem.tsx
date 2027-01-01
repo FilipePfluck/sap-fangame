@@ -13,6 +13,7 @@ type ShopItemProps = {
   isSelected: boolean;
   isFrozen: boolean;
   chained?: boolean;
+  canMergeIntoBoard?: boolean;
   onSelect: () => void;
   onFreeze: () => void;
   // Set for items bought with a button instead of by picking a board pet.
@@ -30,6 +31,7 @@ export default function ShopItem({
   isSelected,
   isFrozen,
   chained = false,
+  canMergeIntoBoard = false,
   onSelect,
   onFreeze,
   onBuy,
@@ -68,6 +70,11 @@ export default function ShopItem({
         }
       >
         {price}g
+        {canMergeIntoBoard && (
+          <span role="img" aria-label="Can merge" title="Can merge" className="ml-0.5">
+            ⭐
+          </span>
+        )}
       </span>
       {isSelected && (
         <div className="absolute -bottom-6 flex gap-1">

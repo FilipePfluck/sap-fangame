@@ -4,6 +4,7 @@ import { PopcornPerk } from "@/lib/perks/tier 6/popcorn";
 
 export const Budgie: Readonly<StaticPet> = {
   name: "Budgie",
+  id: 72,
   sprite: "/sap/Budgie.png",
   tier: 1,
   baseAttack: 1,

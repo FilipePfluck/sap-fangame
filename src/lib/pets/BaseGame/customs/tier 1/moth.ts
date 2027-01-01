@@ -8,6 +8,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Moth: Readonly<StaticPet> = {
   name: "Moth",
+  id: 70,
   sprite: "/sap/Moth.png",
   tier: 1,
   baseAttack: 1,

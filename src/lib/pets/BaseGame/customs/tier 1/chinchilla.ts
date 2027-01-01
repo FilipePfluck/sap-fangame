@@ -10,6 +10,7 @@ import { PetInstance } from "@/lib/pets/pet";
 
 export const Chinchilla: Readonly<StaticPet> = {
   name: "Chinchilla",
+  id: 69,
   sprite: "/sap/Chinchilla.png",
   tier: 1,
   baseAttack: 2,

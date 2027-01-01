@@ -6,6 +6,7 @@ const REQUIRED = 2;
 
 export const Flounder: Readonly<StaticPet> = {
   name: "Flounder",
+  id: 115,
   sprite: "/sap/Flounder.png",
   tier: 5,
   baseAttack: 2,
@@ -16,18 +17,15 @@ export const Flounder: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.SELF,
+    counter: REQUIRED,
     fn: (ctx) => {
       const current = ctx.self.pet.logAbilityActivated(Trigger.ate_food) + 1;
       if (current < REQUIRED)
-        return {
-          targets: [],
-          source: ctx.self,
-          change: { progress: { current, required: REQUIRED } },
-        };
+        return new ProcessChange({ progress: { current, required: REQUIRED } });
 
       return new ProcessChange({
         transform: { into: AdultFlounder, options: { experience: false } },
-      }, [ctx.self.pet], ctx).response;
+      }, [ctx.self.pet], ctx);
     },
   }),
   description: (level: number) =>

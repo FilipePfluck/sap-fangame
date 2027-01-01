@@ -1,8 +1,9 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Seagull: Readonly<StaticPet> = {
   name: "Seagull",
+  id: 109,
   sprite: "/sap/Seagull.png",
   tier: 4,
   baseAttack: 4,
@@ -13,6 +14,7 @@ export const Seagull: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.summoned,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: (level) => level, per: LimitPeriod.Turn },
     fn: (ctx) => {
       const perk = ctx.self.pet.getPerk();
       if (!perk) return [];

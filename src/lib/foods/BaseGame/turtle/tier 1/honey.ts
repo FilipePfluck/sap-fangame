@@ -4,6 +4,7 @@ import { FoodType, Trigger } from "@/lib/types";
 
 export const Honey: FoodType = {
   name: "Honey",
+  id: 2,
   sprite: "/sap/honey.png",
   tier: 1,
   perk: HoneyPerk,

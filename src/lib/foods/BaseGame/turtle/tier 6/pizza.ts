@@ -2,6 +2,7 @@ import { FoodType, Trigger } from "@/lib/types";
 
 export const Pizza: FoodType = {
   name: "Pizza",
+  id: 18,
   sprite: "/sap/pizza.png",
   tier: 6,
   isToken: false,

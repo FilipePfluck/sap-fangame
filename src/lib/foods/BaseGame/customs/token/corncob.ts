@@ -3,6 +3,7 @@ import { StatTarget } from "@/lib/pets/ability";
 
 export const Corncob: FoodType = {
   name: "Corncob",
+  id: 53,
   sprite: "/sap/Corncob.png",
   tier: 1,
   isToken: true,

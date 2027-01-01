@@ -1,125 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ALL_TAGS, SUPER_TAG_DISPLAY, TAG_DISPLAY, type TagDisplay } from "@/lib/tags";
+import { SUPER_TAG_DISPLAY } from "@/lib/tags";
+import { Ant, PET_BY_ID } from "@/lib/pets";
+import type { SerializedPack } from "@/lib/types";
+import { NON_TOKEN_FOODS, NON_TOKEN_PETS, Pack } from "@/lib/game/pack";
+import { MAX_SUPER_TAGS_PER_PACK } from "@/lib/rules";
 import PackViewer from "@/app/arena/[gameId]/PackViewer";
 import Tooltip from "@/app/arena/[gameId]/Tooltip";
-import { BUTTON_CLASS, toggleButtonClass } from "../styles";
+import PackFilterBar from "../PackFilterBar/PackFilterBar";
+import { NO_PACK_FILTER, filterPack, type PackFilter } from "../PackFilterBar/packFilter";
+import { BUTTON_CLASS } from "../styles";
+import { invalidClass, wildClass } from "./highlights";
+import SettingsModal from "./SettingsModal";
+import TierSection from "./TierSection";
 
-// Index 0 is tier 1.
-const TIER_DICE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"] as const;
+const NEW_PACK: SerializedPack = { name: "My Pack", icon: Ant.id, pets: [], foods: [], isValid: false };
 
-// The archetypes, then Super.
-const TAG_BUTTONS: readonly TagDisplay[] = [...ALL_TAGS.map((tag) => TAG_DISPLAY[tag]), SUPER_TAG_DISPLAY];
-
-// Not functional yet.
-const SETTINGS_BUTTONS = ["Change name", "Randomize", "Export", "Import", "Discard changes", "Delete"] as const;
-
-// Selects `item`, or clears the selection if `item` is already selected.
-function toggleSelection<T>(selected: T | null, item: T): T | null {
-  return selected === item ? null : item;
+// Moves `movedId` to where `targetId` is, shifting the IDs between them.
+function moveId(ids: readonly number[], movedId: number, targetId: number): number[] {
+  const movedIds = ids.filter((id) => id !== movedId);
+  movedIds.splice(ids.indexOf(targetId), 0, movedId);
+  return movedIds;
 }
 
-type TagButtonProps = {
-  tag: TagDisplay;
-  selected: boolean;
-  onToggle: () => void;
-};
-
-function TagButton({ tag, selected, onToggle }: TagButtonProps) {
-  return (
-    // The tooltip wrapper takes the button's share of the row.
-    <Tooltip text={tag.label} className="relative flex-1 min-w-0">
-      <button
-        onClick={onToggle}
-        aria-label={tag.label}
-        aria-pressed={selected}
-        className={`w-full p-0.5 ${toggleButtonClass(selected)}`}
-      >
-        <div className="relative w-full aspect-square">
-          <Image src={tag.sprite} alt={tag.label} fill sizes="32px" className="object-contain" />
-        </div>
-      </button>
-    </Tooltip>
-  );
-}
-
-type SearchBarProps = {
-  search: string;
-  onSearchChange: (search: string) => void;
-};
-
-function SearchBar({ search, onSearchChange }: SearchBarProps) {
-  return (
-    <div className={`flex flex-1 min-w-48 items-center gap-2 px-3 py-1 ${BUTTON_CLASS}`}>
-      <span aria-hidden>🔍</span>
-      <input
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Search..."
-        aria-label="Search"
-        className="flex-1 bg-transparent outline-none"
-      />
-      {search && (
-        <button onClick={() => onSearchChange("")} aria-label="Clear search">
-          ✕
-        </button>
-      )}
-    </div>
-  );
-}
-
-function SettingsModal({ onClose }: { onClose: () => void }) {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Pack settings"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4"
-    >
-      <div className="flex w-full max-w-sm flex-col gap-2 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-4">
-        <div className="flex justify-end">
-          <button onClick={onClose} aria-label="Close" className="font-bold leading-none text-zinc-600 dark:text-zinc-400">
-            ✕
-          </button>
-        </div>
-        {SETTINGS_BUTTONS.map((label) => (
-          <button key={label} disabled className={`px-4 py-2 text-left disabled:opacity-60 ${BUTTON_CLASS}`}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+// Adds `id`, or removes it if it's already there.
+function toggleId(ids: readonly number[], id: number): number[] {
+  return ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
 }
 
 export default function PackEditor() {
-  // One tier and one tag can be selected together, but never two of either.
-  const [selectedTier, setSelectedTier] = useState<number | null>(null);
-  const [selectedTag, setSelectedTag] = useState<TagDisplay | null>(null);
-  const [search, setSearch] = useState("");
+  const [serializedPack, setSerializedPack] = useState(NEW_PACK);
+  const [filter, setFilter] = useState<PackFilter>(NO_PACK_FILTER);
   const [packViewerOpen, setPackViewerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const pack = useMemo(() => Pack.fromSerialized(serializedPack), [serializedPack]);
+  const { superTags, tierBreakdown } = pack.tagOverview();
+  const shownPets = filterPack(NON_TOKEN_PETS, filter);
+  const shownFoods = filterPack(NON_TOKEN_FOODS, filter);
+  const iconPet = PET_BY_ID[pack.data.icon];
+  const isWild = pack.isWild();
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {TIER_DICE.map((die, index) => {
-          const tier = index + 1;
-          return (
-            <button
-              key={tier}
-              onClick={() => setSelectedTier((selected) => toggleSelection(selected, tier))}
-              aria-label={`Tier ${tier}`}
-              aria-pressed={selectedTier === tier}
-              className={`px-2 py-1 text-2xl leading-none ${toggleButtonClass(selectedTier === tier)}`}
-            >
-              {die}
-            </button>
-          );
-        })}
-        <SearchBar search={search} onSearchChange={setSearch} />
+      <PackFilterBar filter={filter} onFilterChange={setFilter}>
         <Tooltip text="View pack">
           <button onClick={() => setPackViewerOpen(true)} aria-label="View pack" className={`px-3 py-1 ${BUTTON_CLASS}`}>
             🐾
@@ -130,22 +55,92 @@ export default function PackEditor() {
             🔧
           </button>
         </Tooltip>
+      </PackFilterBar>
+
+      <div className="flex flex-wrap items-center gap-3">
+        {/* An imported code can name a token or unknown pet. */}
+        <div
+          aria-label="Pack icon"
+          className={`relative w-10 h-10 rounded-lg border-2 ${
+            !iconPet || iconPet.isToken ? "border-red-600" : "border-transparent"
+          }`}
+        >
+          {iconPet && <Image src={iconPet.sprite} alt={iconPet.name} fill sizes="40px" unoptimized className="object-contain" />}
+        </div>
+        <span aria-label="Pack name" className={`text-lg font-medium ${invalidClass(!Pack.isAllowedName(pack.data.name))}`}>
+          {pack.data.name.trim() === "" ? "(no name)" : pack.data.name}
+        </span>
+        <span
+          aria-label="Pack status"
+          className={`rounded px-2 py-0.5 text-sm font-bold ${
+            isWild ? "bg-pink-500 text-white" : "bg-zinc-200 text-zinc-800 dark:bg-zinc-700 dark:text-zinc-100"
+          }`}
+        >
+          {isWild ? "WILD" : "Standard"}
+        </span>
+        <Tooltip text={SUPER_TAG_DISPLAY.label}>
+          <span aria-label={`Super ${superTags}`} className={`flex items-center gap-1 text-sm ${wildClass(superTags > MAX_SUPER_TAGS_PER_PACK)}`}>
+            <Image src={SUPER_TAG_DISPLAY.sprite} alt="" width={16} height={16} />
+            {superTags} / {MAX_SUPER_TAGS_PER_PACK}
+          </span>
+        </Tooltip>
       </div>
 
-      {/* One row: each tag shrinks to share the width. */}
-      <div className="flex gap-1">
-        {TAG_BUTTONS.map((tag) => (
-          <TagButton
-            key={tag.label}
-            tag={tag}
-            selected={selectedTag === tag}
-            onToggle={() => setSelectedTag((selected) => toggleSelection(selected, tag))}
+      {pack.data.tier.map(({ pets, foods }, index) => {
+        const tier = index + 1;
+        const tierPets = shownPets.filter((pet) => pet.tier === tier);
+        const tierFoods = shownFoods.filter((food) => food.tier === tier);
+        // Tiers with nothing left after filtering are hidden.
+        if (tierPets.length === 0 && tierFoods.length === 0) return null;
+        return (
+          <TierSection
+            key={tier}
+            tier={tier}
+            tagCounts={tierBreakdown[index]}
+            superTagCount={pets.reduce((total, pet) => total + pet.superTags, 0)}
+            packSuperTags={superTags}
+            filter={filter}
+            onFilterChange={setFilter}
+            pets={tierPets}
+            foods={tierFoods}
+            petCount={pets.length}
+            foodCount={foods.length}
+            selectedPetIds={serializedPack.pets}
+            selectedFoodIds={serializedPack.foods}
+            onTogglePet={(id) => setSerializedPack({ ...serializedPack, pets: toggleId(serializedPack.pets, id) })}
+            onToggleFood={(id) => setSerializedPack({ ...serializedPack, foods: toggleId(serializedPack.foods, id) })}
           />
-        ))}
-      </div>
+        );
+      })}
 
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
-      {packViewerOpen && <PackViewer onClose={() => setPackViewerOpen(false)} />}
+      {settingsOpen && (
+        <SettingsModal
+          pack={pack}
+          onRename={(name, icon) => setSerializedPack({ ...serializedPack, name, icon })}
+          onImport={(importedPack) => setSerializedPack(importedPack.serialize())}
+          onRandomize={() => {
+            setSerializedPack(Pack.fromRandom(serializedPack).serialize());
+            setSettingsOpen(false);
+          }}
+          onClear={() => {
+            setSerializedPack({ ...serializedPack, pets: [], foods: [] });
+            setSettingsOpen(false);
+          }}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+      {packViewerOpen && (
+        <PackViewer
+          pack={pack}
+          onClose={() => setPackViewerOpen(false)}
+          onMovePet={(movedId, targetId) =>
+            setSerializedPack({ ...serializedPack, pets: moveId(serializedPack.pets, movedId, targetId) })
+          }
+          onMoveFood={(movedId, targetId) =>
+            setSerializedPack({ ...serializedPack, foods: moveId(serializedPack.foods, movedId, targetId) })
+          }
+        />
+      )}
     </div>
   );
 }

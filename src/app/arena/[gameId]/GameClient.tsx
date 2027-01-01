@@ -1,19 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { GameStatus } from "@prisma/client";
 import { ShopState, PetData, ApiBoard } from "@/lib/types";
 import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets";
 import { FOOD_REGISTRY, getFoodTooltipText } from "@/lib/foods";
 import { isFoodTargeted } from "@/lib/foods/food";
 import { getPetCost, getFoodCost, ROLL_COST } from "@/lib/game/costs";
+import { Board } from "@/lib/board/board";
 import { PetInstance } from "@/lib/pets/pet";
 import { STARTING_LIVES } from "@/lib/rules";
+import { TURTLE_PACK } from "@/lib/game/pack";
 import { PET_SPRITES, FOOD_SPRITES } from "@/lib/sprites";
 import ShopItem from "./ShopItem";
-import BoardSlot from "./BoardSlot";
+import BoardSlot from "./BoardSlot/BoardSlot";
 import BattleView from "./BattleView";
-import PackViewer from "./PackViewer";
+import PackViewer, { usePreloadPackSprites } from "./PackViewer";
 import Tooltip from "./Tooltip";
 
 function frozenFromShop(shop: ShopState) {
@@ -95,10 +98,14 @@ export default function GameClient({
 
   const [battleData, setBattleData] = useState<BattleData | null>(null);
   const [nextState, setNextState] = useState<NextState | null>(null);
-  const [gameWon, setGameWon] = useState(false);
+  const [gameStatus, setGameStatus] = useState<GameStatus>("ACTIVE");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Set at once on the first click, unlike `loading`, so a fast double click
+  // can't send End Turn twice.
+  const endingTurn = useRef(false);
   const [packViewerOpen, setPackViewerOpen] = useState(false);
+  usePreloadPackSprites(TURTLE_PACK);
 
   const selectedFoodDef =
     selectedItem?.kind === "food" ? FOOD_MAP[shop.shopFoods[selectedItem.index]?.type] : undefined;
@@ -173,7 +180,7 @@ export default function GameClient({
       return;
     }
 
-    setApiBoard(data.board);
+    if (data.board) setApiBoard(data.board);
     setShop(data.shop);
     setGold(data.gold);
     const { pets, foods } = frozenFromShop(data.shop);
@@ -258,12 +265,15 @@ export default function GameClient({
   }
 
   async function handleEndTurn() {
+    if (endingTurn.current) return;
+    endingTurn.current = true;
     setLoading(true);
     const endRes = await fetch(`/api/game/${gameId}/end`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...frozenBody,
+        turnNumber: turn,
       }),
     });
 
@@ -271,6 +281,7 @@ export default function GameClient({
     if (!endRes.ok) {
       setError(endData.error ?? "Something went wrong");
       setLoading(false);
+      endingTurn.current = false;
       return;
     }
 
@@ -279,9 +290,10 @@ export default function GameClient({
     );
     const battle = await watchRes.json();
     setLoading(false);
+    endingTurn.current = false;
     setBattleData(battle);
     setNextState(endData.nextState ?? null);
-    setGameWon(endData.gameStatus === "WON");
+    setGameStatus(endData.gameStatus);
     setPhase("battle");
   }
 
@@ -307,6 +319,7 @@ export default function GameClient({
     }
   }
 
+  const board = new Board(apiBoard);
   const hasShopSelection = selectedItem !== null;
   const hasBoardSelection = selectedBoardIndex !== null && selectedItem === null;
 
@@ -434,6 +447,7 @@ export default function GameClient({
                       discounted={!!pet.discount}
                       description={getPetTooltipText(def, 1)}
                       chained={!!pet.chainId}
+                      canMergeIntoBoard={!!def && board.canMergePet(def)}
                       isSelected={selectedItem?.kind === "pet" && selectedItem.index === i}
                       isFrozen={frozenPets.has(i)}
                       onSelect={() => handleSelectShopPet(i)}
@@ -508,11 +522,11 @@ export default function GameClient({
               </button>
             </div>
 
-            {packViewerOpen && <PackViewer onClose={() => setPackViewerOpen(false)} />}
+            {packViewerOpen && <PackViewer pack={TURTLE_PACK} onClose={() => setPackViewerOpen(false)} />}
           </>
         ) : (
           battleData && (
-            <BattleView battleData={battleData} gameWon={gameWon} onBackToShop={handleBackToShop} />
+            <BattleView battleData={battleData} gameStatus={gameStatus} onBackToShop={handleBackToShop} />
           )
         )}
       </div>

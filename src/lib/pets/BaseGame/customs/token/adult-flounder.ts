@@ -3,6 +3,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const AdultFlounder: Readonly<StaticPet> = {
   name: "Adult Flounder",
+  id: 139,
   sprite: "/sap/Adult_Flounder.png",
   tier: 5,
   baseAttack: 2,
@@ -16,7 +17,7 @@ export const AdultFlounder: Readonly<StaticPet> = {
     fn: (ctx) => {
       return new ProcessChange({
         xp: ctx.level,
-      }, ctx.team.getOther(ctx.self.pet).slice(-2), ctx).response;
+      }, ctx.team.getOther(ctx.self.pet).slice(-2), ctx);
     },
   }),
   description: (level: number) =>

@@ -94,6 +94,7 @@ describe("Event logging", () => {
     expect(steps[1].defenderTeam[0].health).toBe(42);
   });
 
+  // TODO - Check that Badger faint is processed during Start of Battle more directly once BattleSteps tracks individual changes rather than just steps
   it("records Faint and processes it during Start of Battle", () => {
     const { result } = simulateBattle(
       [pet({ health: 4 }), pet({ type: "Badger", attack: 6 })],
@@ -166,6 +167,20 @@ describe("Ability", () => {
 
     it("grants stats even at the XP cap", () =>
       expect(board.get(1)?.getStats()).toEqual([2, 2]));
+
+    it("logs and activates level-up when appropriate", () => {
+      const board = new Board([
+        pet({ type: "Alpaca" }),
+        pet({ type: "Fish", xp: 1 }),
+      ]);
+
+      new EventHandler(board, {}).activateFor(Trigger.summoned, [
+        LocatedPet.fromIndex(board, 1),
+      ]);
+
+      // Received +1/+1 from Fish leveling up
+      expect(board.get(0)?.getStats()).toEqual([2, 2]);
+    });
   });
 
   it("granted perks skips pets with the same perk", () => {

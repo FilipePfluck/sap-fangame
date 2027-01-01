@@ -1,6 +1,6 @@
 import { AbilityData, DamageType, type PetData, PetTooltip, type StaticPet, Trigger, } from "@/lib/types";
 import { getMinimumXpFor } from "@/lib/board/board";
-import { PET_REGISTRY } from "@/lib/pets/index";
+import { PET_REGISTRY, getPetTooltipText } from "@/lib/pets/index";
 import {
   DEFAULT_MAX_ATTACK,
   DEFAULT_MAX_HEALTH,
@@ -25,6 +25,10 @@ type OptionalConstructor = {
   type?: StaticPet;
   id?: number;
 };
+
+// Where a limited or counting ability stands: `short` for the pet's card,
+// `description` for its tooltip.
+export type AbilityStatus = Readonly<{ isCounter: boolean; short: string; description: string }>;
 
 export class PetInstance {
   private readonly id: number = 0;
@@ -184,6 +188,28 @@ export class PetInstance {
   getAbilities = () => this.getStatic().abilities;
   getAbilityRelation = (trigger: Trigger) => this.getAbilities().get(trigger)?.relation;
   hasAbility = (trigger: Trigger) => this.getAbilities().has(trigger);
+  // Null if none of its abilities have a limit or a counter.
+  getAbilityStatus(): AbilityStatus | null {
+    for (const { trigger, limit, counter } of this.getAbilities().values()) {
+      const activations = this.data.abilityActivationsThisTurn[trigger] ?? 0;
+      if (limit) {
+        const uses = typeof limit.uses === "function" ? limit.uses(this.getLevel()) : limit.uses;
+        // Attempts past the limit are counted too.
+        const left = Math.max(0, uses - activations);
+        return { isCounter: false, short: `${left}`, description: `Uses left: ${left}/${uses} per ${limit.per}.` };
+      }
+      if (counter) {
+        const progress = `${activations % counter}/${counter}`;
+        return { isCounter: true, short: progress, description: `Progress: ${progress}.` };
+      }
+    }
+    return null;
+  }
+  getTooltipText(): string {
+    const text = getPetTooltipText(this.type, this.getLevel());
+    const status = this.getAbilityStatus();
+    return text && status ? `${text}\n${status.description}` : text;
+  }
   perkHasAbility = (trigger: Trigger) => {
     const perk = this.getPerk();
     if (perk && isAbilityPerk(perk)) return perk.trigger == trigger;

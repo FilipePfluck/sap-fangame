@@ -15,6 +15,7 @@ describe("pet ability data", () => {
       superTags: 0,
       tags: [],
       name: "Test Pet",
+      id: 0,
       sprite: "/test.webp",
       tier: 1,
       baseAttack: 1,
@@ -32,6 +33,7 @@ describe("pet ability data", () => {
 
     expect(data).toMatchObject({
       name: "Test Pet",
+      id: 0,
       abilities: [{ trigger: Trigger.pet_buy }],
       description: "Ability at level 2.",
     });

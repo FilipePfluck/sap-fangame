@@ -4,6 +4,7 @@ import { Corncob } from "@/lib/foods";
 
 export const FarmerMouse: Readonly<StaticPet> = {
   name: "Farmer Mouse",
+  id: 73,
   sprite: "/sap/Farmer_Mouse.png",
   tier: 1,
   baseAttack: 2,

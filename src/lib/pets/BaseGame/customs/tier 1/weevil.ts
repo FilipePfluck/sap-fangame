@@ -5,6 +5,7 @@ const TRIGGER_LIMIT = 3;
 
 export const Weevil: Readonly<StaticPet> = {
   name: "Weevil",
+  id: 75,
   sprite: "/sap/Weevil.png",
   tier: 1,
   baseAttack: 2,

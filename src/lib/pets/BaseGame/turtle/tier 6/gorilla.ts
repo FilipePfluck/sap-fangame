@@ -1,9 +1,10 @@
-import { AbilityRelation, StaticPet, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { CoconutPerk } from "@/lib/perks/tier 7/coconut";
 
 export const Gorilla: Readonly<StaticPet> = {
   name: "Gorilla",
+  id: 55,
   sprite: "/sap/Gorilla.png",
   tier: 6,
   baseAttack: 7,
@@ -14,6 +15,7 @@ export const Gorilla: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.hurt,
     relation: AbilityRelation.SELF,
+    limit: { uses: (level) => level, per: LimitPeriod.Turn },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(Trigger.hurt, ctx.level)
       if (!hasUses) return [];

@@ -5,6 +5,7 @@ import { getMinimumXpFor } from "@/lib/board/board";
 
 export const Sheep: Readonly<StaticPet> = {
   name: "Sheep",
+  id: 30,
   sprite: "/sap/Sheep.png",
   tier: 3,
   baseAttack: 2,

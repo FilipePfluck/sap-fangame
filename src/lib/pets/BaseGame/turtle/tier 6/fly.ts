@@ -1,4 +1,4 @@
-import { AbilityRelation, StaticPet, Team, Trigger, Tag } from "@/lib/types";
+import { AbilityRelation, LimitPeriod, StaticPet, Team, Trigger, Tag } from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 import { PetInstance } from "@/lib/pets/pet";
 import { getMinimumXpFor } from "@/lib/board/board";
@@ -8,6 +8,7 @@ const TRIGGER_LIMIT = 3;
 
 export const Fly: Readonly<StaticPet> = {
   name: "Fly",
+  id: 54,
   sprite: "/sap/Fly.png",
   tier: 6,
   baseAttack: 4,
@@ -18,6 +19,7 @@ export const Fly: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.faint,
     relation: AbilityRelation.FRIEND,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx) => {
       const hasUses = ctx.self.pet.logAndVerifyAbilityLimit(
         Trigger.faint,

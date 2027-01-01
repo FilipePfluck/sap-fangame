@@ -8,6 +8,7 @@ const MILK_BY_LEVEL = [Milk, BetterMilk, BestMilk];
 
 export const Cow: Readonly<StaticPet> = {
   name: "Cow",
+  id: 42,
   sprite: "/sap/Cow.png",
   tier: 5,
   baseAttack: 4,

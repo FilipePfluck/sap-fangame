@@ -5,6 +5,7 @@ import { PetInstance } from "@/lib/pets/pet";
 
 export const Rooster: Readonly<StaticPet> = {
   name: "Rooster",
+  id: 46,
   sprite: "/sap/Rooster.png",
   tier: 5,
   baseAttack: 6,

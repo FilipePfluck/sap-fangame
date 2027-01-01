@@ -3,6 +3,7 @@ import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 export const Pig: Readonly<StaticPet> = {
   name: "Pig",
+  id: 9,
   sprite: "/sap/pig.png",
   tier: 1,
   baseAttack: 4,

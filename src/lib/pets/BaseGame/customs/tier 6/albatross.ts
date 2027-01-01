@@ -2,6 +2,7 @@ import { Tag, type StaticPet } from "@/lib/types";
 
 export const Albatross: Readonly<StaticPet> = {
   name: "Albatross",
+  id: 122,
   sprite: "/sap/Albatross.png",
   tier: 6,
   baseAttack: 5,
