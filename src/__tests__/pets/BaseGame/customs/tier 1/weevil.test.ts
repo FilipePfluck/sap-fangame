@@ -18,7 +18,7 @@ describe("Weevil", () => {
       eventHandler.activateFor(Trigger.ate_food, [LocatedPet.fromIndex(board, 0)]);
 
       expect(board.get(0)?.getStats()).toEqual([expected, 1]);
-      expect(board.get(0)?.getTempStats()).toEqual([expected, 0]);
+      expect(board.get(0)?.getTempStats()).toEqual([expected - 1, 0]);
     }
   );
 

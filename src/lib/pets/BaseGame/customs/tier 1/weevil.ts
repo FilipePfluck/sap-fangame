@@ -1,4 +1,11 @@
-import { AbilityContext, AbilityRelation, type StaticPet, Tag, Trigger } from "@/lib/types";
+import {
+  AbilityContext,
+  AbilityRelation,
+  LimitPeriod,
+  type StaticPet,
+  Tag,
+  Trigger,
+} from "@/lib/types";
 import { createAbilityMap, ProcessChange } from "@/lib/pets/ability";
 
 const TRIGGER_LIMIT = 3;
@@ -16,6 +23,7 @@ export const Weevil: Readonly<StaticPet> = {
   abilities: createAbilityMap({
     trigger: Trigger.ate_food,
     relation: AbilityRelation.FRIENDLY,
+    limit: { uses: TRIGGER_LIMIT, per: LimitPeriod.Turn },
     fn: (ctx: AbilityContext) => {
       if (ctx.source?.pet == undefined)
         throw new Error("Expected source to be defined");
@@ -24,7 +32,7 @@ export const Weevil: Readonly<StaticPet> = {
         Trigger.ate_food,
         TRIGGER_LIMIT
       );
-      if (!hasUses) return [];
+      if (!hasUses) return new ProcessChange({});
 
       return new ProcessChange(
         { stats: { value: [ctx.level, 0], temporary: true } },
